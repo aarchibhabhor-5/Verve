@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# Next.js build
+.next/
+out/
+build/
+
+# Temp & Chrome profiles
+.tmp_*
+*.tmp
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment
+.env*.local
+
+# OS
+.DS_Store
+Thumbs.db

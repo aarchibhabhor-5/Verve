@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VERVE — Influencer Escrow & Autonomous Compliance Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <style>
+    /* RESET & BASE */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #881a20;
+      color: #faf6ee;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    ::selection {
+      background-color: #eaa023;
+      color: #1c1715;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* TYPOGRAPHY */
+    .font-bebas {
+      font-family: 'Bebas Neue', Impact, 'Arial Black', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .font-mono {
+      font-family: 'Space Mono', ui-monospace, monospace;
+    }
+
+    /* ===================================================
+       OPENING SCREEN / PRELOADER CURTAIN
+       =================================================== */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background-color: #881a20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px;
+      pointer-events: all;
+      transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    #preloader.loaded {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    .loader-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .loader-laptop {
+      width: 76px;
+      height: 76px;
+      animation: laptopWobble 1.2s infinite ease-in-out;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+    }
+
+    @keyframes laptopWobble {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1) rotate(-4deg);
+      }
+
+      50% {
+        transform: translateY(-16px) scale(1.12) rotate(6deg);
+      }
+    }
+
+    .counter-display {
+      font-family: 'Bebas Neue', Impact, sans-serif;
+      font-size: 84px;
+      line-height: 0.9;
+      color: #eaa023;
+      letter-spacing: 0.02em;
+    }
+
+    .preloader-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      opacity: 0.8;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ===================================================
+       HERO SECTION (FIRM UNIFIED FRAME)
+       =================================================== */
+    .hero {
+      position: relative;
+      width: 100vw;
+      min-height: 100vh;
+      background-color: #881a20;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    /* Interactive Top Header */
+    .site-header {
+      position: relative;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 36px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .nav-links a:hover {
+      color: #eaa023;
+    }
+
+    /* UNIFIED HERO CANVAS FRAME */
+    .hero-frame {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 520px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      margin: auto 0;
+    }
+
+    /* GIANT BACKGROUND CONDENSED TEXT */
+    .hero-bg-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .giant-title {
+      font-family: 'Bebas Neue', Impact, 'Arial Black', sans-serif;
+      font-size: 23vw;
+      line-height: 0.85;
+      color: #eaa023;
+      text-transform: uppercase;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+      opacity: 0.95;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+
+
+    /* HERO BOTTOM BAR */
+    .hero-bottom {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 36px 24px 36px;
+      border-top: 1px solid rgba(250, 246, 238, 0.15);
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero-desc {
+      max-width: 580px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.6;
+      color: rgba(250, 246, 238, 0.9);
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      border-radius: 9999px;
+      padding: 10px 24px;
+      cursor: pointer;
+      border: 2px solid #1c1715;
+      box-shadow: 3px 3px 0px #1c1715;
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px #1c1715;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #1c1715;
+    }
+
+    .btn-mustard {
+      background-color: #eaa023;
+      color: #1c1715;
+    }
+
+    .btn-cream {
+      background-color: #faf6ee;
+      color: #1c1715;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      border: 1px solid rgba(250, 246, 238, 0.25);
+      background-color: rgba(250, 246, 238, 0.1);
+    }
+
+    /* ===================================================
+       SECTION 2: FOREST GREEN CAMPAIGNS SHOWCASE
+       =================================================== */
+    .section-forest {
+      background-color: #173020;
+      color: #faf6ee;
+      padding: 100px 36px;
+      border-top: 3px solid #1c1715;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .card-forest {
+      background-color: #1e3b27;
+      border: 2px solid rgba(250, 246, 238, 0.2);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 6px 6px 0px #1c1715;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+
+    .card-forest:hover {
+      border-color: #eaa023;
+    }
+
+    /* ===================================================
+       SECTION 3: CREAM ESCROW SIMULATOR
+       =================================================== */
+    .section-cream {
+      background-color: #faf6ee;
+      color: #1c1715;
+      padding: 100px 36px;
+      border-top: 3px solid #1c1715;
+    }
+
+    .card-white {
+      background-color: #fffdf9;
+      border: 2px solid #1c1715;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 4px 4px 0px #1c1715;
+    }
+
+    .range-input {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #e2d8c7;
+      outline: none;
+      margin: 12px 0 6px 0;
+      accent-color: #881a20;
+      cursor: pointer;
+    }
+
+    /* ===================================================
+       FOOTER
+       =================================================== */
+    footer {
+      background-color: #1c1715;
+      color: #faf6ee;
+      padding: 64px 36px 32px 36px;
+      border-top: 3px solid #1c1715;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========================================================
+       OPENING SCREEN / PRELOADER CURTAIN
+       ======================================================== -->
+  <div id="preloader">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span class="preloader-tag" style="color: #eaa023;">VERVE PROTOCOL v1.0</span>
+      <span class="preloader-tag">©2026</span>
+    </div>
+
+    <div class="loader-center">
+      <div class="loader-laptop">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="24" width="60" height="42" rx="6" fill="white" stroke="#1C1715" stroke-width="4" />
+          <path d="M50 40 C46 40 44 43 44 47 C44 52 48 55 50 55 C52 55 56 52 56 47 C56 43 54 40 50 40 Z"
+            fill="#1C1715" />
+          <path d="M51 37 C52 35 54 35 55 35 C55 36 54 38 53 39 C52 40 51 39 51 37 Z" fill="#1C1715" />
+          <path d="M12 70 H88 C90 70 92 72 90 76 L86 82 H14 L10 76 C8 72 10 70 12 70 Z" fill="white" stroke="#1C1715"
+            stroke-width="4" />
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div id="loadPercent" class="counter-display">0%</div>
+      <div class="preloader-tag">LOADING INFLUENCER ESCROW ENGINE...</div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       SECTION 1: HERO (FIRM UNIFIED FRAME, NO POPUPS, NO BOX)
+       ======================================================== -->
+  <section id="heroSection" class="hero">
+    <header class="site-header">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="font-bebas" style="font-size: 32px; color: #eaa023;">VERVE</span>
+        <span class="font-mono" style="font-size: 11px; opacity: 0.8;">©2026</span>
+        <span class="badge" style="margin: 0; padding: 3px 10px; font-size: 10px;">D2C · INFLUENCER ESCROW</span>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#forest-showcase">Campaigns</a>
+        <a href="#escrow-demo">Escrow Engine</a>
+        <a href="#video-review">Video Studio</a>
+        <a href="#escrow-demo" class="btn btn-mustard" style="padding: 8px 20px; font-size: 11px;">Let's Talk</a>
+      </nav>
+    </header>
+
+    <!-- Unified Frame: Background text with Center Sticker -->
+    <div class="hero-frame"
+      style="position: relative; flex: 1; width: 100%; min-height: 520px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: auto 0;">
+      <!-- Giant Background Text Behind Sticker -->
+      <div class="hero-bg-text"
+        style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 1;">
+        <div class="giant-title">VERVE ESCROW</div>
+      </div>
+
+      <!-- Center Retro Die-Cut Sticker in place of the girl -->
+      <div
+        style="position: relative; z-index: 10; display: flex; align-items: center; justify-content: center; pointer-events: none; user-select: none; padding: 48px 0;">
+        <div
+          style="position: relative; width: 260px; height: 260px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 20px 35px rgba(0,0,0,0.45));">
+          <!-- Die-Cut Coffee Mug Sticker -->
+          <svg viewBox="0 0 100 100" fill="none" style="width: 100%; height: 100%; transform: rotate(-6deg);">
+            <path d="M22 28 H68 V72 C68 80 62 86 54 86 H36 C28 86 22 80 22 72 Z" fill="white" stroke="white"
+              stroke-width="14" stroke-linejoin="round" />
+            <path d="M68 36 H78 C84 36 88 40 88 46 V56 C88 62 84 66 78 66 H68" fill="none" stroke="white"
+              stroke-width="18" stroke-linecap="round" />
+            <path d="M22 28 H68 V72 C68 80 62 86 54 86 H36 C28 86 22 80 22 72 Z" fill="#FFFDF9" stroke="#1C1715"
+              stroke-width="3" />
+            <path d="M68 36 H76 C80 36 84 40 84 45 V57 C84 62 80 66 76 66 H68" fill="none" stroke="#1C1715"
+              stroke-width="6" stroke-linecap="round" />
+            <path d="M34 40 C34 40 44 48 40 60 C36 72 26 64 26 64 C26 64 34 52 34 40 Z" fill="#881A20" />
+            <circle cx="44" cy="52" r="5" fill="#881A20" />
+            <ellipse cx="45" cy="28" rx="23" ry="5" fill="#24140E" stroke="#1C1715" stroke-width="2" />
+          </svg>
+
+          <!-- Overlapping Yellow Smiley Badge Sticker -->
+          <div
+            style="position: absolute; top: -12px; right: -12px; width: 90px; height: 90px; transform: rotate(12deg); filter: drop-shadow(0 8px 16px rgba(0,0,0,0.35));">
+            <svg viewBox="0 0 100 100" fill="none" style="width: 100%; height: 100%;">
+              <circle cx="50" cy="50" r="46" fill="white" stroke="white" stroke-width="8" />
+              <circle cx="50" cy="50" r="40" fill="#FFCF25" stroke="#1C1715" stroke-width="4" />
+              <ellipse cx="36" cy="42" rx="4.5" ry="7" fill="#1C1715" />
+              <ellipse cx="64" cy="42" rx="4.5" ry="7" fill="#1C1715" />
+              <path d="M30 58 C35 72 65 72 70 58" fill="none" stroke="#1C1715" stroke-width="5"
+                stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Bottom Bar -->
+    <div class="hero-bottom">
+      <div class="hero-desc">
+        Where D2C brands fund guaranteed escrow &amp; background workers verify live posts 24/7.
+        <strong style="color: #eaa023; margin-left: 4px;">Zero ghosting. Zero deleted reels scam.</strong>
+      </div>
+
+      <div style="display: flex; gap: 12px;">
+        <a href="#escrow-demo" class="btn btn-mustard">I'm a Brand &rarr;</a>
+        <a href="#escrow-demo" class="btn btn-cream">I'm a Creator &starf;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SECTION 2: FOREST GREEN CAMPAIGNS SHOWCASE
+       ======================================================== -->
+  <section id="forest-showcase" class="section-forest">
+    <div class="container">
+      <div
+        style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid rgba(250,246,238,0.2);">
+        <div>
+          <span class="badge" style="background-color: #eaa023; color: #1c1715; margin-bottom: 12px;">SECTION 02 ·
+            VERIFICATION ENGINE</span>
+          <h2 class="font-bebas" style="font-size: 48px; line-height: 1;">AUTONOMOUS ESCROW &amp; COMPLIANCE</h2>
+        </div>
+        <p style="max-width: 440px; font-size: 14px; opacity: 0.85;">
+          Every reel, story, and video is verified by autonomous workers. Funds stay locked in vault until verification
+          completes.
+        </p>
+      </div>
+
+      <div class="cards-grid">
+        <!-- Card 1 -->
+        <div class="card-forest">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 16px;">
+              <span class="font-mono" style="color: #eaa023;">CMP-2026-001</span>
+              <span class="badge"
+                style="background: rgba(16,185,129,0.2); color: #6ee7b7; border-color: rgba(16,185,129,0.4);">●
+                ACTIVE</span>
+            </div>
+            <h3 class="font-bebas" style="font-size: 28px; margin-bottom: 6px;">Glow Hydration Serum</h3>
+            <p style="font-size: 12px; opacity: 0.75; margin-bottom: 24px;">D2C Skincare · 5 Slots · 3-Day Live
+              Guarantee</p>
+          </div>
+          <div
+            style="background: #173020; padding: 14px; border-radius: 10px; font-family: 'Space Mono', monospace; font-size: 11px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span style="opacity: 0.6;">Locked Escrow:</span>
+              <span style="color: #eaa023; font-weight: 700;">₹75,000</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="opacity: 0.6;">Verification:</span>
+              <span style="color: #6ee7b7; font-weight: 700;">Day 2 of 3 Verified ✓</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card-forest">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 16px;">
+              <span class="font-mono" style="color: #eaa023;">CMP-2026-002</span>
+              <span class="badge"
+                style="background: rgba(234,160,35,0.2); color: #fde68a; border-color: rgba(234,160,35,0.4);">●
+                REVIEWING</span>
+            </div>
+            <h3 class="font-bebas" style="font-size: 28px; margin-bottom: 6px;">Matte Cold Brew Can</h3>
+            <p style="font-size: 12px; opacity: 0.75; margin-bottom: 24px;">Beverage · 8 Slots · Reel + Story Package
+            </p>
+          </div>
+          <div
+            style="background: #173020; padding: 14px; border-radius: 10px; font-family: 'Space Mono', monospace; font-size: 11px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span style="opacity: 0.6;">Locked Escrow:</span>
+              <span style="color: #eaa023; font-weight: 700;">₹1,20,000</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="opacity: 0.6;">Status:</span>
+              <span style="color: #fde68a; font-weight: 700;">Frame Studio Pending</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card-forest">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 16px;">
+              <span class="font-mono" style="color: #eaa023;">CMP-2026-003</span>
+              <span class="badge"
+                style="background: rgba(59,130,246,0.2); color: #93c5fd; border-color: rgba(59,130,246,0.4);">●
+                PAYOUT</span>
+            </div>
+            <h3 class="font-bebas" style="font-size: 28px; margin-bottom: 6px;">Oat Milk Protein Bar</h3>
+            <p style="font-size: 12px; opacity: 0.75; margin-bottom: 24px;">Food &amp; Snacks · 4 Slots · 72h
+              Verification Completed</p>
+          </div>
+          <div
+            style="background: #173020; padding: 14px; border-radius: 10px; font-family: 'Space Mono', monospace; font-size: 11px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span style="opacity: 0.6;">Total Payout:</span>
+              <span style="color: #eaa023; font-weight: 700;">₹48,000</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="opacity: 0.6;">Settlement:</span>
+              <span style="color: #93c5fd; font-weight: 700;">Auto-Released 100% ✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SECTION 3: CREAM ESCROW SIMULATOR
+       ======================================================== -->
+  <section id="escrow-demo" class="section-cream">
+    <div class="container">
+      <div style="margin-bottom: 48px;">
+        <span class="badge" style="background-color: #881a20; color: #faf6ee; margin-bottom: 12px;">SECTION 03 · ESCROW
+          CALCULATOR</span>
+        <h2 class="font-bebas" style="font-size: 52px; line-height: 1;">CAMPAIGN VAULT SIMULATOR</h2>
+        <p style="font-size: 14px; color: #5a524e; max-width: 600px;">
+          Adjust the budget and creator count below to test real-time fee splits, escrow locks, and autonomous
+          verification release.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px;">
+        <!-- Controls -->
+        <div class="card-white">
+          <h3 class="font-bebas" style="font-size: 26px; margin-bottom: 20px;">1. Set Campaign Parameters</h3>
+
+          <div style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600;">
+              <span>Total Campaign Budget:</span>
+              <span id="budgetDisplay"
+                style="color: #881a20; font-family: 'Space Mono', monospace; font-weight: 700;">₹60,000</span>
+            </div>
+            <input id="budgetSlider" class="range-input" type="range" min="20000" max="250000" step="5000"
+              value="60000">
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600;">
+              <span>Creator Slots:</span>
+              <span id="slotsDisplay" style="color: #881a20; font-family: 'Space Mono', monospace; font-weight: 700;">3
+                Creators</span>
+            </div>
+            <input id="slotsSlider" class="range-input" type="range" min="1" max="10" step="1" value="3">
+          </div>
+
+          <div
+            style="margin-top: 32px; padding: 18px; background: #faf6ee; border-radius: 12px; border: 1px solid rgba(28,23,21,0.15);">
+            <div
+              style="font-size: 11px; font-family: 'Space Mono', monospace; text-transform: uppercase; color: #766e6a; margin-bottom: 4px;">
+              Per Creator Payout</div>
+            <div id="payoutDisplay" class="font-bebas" style="font-size: 36px; color: #881a20; line-height: 1;">₹20,000
+            </div>
+            <div id="tdsDisplay" style="font-size: 11px; color: #766e6a; margin-top: 4px;">Net after 10% TDS: ₹18,000
+            </div>
+          </div>
+        </div>
+
+        <!-- Watchdog Live Simulation -->
+        <div class="card-white" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 class="font-bebas" style="font-size: 26px; margin-bottom: 12px;">2. Autonomous Watchdog (3-Day Live
+              Guarantee)</h3>
+            <p style="font-size: 13px; color: #5a524e; margin-bottom: 24px;">
+              Every 4 hours, worker checks Instagram GraphQL API to confirm the post is still live and un-archived.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+              <div id="dayStep1"
+                style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 8px; border: 1px solid #1c1715; background: #faf6ee;">
+                <span style="font-size: 13px; font-weight: 600;">Day 1: Post Published &amp; Link Submitted</span>
+                <span id="dayStatus1" class="badge" style="background: #e2d8c7; color: #1c1715;">PENDING</span>
+              </div>
+              <div id="dayStep2"
+                style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 8px; border: 1px solid #1c1715; background: #faf6ee;">
+                <span style="font-size: 13px; font-weight: 600;">Day 2: 24h &amp; 48h API Verification Checks</span>
+                <span id="dayStatus2" class="badge" style="background: #e2d8c7; color: #1c1715;">PENDING</span>
+              </div>
+              <div id="dayStep3"
+                style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 8px; border: 1px solid #1c1715; background: #faf6ee;">
+                <span style="font-size: 13px; font-weight: 600;">Day 3: 72h Milestone &rarr; Escrow Release</span>
+                <span id="dayStatus3" class="badge" style="background: #e2d8c7; color: #1c1715;">PENDING</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px;">
+            <button id="btnSimulateSuccess" class="btn btn-mustard" style="flex: 1;">Test Full Payout &rarr;</button>
+            <button id="btnResetSimulation" class="btn btn-cream" style="flex: 1;">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       FOOTER
+       ======================================================== -->
+  <footer>
+    <div class="container"
+      style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <span class="font-bebas" style="font-size: 28px; color: #eaa023;">VERVE</span>
+        <span class="font-mono" style="font-size: 12px; opacity: 0.7;">© 2026 VERVE PROTOCOL · D2C INFLUENCER
+          ESCROW</span>
+      </div>
+      <div style="display: flex; gap: 24px; font-size: 12px; font-weight: 600;">
+        <a href="#heroSection" style="color: #eaa023;">Back to Top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // PRELOADER REVEAL LOGIC
+    let progress = 0;
+    const loadPercentEl = document.getElementById('loadPercent');
+    const preloaderEl = document.getElementById('preloader');
+
+    const loadTimer = setInterval(() => {
+      progress += Math.floor(Math.random() * 8) + 6;
+      if (progress >= 100) {
+        progress = 100;
+        loadPercentEl.textContent = '100%';
+        clearInterval(loadTimer);
+        setTimeout(() => {
+          preloaderEl.classList.add('loaded');
+        }, 300);
+      } else {
+        loadPercentEl.textContent = progress + '%';
+      }
+    }, 40);
+
+    // ESCROW CALCULATOR INTERACTION
+    const budgetSlider = document.getElementById('budgetSlider');
+    const slotsSlider = document.getElementById('slotsSlider');
+    const budgetDisplay = document.getElementById('budgetDisplay');
+    const slotsDisplay = document.getElementById('slotsDisplay');
+    const payoutDisplay = document.getElementById('payoutDisplay');
+    const tdsDisplay = document.getElementById('tdsDisplay');
+
+    function updateCalculator() {
+      const budget = parseInt(budgetSlider.value);
+      const slots = parseInt(slotsSlider.value);
+      const perCreator = Math.floor(budget / slots);
+      const net = Math.floor(perCreator * 0.9);
+
+      budgetDisplay.textContent = '₹' + budget.toLocaleString('en-IN');
+      slotsDisplay.textContent = slots + (slots === 1 ? ' Creator' : ' Creators');
+      payoutDisplay.textContent = '₹' + perCreator.toLocaleString('en-IN');
+      tdsDisplay.textContent = 'Net after 10% TDS: ₹' + net.toLocaleString('en-IN');
+    }
+
+    budgetSlider.addEventListener('input', updateCalculator);
+    slotsSlider.addEventListener('input', updateCalculator);
+
+    // WATCHDOG SIMULATION
+    const btnSimulateSuccess = document.getElementById('btnSimulateSuccess');
+    const btnResetSimulation = document.getElementById('btnResetSimulation');
+    const s1 = document.getElementById('dayStatus1');
+    const s2 = document.getElementById('dayStatus2');
+    const s3 = document.getElementById('dayStatus3');
+
+    btnSimulateSuccess.addEventListener('click', () => {
+      s1.textContent = 'VERIFIED ✓';
+      s1.style.background = '#6ee7b7';
+      s1.style.color = '#064e3b';
+
+      setTimeout(() => {
+        s2.textContent = 'VERIFIED ✓';
+        s2.style.background = '#6ee7b7';
+        s2.style.color = '#064e3b';
+      }, 700);
+
+      setTimeout(() => {
+        s3.textContent = 'ESCROW RELEASED ✓';
+        s3.style.background = '#fde68a';
+        s3.style.color = '#78350f';
+      }, 1400);
+    });
+
+    btnResetSimulation.addEventListener('click', () => {
+      [s1, s2, s3].forEach(el => {
+        el.textContent = 'PENDING';
+        el.style.background = '#e2d8c7';
+        el.style.color = '#1c1715';
+      });
+    });
+  </script>
+</body>
+
+</html>
