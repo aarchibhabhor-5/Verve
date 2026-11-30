@@ -160,44 +160,48 @@ export default function BrandDashboardPage() {
         </div>
       )}
 
-      {/* Header Banner (Editorial Lookbook / Clean with Forest Green Escrow Accents) */}
-      <div className="bg-[#FFFDF9] text-[#1C1715] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg hover:border-[#EAA023] transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
-        {/* Subtle decorative background watermark */}
-        <div className="absolute right-0 bottom-0 text-[10vw] font-bebas text-[#173020]/5 select-none pointer-events-none leading-none -mb-4 -mr-4">
-          ESCROW
-        </div>
-
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 bg-[#E8F1EC] border-2 border-[#173020]/30 rounded-full px-3 py-1 text-[11px] font-mono text-[#173020] font-bold mb-3 shadow-retro-sm">
+      {/* Header Banner (Editorial Lookbook / Clean Monograph) */}
+      <div className="bg-[#FFFDF9] text-[#1C1715] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg hover:border-[#EAA023] transition-colors relative overflow-hidden flex flex-col gap-6">
+        <div className="relative z-10 space-y-3">
+          <div className="inline-flex items-center gap-2 bg-[#E8F1EC] border-2 border-[#173020]/30 rounded-full px-3.5 py-1 text-[11px] font-mono text-[#173020] font-bold shadow-retro-sm">
             <ShieldCheck className="w-3.5 h-3.5 text-[#173020]" />
             <span>[SECURED] · ORGANIZATION: SKINCARE CO · ESCROW VAULT</span>
           </div>
-          <h2 className="font-bebas text-3xl sm:text-5xl tracking-wide uppercase text-[#1C1715] leading-none mb-2">
+
+          <h2 className="font-instrument text-4xl sm:text-5xl lg:text-6xl tracking-tight text-[#1C1715] leading-tight whitespace-normal sm:whitespace-nowrap">
             Brand Command Center
           </h2>
-          <p className="text-xs sm:text-sm text-[#453E3B] max-w-xl font-sans leading-relaxed">
+
+          <p className="text-xs sm:text-sm text-[#453E3B] max-w-3xl font-sans leading-relaxed">
             All influencer campaign funds remain locked in segregated escrow. BullMQ background workers verify live posts 24/7. Payouts unlock only after contracted days are completed.
           </p>
         </div>
 
-        {/* Live Simulation Controls */}
-        <div className="relative z-10 flex flex-col sm:flex-row items-stretch gap-2.5 w-full md:w-auto">
-          <button
-            onClick={handleSimulateCheck}
-            disabled={isSimulating}
-            className="retro-btn bg-[#173020] text-[#FAF6EE] font-mono font-bold text-xs px-4 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#0F2217] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isSimulating ? "animate-spin" : ""}`} />
-            <span>Verify Live Posts Now</span>
-          </button>
-          <button
-            onClick={handleSimulateBreach}
-            disabled={isSimulating}
-            className="retro-btn bg-[#FAF6EE] text-[#5E1015] font-mono font-bold text-xs px-4 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#F8ECEE] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            <AlertTriangle className="w-3.5 h-3.5 text-[#5E1015]" />
-            <span>Simulate Breach</span>
-          </button>
+        {/* Action Controls Toolbar Brought Down Under The Text */}
+        <div className="relative z-10 pt-4 border-t border-[#1C1715]/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={handleSimulateCheck}
+              disabled={isSimulating}
+              className="retro-btn bg-[#173020] text-[#FAF6EE] font-mono font-bold text-xs px-4 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#0F2217] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSimulating ? "animate-spin" : ""}`} />
+              <span>Verify Live Posts Now</span>
+            </button>
+            <button
+              onClick={handleSimulateBreach}
+              disabled={isSimulating}
+              className="retro-btn bg-[#FAF6EE] text-[#5E1015] font-mono font-bold text-xs px-4 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#F8ECEE] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <AlertTriangle className="w-3.5 h-3.5 text-[#5E1015]" />
+              <span>Simulate Breach</span>
+            </button>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[#766E6A]">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>24/7 Watchdog Active · Socket.IO Connected</span>
+          </div>
         </div>
       </div>
 
@@ -209,21 +213,26 @@ export default function BrandDashboardPage() {
         <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro hover:border-[#EAA023] hover:shadow-retro-mustard transition-all flex flex-col justify-between cursor-pointer">
           <div>
             <div className="flex items-center justify-between text-xs font-mono text-[#766E6A] mb-3">
-              <span className="font-bold uppercase tracking-wider font-mono">[CAMPAIGNS]</span>
+              <span className="font-bold uppercase tracking-wider font-mono text-[11px]">[CAMPAIGNS]</span>
               <FolderKanban className="w-4 h-4 text-[#5E1015]" />
             </div>
-            <div className="font-bebas text-4xl text-[#1C1715] leading-none mb-1">
-              3 RUNNING
+            <div className="flex items-baseline gap-2 mb-1.5">
+              <span className="font-newsreader font-bold text-3xl sm:text-4xl text-[#1C1715] leading-none tabular-nums">
+                3
+              </span>
+              <span className="text-[10px] font-mono font-bold text-[#173020] bg-[#E8F1EC] border border-[#173020]/25 px-2 py-0.5 rounded uppercase">
+                RUNNING
+              </span>
             </div>
-            <p className="text-xs text-[#766E6A] font-mono">
-              1 Draft · 1 Settled · 1 Completed
+            <p className="text-[11px] text-[#766E6A] font-mono truncate">
+              1 Draft · 1 Settled · 1 Live
             </p>
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#1C1715]/10">
             <div className="flex justify-between text-[11px] font-mono mb-1.5">
-              <span>Creator Slots:</span>
-              <span className="font-bold text-[#173020] font-mono">[17 / 20 FILLED (85%)]</span>
+              <span className="text-[#766E6A]">Creator Slots:</span>
+              <span className="font-bold text-[#173020] font-mono">[17/20 FILLED]</span>
             </div>
             <div className="w-full h-2 bg-[#FAF6EE] border border-[#1C1715] rounded-full overflow-hidden">
               <div className="h-full bg-[#173020]" style={{ width: "85%" }}></div>
@@ -235,22 +244,24 @@ export default function BrandDashboardPage() {
         <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro hover:border-[#EAA023] hover:shadow-retro-mustard transition-all flex flex-col justify-between cursor-pointer">
           <div>
             <div className="flex items-center justify-between text-xs font-mono text-[#766E6A] mb-3">
-              <span className="font-bold uppercase tracking-wider font-mono text-[#173020] bg-[#E8F1EC] px-2 py-0.5 rounded border border-[#173020]/20">
+              <span className="font-bold uppercase tracking-wider font-mono text-[10px] text-[#173020] bg-[#E8F1EC] px-2 py-0.5 rounded border border-[#173020]/20">
                 [SECURED_VAULT]
               </span>
               <ShieldCheck className="w-4 h-4 text-[#173020]" />
             </div>
-            <div className="font-bebas text-4xl text-[#173020] leading-none mb-1">
-              ₹2,55,000
+            <div className="flex items-baseline gap-1.5 mb-1.5">
+              <span className="font-newsreader font-bold text-2xl sm:text-3xl text-[#173020] leading-none tabular-nums tracking-tight">
+                ₹2,55,000
+              </span>
             </div>
-            <p className="text-xs text-[#766E6A] font-mono">
+            <p className="text-[11px] text-[#766E6A] font-mono truncate">
               Segregated in Reserve Ledger
             </p>
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#1C1715]/10 flex items-center justify-between text-[11px] font-mono">
-            <span className="text-[#766E6A]">Wallet Available:</span>
-            <span className="font-bold text-[#173020] font-mono">[AVAILABLE]: ₹95,000</span>
+            <span className="text-[#766E6A]">Wallet Free:</span>
+            <span className="font-bold text-[#173020] font-mono">[AVAIL]: ₹95k</span>
           </div>
         </div>
 
@@ -258,19 +269,24 @@ export default function BrandDashboardPage() {
         <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro hover:border-[#EAA023] hover:shadow-retro-mustard transition-all flex flex-col justify-between cursor-pointer">
           <div>
             <div className="flex items-center justify-between text-xs font-mono text-[#766E6A] mb-3">
-              <span className="font-bold uppercase tracking-wider font-mono">[REVIEW_QUEUE]</span>
+              <span className="font-bold uppercase tracking-wider font-mono text-[11px]">[REVIEW_QUEUE]</span>
               <Video className="w-4 h-4 text-[#5E1015]" />
             </div>
-            <div className="font-bebas text-4xl text-[#5E1015] leading-none mb-1">
-              2 AWAITING
+            <div className="flex items-baseline gap-2 mb-1.5">
+              <span className="font-newsreader font-bold text-3xl sm:text-4xl text-[#5E1015] leading-none tabular-nums">
+                2
+              </span>
+              <span className="text-[10px] font-mono font-bold text-[#5E1015] bg-[#F8ECEE] border border-[#5E1015]/30 px-2 py-0.5 rounded uppercase">
+                AWAITING
+              </span>
             </div>
-            <p className="text-xs text-[#766E6A] font-mono">
+            <p className="text-[11px] text-[#766E6A] font-mono truncate">
               Frame-accurate video reviews
             </p>
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#1C1715]/10 flex items-center justify-between text-[11px] font-mono">
-            <span className="text-[#5E1015] font-bold font-mono">[ALERT]: 1 Nudge Triggered (&gt;48h)</span>
+            <span className="text-[#5E1015] font-bold font-mono">[ALERT]: 1 Nudge (&gt;48h)</span>
             <span className="text-xs">⚡</span>
           </div>
         </div>
@@ -279,20 +295,23 @@ export default function BrandDashboardPage() {
         <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro hover:border-[#EAA023] hover:shadow-retro-mustard transition-all flex flex-col justify-between cursor-pointer">
           <div>
             <div className="flex items-center justify-between text-xs font-mono text-[#766E6A] mb-3">
-              <span className="font-bold uppercase tracking-wider font-mono">[AUDIT_PASS] CLICKS</span>
+              <span className="font-bold uppercase tracking-wider font-mono text-[11px]">[AUDIT_PASS]</span>
               <TrendingUp className="w-4 h-4 text-[#173020]" />
             </div>
-            <div className="font-bebas text-4xl text-[#1C1715] leading-none mb-1">
-              48,290
+            <div className="flex items-baseline gap-1.5 mb-1.5">
+              <span className="font-newsreader font-bold text-2xl sm:text-3xl text-[#1C1715] leading-none tabular-nums tracking-tight">
+                48,290
+              </span>
+              <span className="text-[10px] font-mono text-[#766E6A]">CLICKS</span>
             </div>
-            <p className="text-xs text-[#766E6A] font-mono">
+            <p className="text-[11px] text-[#766E6A] font-mono truncate">
               98.4% Unique Non-Bot Clicks
             </p>
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#1C1715]/10 flex items-center justify-between text-[11px] font-mono">
-            <span className="text-[#766E6A]">Redirect Latency:</span>
-            <span className="font-bold text-[#173020] font-mono">[LATENCY]: p95 19ms (Redis)</span>
+            <span className="text-[#766E6A]">Latency:</span>
+            <span className="font-bold text-[#173020] font-mono">[p95 19ms Redis]</span>
           </div>
         </div>
       </div>
@@ -306,48 +325,53 @@ export default function BrandDashboardPage() {
         {/* Left Column (7 cols): Campaigns & Collaborations */}
         <div className="lg:col-span-7 space-y-6">
           <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b-2 border-[#1C1715]">
+            <div className="pb-4 border-b-2 border-[#1C1715] space-y-2.5">
               <div>
-                <h3 className="font-bebas text-2xl tracking-wide uppercase text-[#1C1715]">
+                <h3 className="font-instrument text-2xl sm:text-3xl text-[#1C1715] tracking-tight whitespace-nowrap">
                   Live Campaigns &amp; Collaborations
                 </h3>
-                <p className="text-xs font-mono text-[#766E6A]">
-                  Active creator contracts under autonomous escrow protection
-                </p>
               </div>
 
-              {/* Filter Tabs */}
-              <div className="flex items-center gap-1.5 p-1 bg-[#FAF6EE] border border-[#1C1715]/20 rounded-lg text-xs font-mono">
-                <button
-                  onClick={() => setCampaignTab("ALL")}
-                  className={`px-2.5 py-1 rounded font-bold transition-all ${
-                    campaignTab === "ALL"
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-mono text-[#173020] bg-[#E8F1EC] border border-[#173020]/25 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
+                    [3 CONTRACTS]
+                  </span>
+                  <p className="text-xs font-mono text-[#766E6A]">
+                    Active creator contracts under autonomous escrow protection
+                  </p>
+                </div>
+
+                {/* Filter Tabs */}
+                <div className="flex items-center gap-1 p-0.5 bg-[#FAF6EE] border border-[#1C1715]/20 rounded-lg text-xs font-mono self-start sm:self-auto shrink-0 whitespace-nowrap">
+                  <button
+                    onClick={() => setCampaignTab("ALL")}
+                    className={`px-2.5 py-1 rounded font-bold transition-all whitespace-nowrap ${campaignTab === "ALL"
                       ? "bg-[#5E1015] text-[#FAF6EE]"
                       : "text-[#766E6A] hover:text-[#1C1715]"
-                  }`}
-                >
-                  [ALL (3)]
-                </button>
-                <button
-                  onClick={() => setCampaignTab("ACTIVE")}
-                  className={`px-2.5 py-1 rounded font-bold transition-all ${
-                    campaignTab === "ACTIVE"
+                      }`}
+                  >
+                    [ALL (3)]
+                  </button>
+                  <button
+                    onClick={() => setCampaignTab("ACTIVE")}
+                    className={`px-2.5 py-1 rounded font-bold transition-all whitespace-nowrap ${campaignTab === "ACTIVE"
                       ? "bg-[#5E1015] text-[#FAF6EE]"
                       : "text-[#766E6A] hover:text-[#1C1715]"
-                  }`}
-                >
-                  [ACTIVE]
-                </button>
-                <button
-                  onClick={() => setCampaignTab("REVIEW")}
-                  className={`px-2.5 py-1 rounded font-bold transition-all ${
-                    campaignTab === "REVIEW"
+                      }`}
+                  >
+                    [ACTIVE]
+                  </button>
+                  <button
+                    onClick={() => setCampaignTab("REVIEW")}
+                    className={`px-2.5 py-1 rounded font-bold transition-all whitespace-nowrap ${campaignTab === "REVIEW"
                       ? "bg-[#5E1015] text-[#FAF6EE]"
                       : "text-[#766E6A] hover:text-[#1C1715]"
-                  }`}
-                >
-                  [REVIEW]
-                </button>
+                      }`}
+                  >
+                    [REVIEW]
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -355,29 +379,36 @@ export default function BrandDashboardPage() {
             <div className="space-y-4 mt-6">
               {/* Campaign 1: Glow Hydration */}
               <div className="p-4 sm:p-5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all space-y-3 cursor-pointer">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-mono font-bold text-[#FAF6EE] bg-[#5E1015] px-2 py-0.5 rounded">
-                        [CMP-2026-001]
-                      </span>
-                      <span className="text-xs font-mono font-bold text-[#173020] bg-[#E8F1EC] border border-[#173020]/30 px-2 py-0.5 rounded-full flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        [LIVE_MONITORING]
-                      </span>
-                    </div>
-                    <h4 className="font-bebas text-xl sm:text-2xl tracking-wide uppercase text-[#1C1715]">
-                      Glow Hydration Serum
-                    </h4>
-                    <p className="text-xs text-[#766E6A] font-sans">
-                      D2C Skincare · 5 Slots · YouTube Shorts · Fixed ₹15,000 + CPC Bonus
-                    </p>
+                {/* Header: Badges & Escrow Price Tag at top, price below it */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-mono font-bold text-[#FAF6EE] bg-[#5E1015] px-2 py-0.5 rounded whitespace-nowrap shrink-0">
+                      [CMP-2026-001]
+                    </span>
+                    <span className="text-xs font-mono font-bold text-[#173020] bg-[#E8F1EC] border border-[#173020]/30 px-2 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      [LIVE_MONITORING]
+                    </span>
                   </div>
 
-                  <div className="text-left sm:text-right">
-                    <p className="text-xs font-mono text-[#766E6A]">[LOCKED_ESCROW]</p>
-                    <p className="font-bebas text-2xl text-[#142B1D] leading-none">₹75,000</p>
+                  <div className="text-right shrink-0">
+                    <p className="text-[11px] font-mono text-[#766E6A] whitespace-nowrap leading-none mb-1">
+                      [LOCKED_ESCROW]
+                    </p>
+                    <p className="font-newsreader font-semibold text-2xl sm:text-3xl text-[#142B1D] leading-none tabular-nums whitespace-nowrap">
+                      ₹75,000
+                    </p>
                   </div>
+                </div>
+
+                {/* Title & Subtitle Below */}
+                <div>
+                  <h4 className="font-instrument text-2xl sm:text-3xl text-[#1C1715] tracking-tight whitespace-nowrap">
+                    Glow Hydration Serum
+                  </h4>
+                  <p className="text-xs text-[#766E6A] font-sans mt-0.5">
+                    D2C Skincare · 5 Slots · YouTube Shorts · Fixed ₹15,000 + CPC Bonus
+                  </p>
                 </div>
 
                 {/* Progress & Creator Info */}
@@ -415,29 +446,36 @@ export default function BrandDashboardPage() {
 
               {/* Campaign 2: Tranca Heavyweight Hoodie */}
               <div className="p-4 sm:p-5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all space-y-3 cursor-pointer">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-mono font-bold text-[#FAF6EE] bg-[#5E1015] px-2 py-0.5 rounded">
-                        [CMP-2026-002]
-                      </span>
-                      <span className="text-xs font-mono font-bold text-amber-900 bg-amber-100 border border-amber-400 px-2 py-0.5 rounded-full flex items-center gap-1.5">
-                        <Clock className="w-3 h-3 text-amber-700" />
-                        [DRAFT_IN_REVIEW]
-                      </span>
-                    </div>
-                    <h4 className="font-bebas text-xl sm:text-2xl tracking-wide uppercase text-[#1C1715]">
-                      Tranca Heavyweight Hoodie
-                    </h4>
-                    <p className="text-xs text-[#766E6A] font-sans">
-                      Streetwear Apparel · 8 Slots · YouTube Shorts · Fixed Base ₹20,000
-                    </p>
+                {/* Header: Badges & Escrow Price Tag at top, price below it */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-mono font-bold text-[#FAF6EE] bg-[#5E1015] px-2 py-0.5 rounded whitespace-nowrap shrink-0">
+                      [CMP-2026-002]
+                    </span>
+                    <span className="text-xs font-mono font-bold text-amber-900 bg-amber-100 border border-amber-400 px-2 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                      <Clock className="w-3 h-3 text-amber-700" />
+                      [DRAFT_IN_REVIEW]
+                    </span>
                   </div>
 
-                  <div className="text-left sm:text-right">
-                    <p className="text-xs font-mono text-[#766E6A]">[LOCKED_ESCROW]</p>
-                    <p className="font-bebas text-2xl text-[#5E1015] leading-none">₹1,20,000</p>
+                  <div className="text-right shrink-0">
+                    <p className="text-[11px] font-mono text-[#766E6A] whitespace-nowrap leading-none mb-1">
+                      [LOCKED_ESCROW]
+                    </p>
+                    <p className="font-newsreader font-semibold text-2xl sm:text-3xl text-[#5E1015] leading-none tabular-nums whitespace-nowrap">
+                      ₹1,20,000
+                    </p>
                   </div>
+                </div>
+
+                {/* Title & Subtitle Below */}
+                <div>
+                  <h4 className="font-instrument text-2xl sm:text-3xl text-[#1C1715] tracking-tight whitespace-nowrap">
+                    Tranca Heavyweight Hoodie
+                  </h4>
+                  <p className="text-xs text-[#766E6A] font-sans mt-0.5">
+                    Streetwear Apparel · 8 Slots · YouTube Shorts · Fixed Base ₹20,000
+                  </p>
                 </div>
 
                 <div className="bg-[#FAF6EE] p-3 rounded-lg border border-[#1C1715]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono">
@@ -464,29 +502,36 @@ export default function BrandDashboardPage() {
 
               {/* Campaign 3: HyperVolt Energy Crunch */}
               <div className="p-4 sm:p-5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all space-y-3 cursor-pointer">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-mono font-bold text-[#FAF6EE] bg-[#5E1015] px-2 py-0.5 rounded">
-                        [CMP-2026-003]
-                      </span>
-                      <span className="text-xs font-mono font-bold text-blue-900 bg-blue-100 border border-blue-400 px-2 py-0.5 rounded-full flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3 h-3 text-blue-700" />
-                        [SETTLED &amp; UNLOCKED]
-                      </span>
-                    </div>
-                    <h4 className="font-bebas text-xl sm:text-2xl tracking-wide uppercase text-[#1C1715]">
-                      HyperVolt Energy Crunch
-                    </h4>
-                    <p className="text-xs text-[#766E6A] font-sans">
-                      Healthy Snacking · 4 Slots · Instagram Reels · Contract Completed
-                    </p>
+                {/* Header: Badges & Escrow Price Tag at top, price below it */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-mono font-bold text-[#FAF6EE] bg-[#5E1015] px-2 py-0.5 rounded whitespace-nowrap shrink-0">
+                      [CMP-2026-003]
+                    </span>
+                    <span className="text-xs font-mono font-bold text-blue-900 bg-blue-100 border border-blue-400 px-2 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                      <CheckCircle2 className="w-3 h-3 text-blue-700" />
+                      [SETTLED &amp; UNLOCKED]
+                    </span>
                   </div>
 
-                  <div className="text-left sm:text-right">
-                    <p className="text-xs font-mono text-[#766E6A]">[PAYOUT_RELEASED]</p>
-                    <p className="font-bebas text-2xl text-[#142B1D] leading-none">₹60,000</p>
+                  <div className="text-right shrink-0">
+                    <p className="text-[11px] font-mono text-[#766E6A] whitespace-nowrap leading-none mb-1">
+                      [PAYOUT_RELEASED]
+                    </p>
+                    <p className="font-newsreader font-semibold text-2xl sm:text-3xl text-[#142B1D] leading-none tabular-nums whitespace-nowrap">
+                      ₹60,000
+                    </p>
                   </div>
+                </div>
+
+                {/* Title & Subtitle Below */}
+                <div>
+                  <h4 className="font-instrument text-2xl sm:text-3xl text-[#1C1715] tracking-tight whitespace-nowrap">
+                    HyperVolt Energy Crunch
+                  </h4>
+                  <p className="text-xs text-[#766E6A] font-sans mt-0.5">
+                    Healthy Snacking · 4 Slots · Instagram Reels · Contract Completed
+                  </p>
                 </div>
 
                 <div className="bg-[#FAF6EE] p-3 rounded-lg border border-[#1C1715]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono">
@@ -516,42 +561,46 @@ export default function BrandDashboardPage() {
         {/* Right Column (5 cols): Live Compliance & Breach Alerts (Socket.IO Feed) */}
         <div className="lg:col-span-5 space-y-6">
           <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg">
-            <div className="flex items-center justify-between pb-4 border-b-2 border-[#1C1715]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></div>
-                <div>
-                  <h3 className="font-bebas text-2xl tracking-wide uppercase text-[#1C1715]">
-                    Live Compliance Feed
-                  </h3>
-                  <p className="text-xs font-mono text-[#766E6A]">
-                    BullMQ Background Worker Events (Socket.IO)
-                  </p>
-                </div>
+            <div className="pb-4 border-b-2 border-[#1C1715] space-y-2.5">
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0"></div>
+                <h3 className="font-instrument text-2xl sm:text-3xl text-[#1C1715] tracking-tight whitespace-nowrap">
+                  Live Compliance Feed
+                </h3>
               </div>
 
-              {/* Feed Filters */}
-              <div className="flex items-center gap-1 text-[11px] font-mono">
+              <div>
+                <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full font-bold whitespace-nowrap inline-block">
+                  ● ACTIVE
+                </span>
+              </div>
+
+              <div>
+                <p className="text-xs font-mono text-[#766E6A] whitespace-nowrap">
+                  BullMQ Worker Events (Socket.IO)
+                </p>
+              </div>
+
+              {/* Feed Filters ("the card placed below it") */}
+              <div className="flex items-center gap-1 p-0.5 bg-[#FAF6EE] border border-[#1C1715]/20 rounded-lg text-[11px] font-mono shrink-0 whitespace-nowrap w-fit">
                 <button
                   onClick={() => setFilterType("ALL")}
-                  className={`px-2 py-0.5 rounded font-bold ${
-                    filterType === "ALL" ? "bg-[#5E1015] text-white" : "text-[#766E6A]"
-                  }`}
+                  className={`px-2 py-0.5 rounded font-bold transition-all whitespace-nowrap ${filterType === "ALL" ? "bg-[#5E1015] text-white" : "text-[#766E6A] hover:text-[#1C1715]"
+                    }`}
                 >
                   [ALL]
                 </button>
                 <button
                   onClick={() => setFilterType("BREACH")}
-                  className={`px-2 py-0.5 rounded font-bold ${
-                    filterType === "BREACH" ? "bg-rose-700 text-white" : "text-[#766E6A]"
-                  }`}
+                  className={`px-2 py-0.5 rounded font-bold transition-all whitespace-nowrap ${filterType === "BREACH" ? "bg-rose-700 text-white" : "text-[#766E6A] hover:text-[#1C1715]"
+                    }`}
                 >
                   [BREACH]
                 </button>
                 <button
                   onClick={() => setFilterType("VERIFY")}
-                  className={`px-2 py-0.5 rounded font-bold ${
-                    filterType === "VERIFY" ? "bg-[#173020] text-white" : "text-[#766E6A]"
-                  }`}
+                  className={`px-2 py-0.5 rounded font-bold transition-all whitespace-nowrap ${filterType === "VERIFY" ? "bg-[#173020] text-white" : "text-[#766E6A] hover:text-[#1C1715]"
+                    }`}
                 >
                   [AUDIT_PASS]
                 </button>
@@ -563,26 +612,24 @@ export default function BrandDashboardPage() {
               {filteredAlerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className={`p-4 rounded-xl border-2 transition-all hover:border-[#EAA023] hover:shadow-retro-mustard cursor-pointer ${
-                    alert.type === "breach"
-                      ? "bg-rose-50 border-rose-600 shadow-retro-sm"
-                      : alert.type === "verify"
-                        ? "bg-[#E8F1EC] border-[#173020]/40 shadow-retro-sm"
-                        : alert.type === "draft"
-                          ? "bg-amber-50/70 border-amber-500 shadow-retro-sm"
-                          : "bg-[#FFFDF9] border-[#1C1715] shadow-retro-sm"
-                  }`}
+                  className={`p-4 rounded-xl border-2 transition-all hover:border-[#EAA023] hover:shadow-retro-mustard cursor-pointer ${alert.type === "breach"
+                    ? "bg-rose-50 border-rose-600 shadow-retro-sm"
+                    : alert.type === "verify"
+                      ? "bg-[#E8F1EC] border-[#173020]/40 shadow-retro-sm"
+                      : alert.type === "draft"
+                        ? "bg-amber-50/70 border-amber-500 shadow-retro-sm"
+                        : "bg-[#FFFDF9] border-[#1C1715] shadow-retro-sm"
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
-                      alert.type === "breach"
-                        ? "bg-rose-100 text-rose-800 border-rose-300"
-                        : alert.type === "verify"
-                          ? "bg-[#173020] text-[#FAF6EE] border-[#173020]"
-                          : alert.type === "draft"
-                            ? "bg-amber-100 text-amber-900 border-amber-300"
-                            : "bg-[#F8ECEE] text-[#5E1015] border-[#5E1015]/30"
-                    }`}>
+                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${alert.type === "breach"
+                      ? "bg-rose-100 text-rose-800 border-rose-300"
+                      : alert.type === "verify"
+                        ? "bg-[#173020] text-[#FAF6EE] border-[#173020]"
+                        : alert.type === "draft"
+                          ? "bg-amber-100 text-amber-900 border-amber-300"
+                          : "bg-[#F8ECEE] text-[#5E1015] border-[#5E1015]/30"
+                      }`}>
                       {alert.badge}
                     </span>
                     <span className="text-[11px] font-mono text-[#766E6A]">
@@ -606,9 +653,8 @@ export default function BrandDashboardPage() {
                     {alert.actionLabel && (
                       <button
                         onClick={() => showToast(`Triggered: ${alert.actionLabel}`)}
-                        className={`font-bold hover:underline flex items-center gap-1 ${
-                          alert.type === "breach" ? "text-rose-700 font-bold" : "text-[#173020] font-bold"
-                        }`}
+                        className={`font-bold hover:underline flex items-center gap-1 ${alert.type === "breach" ? "text-rose-700 font-bold" : "text-[#173020] font-bold"
+                          }`}
                       >
                         <span>{alert.actionLabel}</span>
                         <ArrowRight className="w-3 h-3" />

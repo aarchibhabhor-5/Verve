@@ -75,8 +75,14 @@ const config: Config = {
       },
       fontFamily: {
         bebas: ["var(--font-bebas)", "Impact", "sans-serif"],
-        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        dm: ["var(--font-dm-sans)", "sans-serif"],
+        sans: ["var(--font-jakarta)", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-space-mono)", "ui-monospace", "monospace"],
+        instrument: ["var(--font-instrument)", "Georgia", "serif"],
+        newsreader: ["var(--font-newsreader)", "Georgia", "serif"],
+        syne: ["var(--font-syne)", "sans-serif"],
+        spaceGrotesk: ["var(--font-space-grotesk)", "sans-serif"],
+        jetbrains: ["var(--font-jetbrains)", "ui-monospace", "monospace"],
       },
       boxShadow: {
         "retro-sm": "2px 2px 0px #1C1715",
