@@ -347,9 +347,8 @@ export default function LandingPage() {
           OPENING ANIMATION PRELOADER CURTAIN
           ======================================================== */}
       <div
-        className={`fixed inset-0 z-[999999] bg-[#881A20] flex flex-col justify-between p-8 sm:p-12 transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
-          isLoaded ? "-translate-y-full pointer-events-none" : "translate-y-0"
-        }`}
+        className={`fixed inset-0 z-[999999] bg-[#881A20] flex flex-col justify-between p-8 sm:p-12 transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${isLoaded ? "-translate-y-full pointer-events-none" : "translate-y-0"
+          }`}
       >
         <div className="flex justify-between items-center text-xs font-mono font-bold tracking-wider">
           <span className="text-[#EAA023]">VERVE PROTOCOL v1.0</span>
@@ -431,103 +430,103 @@ export default function LandingPage() {
           ref={heroSectionRef}
           className="sticky top-0 z-10 w-full h-screen min-h-[540px] flex flex-col justify-between bg-[#881A20] overflow-hidden select-none pb-2 sm:pb-3 origin-top will-change-transform shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
         >
-        <header className="relative z-30 w-full px-6 py-2 sm:py-3 flex items-center justify-between text-xs font-mono font-bold tracking-wider text-[#FAF6EE]">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2 group">
-              <span className="font-bebas text-2xl tracking-normal text-[#EAA023]">
-                VERVE
-              </span>
-              <span className="opacity-80">©2026</span>
-            </Link>
-            <div className="hidden sm:inline-flex items-center gap-1.5 bg-[#FAF6EE]/10 border border-[#FAF6EE]/20 rounded-full px-3 py-1 text-[11px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#EAA023] animate-pulse"></span>
-              <span>D2C · INFLUENCER ESCROW</span>
+          <header className="relative z-30 w-full px-6 py-2 sm:py-3 flex items-center justify-between text-xs font-mono font-bold tracking-wider text-[#FAF6EE]">
+            <div className="flex items-center gap-3">
+              <Link href="/" className="flex items-center gap-2 group">
+                <span className="font-bebas text-2xl tracking-normal text-[#EAA023]">
+                  VERVE
+                </span>
+                <span className="opacity-80">©2026</span>
+              </Link>
+              <div className="hidden sm:inline-flex items-center gap-1.5 bg-[#FAF6EE]/10 border border-[#FAF6EE]/20 rounded-full px-3 py-1 text-[11px]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#EAA023] animate-pulse"></span>
+                <span>D2C · INFLUENCER ESCROW</span>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-6">
-            <nav className="hidden md:flex items-center gap-6 text-[11px] uppercase tracking-widest text-[#FAF6EE]/90">
-              <a href="#how-it-works" className="hover:text-[#EAA023] transition-colors">
-                How It Works
-              </a>
-              <a href="#escrow-demo" className="hover:text-[#EAA023] transition-colors">
-                Escrow Engine
-              </a>
-              <a href="#video-review" className="hover:text-[#EAA023] transition-colors">
-                Video Studio
-              </a>
-            </nav>
-            <Link
-              href="/register?role=brand"
-              className="retro-btn bg-[#EAA023] text-[#1C1715] font-bold text-xs uppercase px-5 py-2 rounded-full border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#D48F19] transition-transform"
-            >
-              Let&apos;s Talk
-            </Link>
-          </div>
-        </header>
-
-        {/* Hero Content: VERVE [STICKER] ESCROW */}
-        <div className="relative flex-1 w-full flex items-center justify-center overflow-hidden min-h-0 my-auto py-0">
-          {/* Giant Moving Marquee Text Behind Subject */}
-          <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none z-0">
-            <div className="animate-hero-marquee flex items-center whitespace-nowrap will-change-transform">
-              <span className="font-bebas text-[15vw] sm:text-[17vw] leading-none tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-b from-[#F5A922] via-[#EAA023] to-[#C97B0E] opacity-95 pr-12 sm:pr-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
-                VERVE ESCROW
-              </span>
-              <span className="font-bebas text-[15vw] sm:text-[17vw] leading-none tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-b from-[#F5A922] via-[#EAA023] to-[#C97B0E] opacity-95 pr-12 sm:pr-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
-                VERVE ESCROW
-              </span>
-              <span className="font-bebas text-[15vw] sm:text-[17vw] leading-none tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-b from-[#F5A922] via-[#EAA023] to-[#C97B0E] opacity-95 pr-12 sm:pr-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
-                VERVE ESCROW
-              </span>
-              <span className="font-bebas text-[15vw] sm:text-[17vw] leading-none tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-b from-[#F5A922] via-[#EAA023] to-[#C97B0E] opacity-95 pr-12 sm:pr-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
-                VERVE ESCROW
-              </span>
+            <div className="flex items-center gap-6">
+              <nav className="hidden md:flex items-center gap-6 text-[11px] uppercase tracking-widest text-[#FAF6EE]/90">
+                <a href="#how-it-works" className="hover:text-[#EAA023] transition-colors">
+                  How It Works
+                </a>
+                <a href="#escrow-demo" className="hover:text-[#EAA023] transition-colors">
+                  Escrow Engine
+                </a>
+                <a href="#video-review" className="hover:text-[#EAA023] transition-colors">
+                  Video Studio
+                </a>
+              </nav>
+              <Link
+                href="/register?role=brand"
+                className="retro-btn bg-[#EAA023] text-[#1C1715] font-bold text-xs uppercase px-5 py-2 rounded-full border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#D48F19] transition-transform"
+              >
+                Let&apos;s Talk
+              </Link>
             </div>
-          </div>
+          </header>
 
-          {/* Interactive Emoji Cursor Trail Container */}
-          <div
-            ref={trailContainerRef}
-            className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
-          />
+          {/* Hero Content: VERVE [STICKER] ESCROW */}
+          <div className="relative flex-1 w-full flex items-center justify-center overflow-hidden min-h-0 my-auto py-0">
+            {/* Giant Moving Marquee Text Behind Subject */}
+            <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none z-0">
+              <div className="animate-hero-marquee flex items-center whitespace-nowrap will-change-transform">
+                <span className="font-bebas text-[15vw] sm:text-[17vw] leading-none tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-b from-[#F5A922] via-[#EAA023] to-[#C97B0E] opacity-95 pr-12 sm:pr-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
+                  VERVE ESCROW
+                </span>
+                <span className="font-bebas text-[15vw] sm:text-[17vw] leading-none tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-b from-[#F5A922] via-[#EAA023] to-[#C97B0E] opacity-95 pr-12 sm:pr-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
+                  VERVE ESCROW
+                </span>
+                <span className="font-bebas text-[15vw] sm:text-[17vw] leading-none tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-b from-[#F5A922] via-[#EAA023] to-[#C97B0E] opacity-95 pr-12 sm:pr-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
+                  VERVE ESCROW
+                </span>
+                <span className="font-bebas text-[15vw] sm:text-[17vw] leading-none tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-b from-[#F5A922] via-[#EAA023] to-[#C97B0E] opacity-95 pr-12 sm:pr-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
+                  VERVE ESCROW
+                </span>
+              </div>
+            </div>
 
-          {/* Center Hero Subject: Creator Cutout */}
-          <div className="relative z-10 flex items-center justify-center pointer-events-none select-none max-h-[74vh]">
-            <img
-              src="/creator.png"
-              alt="Creator drinking coffee"
-              className="h-[52vh] sm:h-[58vh] md:h-[64vh] max-h-[620px] w-auto object-contain drop-shadow-[0_28px_50px_rgba(0,0,0,0.55)]"
+            {/* Interactive Emoji Cursor Trail Container */}
+            <div
+              ref={trailContainerRef}
+              className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
             />
-          </div>
-        </div>
 
-        {/* Hero Bottom Bar */}
-        <div className="relative z-30 max-w-7xl mx-auto px-6 w-full flex flex-col md:flex-row items-center justify-between gap-2.5 sm:gap-6 pt-2 sm:pt-2.5 border-t border-[#FAF6EE]/15">
-          <div className="max-w-xl text-center md:text-left">
-            <p className="text-xs sm:text-sm font-medium text-[#FAF6EE]/90 leading-relaxed font-sans">
-              Where D2C brands fund guaranteed escrow &amp; background workers verify live posts 24/7.
-              <span className="text-[#EAA023] font-bold ml-1">Zero ghosting. Zero deleted reels scam.</span>
-            </p>
+            {/* Center Hero Subject: Creator Cutout */}
+            <div className="relative z-10 flex items-center justify-center pointer-events-none select-none max-h-[74vh]">
+              <img
+                src="/creator.png"
+                alt="Creator drinking coffee"
+                className="h-[52vh] sm:h-[58vh] md:h-[64vh] max-h-[620px] w-auto object-contain drop-shadow-[0_28px_50px_rgba(0,0,0,0.55)]"
+              />
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-center">
-            <Link
-              href="/register?role=brand"
-              className="retro-btn bg-[#EAA023] text-[#1C1715] font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#D48F19] flex items-center gap-2"
-            >
-              <span>I&apos;m a Brand</span>
-              <ArrowRight className="w-4 h-4 text-[#881A20]" />
-            </Link>
-            <Link
-              href="/register?role=creator"
-              className="retro-btn bg-[#FAF6EE] text-[#1C1715] font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#FFFDF9] flex items-center gap-2"
-            >
-              <span>I&apos;m a Creator</span>
-              <Sparkles className="w-4 h-4 text-[#EAA023]" />
-            </Link>
+          {/* Hero Bottom Bar */}
+          <div className="relative z-30 max-w-7xl mx-auto px-6 w-full flex flex-col md:flex-row items-center justify-between gap-2.5 sm:gap-6 pt-2 sm:pt-2.5 border-t border-[#FAF6EE]/15">
+            <div className="max-w-xl text-center md:text-left">
+              <p className="text-xs sm:text-sm font-medium text-[#FAF6EE]/90 leading-relaxed font-sans">
+                Where D2C brands fund guaranteed escrow &amp; background workers verify live posts 24/7.
+                <span className="text-[#EAA023] font-bold ml-1">Zero ghosting. Zero deleted reels scam.</span>
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-center">
+              <Link
+                href="/register?role=brand"
+                className="retro-btn bg-[#EAA023] text-[#1C1715] font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#D48F19] flex items-center gap-2"
+              >
+                <span>I&apos;m a Brand</span>
+                <ArrowRight className="w-4 h-4 text-[#881A20]" />
+              </Link>
+              <Link
+                href="/register?role=creator"
+                className="retro-btn bg-[#FAF6EE] text-[#1C1715] font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#FFFDF9] flex items-center gap-2"
+              >
+                <span>I&apos;m a Creator</span>
+                <Sparkles className="w-4 h-4 text-[#EAA023]" />
+              </Link>
+            </div>
           </div>
-        </div>
 
           <div className="relative z-30 flex justify-center mt-1 mb-2 sm:mb-2.5">
             <a
@@ -550,106 +549,106 @@ export default function LandingPage() {
           id="forest-showcase"
           className="sticky top-0 z-20 w-full h-screen min-h-[540px] py-8 sm:py-12 lg:py-14 flex flex-col justify-center bg-[#173020] text-[#FAF6EE] border-t border-[#FAF6EE]/15 shadow-[0_-30px_70px_rgba(0,0,0,0.7)] overflow-hidden origin-top will-change-transform"
         >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="flex flex-col lg:flex-row items-start justify-between gap-6 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-[#FAF6EE]/15">
-            <div>
-              <div className="inline-flex items-center gap-2 bg-[#EAA023] text-[#1C1715] font-mono font-bold text-xs px-3.5 py-1 rounded-full mb-2.5">
-                <span>SECTION 02 · REAL-TIME VERIFICATION ENGINE</span>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div className="flex flex-col lg:flex-row items-start justify-between gap-6 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-[#FAF6EE]/15">
+              <div>
+                <div className="inline-flex items-center gap-2 bg-[#EAA023] text-[#1C1715] font-mono font-bold text-xs px-3.5 py-1 rounded-full mb-2.5">
+                  <span>SECTION 02 · REAL-TIME VERIFICATION ENGINE</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bebas tracking-wide uppercase text-[#FAF6EE] leading-none">
+                  Autonomous Escrow &amp; Compliance Workflow
+                </h2>
               </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bebas tracking-wide uppercase text-[#FAF6EE] leading-none">
-                Autonomous Escrow &amp; Compliance Workflow
-              </h2>
+              <p className="max-w-md text-xs sm:text-sm text-[#FAF6EE]/80 font-sans leading-relaxed">
+                Designed as a complete brand-to-creator flow. Campaign funds stay locked in escrow. Video reviews are frame-accurate. Verification runs continuously via background workers.
+              </p>
             </div>
-            <p className="max-w-md text-xs sm:text-sm text-[#FAF6EE]/80 font-sans leading-relaxed">
-              Designed as a complete brand-to-creator flow. Campaign funds stay locked in escrow. Video reviews are frame-accurate. Verification runs continuously via background workers.
-            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              <div className="bg-[#1E3B27] border-2 border-[#FAF6EE]/20 rounded-retro-xl p-4 sm:p-5 shadow-retro-lg flex flex-col justify-between hover:border-[#EAA023] transition-all">
+                <div>
+                  <div className="flex items-center justify-between text-xs font-mono mb-2.5">
+                    <span className="text-[#EAA023] font-bold">CMP-2026-001</span>
+                    <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">
+                      ● ACTIVE
+                    </span>
+                  </div>
+                  <h3 className="font-bebas text-2xl sm:text-3xl tracking-wide uppercase mb-1">
+                    Glow Hydration Serum
+                  </h3>
+                  <p className="text-xs text-[#FAF6EE]/70 font-sans mb-3">
+                    D2C Skincare · 5 Slots · 3-Day Live Duration
+                  </p>
+                </div>
+                <div className="bg-[#173020] p-3 sm:p-3.5 rounded-xl border border-[#FAF6EE]/10 font-mono text-[11px] sm:text-xs space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-[#FAF6EE]/60">Locked Escrow:</span>
+                    <span className="font-bold text-[#EAA023]">₹75,000</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#FAF6EE]/60">Verification:</span>
+                    <span className="font-bold text-emerald-400">Day 2 of 3 Verified ✓</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#1E3B27] border-2 border-[#FAF6EE]/20 rounded-retro-xl p-4 sm:p-5 shadow-retro-lg flex flex-col justify-between hover:border-[#EAA023] transition-all">
+                <div>
+                  <div className="flex items-center justify-between text-xs font-mono mb-2.5">
+                    <span className="text-[#EAA023] font-bold">CMP-2026-002</span>
+                    <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full">
+                      ● DRAFT REVIEW
+                    </span>
+                  </div>
+                  <h3 className="font-bebas text-2xl sm:text-3xl tracking-wide uppercase mb-1">
+                    Tranca Heavyweight Hoodie
+                  </h3>
+                  <p className="text-xs text-[#FAF6EE]/70 font-sans mb-3">
+                    Streetwear Apparel · 8 Slots · YouTube Shorts
+                  </p>
+                </div>
+                <div className="bg-[#173020] p-3 sm:p-3.5 rounded-xl border border-[#FAF6EE]/10 font-mono text-[11px] sm:text-xs space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-[#FAF6EE]/60">Locked Escrow:</span>
+                    <span className="font-bold text-[#EAA023]">₹1,20,000</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#FAF6EE]/60">Video Status:</span>
+                    <span className="font-bold text-amber-300">Draft v2 Uploaded</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#1E3B27] border-2 border-[#FAF6EE]/20 rounded-retro-xl p-4 sm:p-5 shadow-retro-lg flex flex-col justify-between hover:border-[#EAA023] transition-all">
+                <div>
+                  <div className="flex items-center justify-between text-xs font-mono mb-2.5">
+                    <span className="text-[#EAA023] font-bold">CMP-2026-003</span>
+                    <span className="bg-blue-500/20 text-blue-300 border border-blue-500/40 px-2.5 py-0.5 rounded-full">
+                      ● SETTLED
+                    </span>
+                  </div>
+                  <h3 className="font-bebas text-2xl sm:text-3xl tracking-wide uppercase mb-1">
+                    HyperVolt Energy Crunch
+                  </h3>
+                  <p className="text-xs text-[#FAF6EE]/70 font-sans mb-3">
+                    Healthy Snacking · 4 Creators · Instagram Reels
+                  </p>
+                </div>
+                <div className="bg-[#173020] p-3 sm:p-3.5 rounded-xl border border-[#FAF6EE]/10 font-mono text-[11px] sm:text-xs space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-[#FAF6EE]/60">Released Payout:</span>
+                    <span className="font-bold text-emerald-400">₹60,000 Paid via UPI</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#FAF6EE]/60">Attribution Clicks:</span>
+                    <span className="font-bold text-[#FAF6EE]">12,410 unique (p95 18ms)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            <div className="bg-[#1E3B27] border-2 border-[#FAF6EE]/20 rounded-retro-xl p-4 sm:p-5 shadow-retro-lg flex flex-col justify-between hover:border-[#EAA023] transition-all">
-              <div>
-                <div className="flex items-center justify-between text-xs font-mono mb-2.5">
-                  <span className="text-[#EAA023] font-bold">CMP-2026-001</span>
-                  <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">
-                    ● ACTIVE
-                  </span>
-                </div>
-                <h3 className="font-bebas text-2xl sm:text-3xl tracking-wide uppercase mb-1">
-                  Glow Hydration Serum
-                </h3>
-                <p className="text-xs text-[#FAF6EE]/70 font-sans mb-3">
-                  D2C Skincare · 5 Slots · 3-Day Live Duration
-                </p>
-              </div>
-              <div className="bg-[#173020] p-3 sm:p-3.5 rounded-xl border border-[#FAF6EE]/10 font-mono text-[11px] sm:text-xs space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-[#FAF6EE]/60">Locked Escrow:</span>
-                  <span className="font-bold text-[#EAA023]">₹75,000</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#FAF6EE]/60">Verification:</span>
-                  <span className="font-bold text-emerald-400">Day 2 of 3 Verified ✓</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#1E3B27] border-2 border-[#FAF6EE]/20 rounded-retro-xl p-4 sm:p-5 shadow-retro-lg flex flex-col justify-between hover:border-[#EAA023] transition-all">
-              <div>
-                <div className="flex items-center justify-between text-xs font-mono mb-2.5">
-                  <span className="text-[#EAA023] font-bold">CMP-2026-002</span>
-                  <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full">
-                    ● DRAFT REVIEW
-                  </span>
-                </div>
-                <h3 className="font-bebas text-2xl sm:text-3xl tracking-wide uppercase mb-1">
-                  Tranca Heavyweight Hoodie
-                </h3>
-                <p className="text-xs text-[#FAF6EE]/70 font-sans mb-3">
-                  Streetwear Apparel · 8 Slots · YouTube Shorts
-                </p>
-              </div>
-              <div className="bg-[#173020] p-3 sm:p-3.5 rounded-xl border border-[#FAF6EE]/10 font-mono text-[11px] sm:text-xs space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-[#FAF6EE]/60">Locked Escrow:</span>
-                  <span className="font-bold text-[#EAA023]">₹1,20,000</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#FAF6EE]/60">Video Status:</span>
-                  <span className="font-bold text-amber-300">Draft v2 Uploaded</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#1E3B27] border-2 border-[#FAF6EE]/20 rounded-retro-xl p-4 sm:p-5 shadow-retro-lg flex flex-col justify-between hover:border-[#EAA023] transition-all">
-              <div>
-                <div className="flex items-center justify-between text-xs font-mono mb-2.5">
-                  <span className="text-[#EAA023] font-bold">CMP-2026-003</span>
-                  <span className="bg-blue-500/20 text-blue-300 border border-blue-500/40 px-2.5 py-0.5 rounded-full">
-                    ● SETTLED
-                  </span>
-                </div>
-                <h3 className="font-bebas text-2xl sm:text-3xl tracking-wide uppercase mb-1">
-                  HyperVolt Energy Crunch
-                </h3>
-                <p className="text-xs text-[#FAF6EE]/70 font-sans mb-3">
-                  Healthy Snacking · 4 Creators · Instagram Reels
-                </p>
-              </div>
-              <div className="bg-[#173020] p-3 sm:p-3.5 rounded-xl border border-[#FAF6EE]/10 font-mono text-[11px] sm:text-xs space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-[#FAF6EE]/60">Released Payout:</span>
-                  <span className="font-bold text-emerald-400">₹60,000 Paid via UPI</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#FAF6EE]/60">Attribution Clicks:</span>
-                  <span className="font-bold text-[#FAF6EE]">12,410 unique (p95 18ms)</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
 
       {/* ========================================================
           SECTION 3: INTERACTIVE ESCROW & VERIFICATION SIMULATOR
@@ -727,22 +726,20 @@ export default function LandingPage() {
                     <button
                       type="button"
                       onClick={() => setCompensationType("FIXED")}
-                      className={`py-2 px-3 text-xs font-mono font-bold rounded-lg border-2 transition-all ${
-                        compensationType === "FIXED"
-                          ? "bg-[#881A20] text-[#FAF6EE] border-[#1C1715] shadow-retro-sm"
-                          : "bg-[#FAF6EE] text-[#1C1715] border-[#1C1715]/30 hover:border-[#1C1715]"
-                      }`}
+                      className={`py-2 px-3 text-xs font-mono font-bold rounded-lg border-2 transition-all ${compensationType === "FIXED"
+                        ? "bg-[#881A20] text-[#FAF6EE] border-[#1C1715] shadow-retro-sm"
+                        : "bg-[#FAF6EE] text-[#1C1715] border-[#1C1715]/30 hover:border-[#1C1715]"
+                        }`}
                     >
                       Fixed Base Fee
                     </button>
                     <button
                       type="button"
                       onClick={() => setCompensationType("AFFILIATE_CPC")}
-                      className={`py-2 px-3 text-xs font-mono font-bold rounded-lg border-2 transition-all ${
-                        compensationType === "AFFILIATE_CPC"
-                          ? "bg-[#881A20] text-[#FAF6EE] border-[#1C1715] shadow-retro-sm"
-                          : "bg-[#FAF6EE] text-[#1C1715] border-[#1C1715]/30 hover:border-[#1C1715]"
-                      }`}
+                      className={`py-2 px-3 text-xs font-mono font-bold rounded-lg border-2 transition-all ${compensationType === "AFFILIATE_CPC"
+                        ? "bg-[#881A20] text-[#FAF6EE] border-[#1C1715] shadow-retro-sm"
+                        : "bg-[#FAF6EE] text-[#1C1715] border-[#1C1715]/30 hover:border-[#1C1715]"
+                        }`}
                     >
                       Base + CPC Bonus
                     </button>
@@ -846,21 +843,19 @@ export default function LandingPage() {
 
                   <div className="space-y-3 font-mono text-xs">
                     <div
-                      className={`p-3.5 rounded-xl border-2 transition-all flex items-center justify-between ${
-                        simulationDay >= 1
-                          ? "bg-emerald-50 border-emerald-600 text-emerald-950"
-                          : simulationDay === 0 && isSimulating
-                            ? "bg-amber-50 border-amber-500 text-amber-950 animate-pulse"
-                            : "bg-[#FAF6EE] border-[#1C1715]/30 text-[#766E6A]"
-                      }`}
+                      className={`p-3.5 rounded-xl border-2 transition-all flex items-center justify-between ${simulationDay >= 1
+                        ? "bg-emerald-50 border-emerald-600 text-emerald-950"
+                        : simulationDay === 0 && isSimulating
+                          ? "bg-amber-50 border-amber-500 text-amber-950 animate-pulse"
+                          : "bg-[#FAF6EE] border-[#1C1715]/30 text-[#766E6A]"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
-                            simulationDay >= 1
-                              ? "bg-emerald-600 text-white"
-                              : "bg-[#1C1715]/10 text-[#766E6A]"
-                          }`}
+                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${simulationDay >= 1
+                            ? "bg-emerald-600 text-white"
+                            : "bg-[#1C1715]/10 text-[#766E6A]"
+                            }`}
                         >
                           1
                         </div>
@@ -881,25 +876,23 @@ export default function LandingPage() {
                     </div>
 
                     <div
-                      className={`p-3.5 rounded-xl border-2 transition-all flex items-center justify-between ${
-                        simulationDay === -1
-                          ? "bg-rose-50 border-rose-600 text-rose-950"
-                          : simulationDay >= 2
-                            ? "bg-emerald-50 border-emerald-600 text-emerald-950"
-                            : simulationDay === 1 && isSimulating
-                              ? "bg-amber-50 border-amber-500 text-amber-950 animate-pulse"
-                              : "bg-[#FAF6EE] border-[#1C1715]/30 text-[#766E6A]"
-                      }`}
+                      className={`p-3.5 rounded-xl border-2 transition-all flex items-center justify-between ${simulationDay === -1
+                        ? "bg-rose-50 border-rose-600 text-rose-950"
+                        : simulationDay >= 2
+                          ? "bg-emerald-50 border-emerald-600 text-emerald-950"
+                          : simulationDay === 1 && isSimulating
+                            ? "bg-amber-50 border-amber-500 text-amber-950 animate-pulse"
+                            : "bg-[#FAF6EE] border-[#1C1715]/30 text-[#766E6A]"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
-                            simulationDay === -1
-                              ? "bg-rose-600 text-white"
-                              : simulationDay >= 2
-                                ? "bg-emerald-600 text-white"
-                                : "bg-[#1C1715]/10 text-[#766E6A]"
-                          }`}
+                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${simulationDay === -1
+                            ? "bg-rose-600 text-white"
+                            : simulationDay >= 2
+                              ? "bg-emerald-600 text-white"
+                              : "bg-[#1C1715]/10 text-[#766E6A]"
+                            }`}
                         >
                           2
                         </div>
@@ -922,19 +915,17 @@ export default function LandingPage() {
                     </div>
 
                     <div
-                      className={`p-3.5 rounded-xl border-2 transition-all flex items-center justify-between ${
-                        simulationDay === 3
-                          ? "bg-[#FFF4DD] border-[#EAA023] text-[#1C1715]"
-                          : "bg-[#FAF6EE] border-[#1C1715]/30 text-[#766E6A]"
-                      }`}
+                      className={`p-3.5 rounded-xl border-2 transition-all flex items-center justify-between ${simulationDay === 3
+                        ? "bg-[#FFF4DD] border-[#EAA023] text-[#1C1715]"
+                        : "bg-[#FAF6EE] border-[#1C1715]/30 text-[#766E6A]"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
-                            simulationDay === 3
-                              ? "bg-[#EAA023] text-[#1C1715]"
-                              : "bg-[#1C1715]/10 text-[#766E6A]"
-                          }`}
+                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${simulationDay === 3
+                            ? "bg-[#EAA023] text-[#1C1715]"
+                            : "bg-[#1C1715]/10 text-[#766E6A]"
+                            }`}
                         >
                           3
                         </div>
@@ -1001,7 +992,7 @@ export default function LandingPage() {
                 className="retro-btn inline-flex items-center gap-2 bg-[#FAF6EE] text-[#1C1715] hover:bg-[#EAA023] px-3.5 py-1.5 rounded-lg border-2 border-[#1C1715] text-xs font-mono font-bold shadow-retro-sm transition-all"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24z"/>
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24z" />
                 </svg>
                 <span>LinkedIn</span>
               </a>
@@ -1012,7 +1003,7 @@ export default function LandingPage() {
                 className="retro-btn inline-flex items-center gap-2 bg-[#FAF6EE] text-[#1C1715] hover:bg-[#EAA023] px-3.5 py-1.5 rounded-lg border-2 border-[#1C1715] text-xs font-mono font-bold shadow-retro-sm transition-all"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                  <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
                 </svg>
                 <span>GitHub</span>
               </a>

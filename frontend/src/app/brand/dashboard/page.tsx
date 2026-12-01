@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import BrandOpeningOverlay from "@/components/DomeGallery/BrandOpeningOverlay";
+import CircularCarousel from "@/components/CircularCarousel/CircularCarousel";
 import {
   FolderKanban,
   Wallet,
@@ -89,7 +90,44 @@ const INITIAL_ALERTS: AlertItem[] = [
 
 export default function BrandDashboardPage() {
   const [showIntro, setShowIntro] = useState(true);
+  const [isCarouselRotating, setIsCarouselRotating] = useState(false);
+  const carouselWrapperRef = useRef<HTMLDivElement | null>(null);
   const [alerts, setAlerts] = useState<AlertItem[]>(INITIAL_ALERTS);
+
+  useEffect(() => {
+    const checkScrollAndVisibility = () => {
+      const el = carouselWrapperRef.current;
+      if (!el) return;
+
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      if (scrollY <= 10) {
+        setIsCarouselRotating(false);
+        return;
+      }
+
+      const rect = el.getBoundingClientRect();
+      const headerEl = document.querySelector("header");
+      const topBoundary = headerEl ? headerEl.getBoundingClientRect().bottom : 0;
+      const bottomBoundary = window.innerHeight;
+
+      const visibleTop = Math.max(rect.top, topBoundary);
+      const visibleBottom = Math.min(rect.bottom, bottomBoundary);
+      const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+      const visibleRatio = rect.height > 0 ? visibleHeight / rect.height : 0;
+
+      // Start rotating once scrolled down and more than half (>55%) is visible;
+      // stop when half or all of the carousel scrolls off the page.
+      setIsCarouselRotating(visibleRatio > 0.55);
+    };
+
+    checkScrollAndVisibility();
+    window.addEventListener("scroll", checkScrollAndVisibility, { passive: true });
+    window.addEventListener("resize", checkScrollAndVisibility, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkScrollAndVisibility);
+      window.removeEventListener("resize", checkScrollAndVisibility);
+    };
+  }, []);
   const [filterType, setFilterType] = useState<string>("ALL");
   const [campaignTab, setCampaignTab] = useState<string>("ALL");
   const [isSimulating, setIsSimulating] = useState(false);
@@ -169,17 +207,12 @@ export default function BrandDashboardPage() {
         {/* Header Banner (Editorial Lookbook / Clean Monograph) */}
         <div className="bg-[#FFFDF9] text-[#1C1715] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg hover:border-[#EAA023] transition-colors relative overflow-hidden flex flex-col gap-6">
           <div className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-2 bg-[#E8F1EC] border-2 border-[#173020]/30 rounded-full px-3.5 py-1 text-[11px] font-mono text-[#173020] font-bold shadow-retro-sm">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#173020]" />
-              <span>[SECURED] · ORGANIZATION: SKINCARE CO · ESCROW VAULT</span>
-            </div>
-
             <h2 className="font-instrument text-4xl sm:text-5xl lg:text-6xl tracking-tight text-[#1C1715] leading-tight whitespace-normal sm:whitespace-nowrap">
               Brand Command Center
             </h2>
 
             <p className="text-xs sm:text-sm text-[#453E3B] max-w-3xl font-sans leading-relaxed">
-              All influencer campaign funds remain locked in segregated escrow. BullMQ background workers verify live posts 24/7. Payouts unlock only after contracted days are completed.
+              Check anytime if a creator&apos;s post is still live. If it&apos;s missing, simulate a breach to instantly cancel the escrow and protect your funds.
             </p>
           </div>
 
@@ -202,21 +235,34 @@ export default function BrandDashboardPage() {
                 <AlertTriangle className="w-3.5 h-3.5 text-[#5E1015]" />
                 <span>Simulate Breach</span>
               </button>
-              <button
-                onClick={() => setShowIntro(true)}
-                className="retro-btn bg-[#FFFDF9] text-[#1C1715] font-mono font-bold text-xs px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#FAF6EE] transition-all flex items-center justify-center gap-1.5"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#EAA023]" />
-                <span>Replay Intro</span>
-              </button>
             </div>
-
-          <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[#766E6A]">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>24/7 Watchdog Active · Socket.IO Connected</span>
           </div>
         </div>
-      </div>
+
+        {/* ========================================================
+            3D CIRCULAR CAROUSEL ANIMATION (Post-Command Center)
+            ======================================================== */}
+        <div
+          ref={carouselWrapperRef}
+          className="w-full h-[300px] sm:h-[330px] relative"
+        >
+          <CircularCarousel
+            preset="cylinder"
+            intro="rise"
+            cardWidth={210}
+            aspectRatio={1}
+            gap={25}
+            autoplay={isCarouselRotating ? "drift" : "off"}
+            speed={14}
+            momentum={0.15}
+            snap={false}
+            pauseOnHover={false}
+            respectReducedMotion={false}
+            fadeColor="#FAF6EE"
+            innerShade={0.45}
+            cornerRadius={14}
+          />
+        </div>
 
       {/* ========================================================
           4 CORE KPI CARDS (PRD §12.3)
