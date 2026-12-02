@@ -48,41 +48,11 @@ export interface CircularCarouselProps {
   style?: CSSProperties;
 }
 
-const PLACEHOLDER_PALETTES = [
-  { bg: '#FFFDF9', accent: '#5E1015', border: '#5E1015', title: 'Campaign Frame 01', subtitle: 'Awaiting Media' },
-  { bg: '#F8ECEE', accent: '#5E1015', border: '#1C1715', title: 'Campaign Frame 02', subtitle: 'Awaiting Media' },
-  { bg: '#E8F1EC', accent: '#173020', border: '#173020', title: 'Campaign Frame 03', subtitle: 'Awaiting Media' },
-  { bg: '#FAF6EE', accent: '#173020', border: '#1C1715', title: 'Campaign Frame 04', subtitle: 'Awaiting Media' },
-  { bg: '#FFF4DD', accent: '#B8780E', border: '#5E1015', title: 'Campaign Frame 05', subtitle: 'Awaiting Media' },
-  { bg: '#FFFDF9', accent: '#173020', border: '#173020', title: 'Campaign Frame 06', subtitle: 'Awaiting Media' },
-  { bg: '#F2EFEB', accent: '#5E1015', border: '#1C1715', title: 'Campaign Frame 07', subtitle: 'Awaiting Media' },
-  { bg: '#E8F1EC', accent: '#173020', border: '#5E1015', title: 'Campaign Frame 08', subtitle: 'Awaiting Media' },
-  { bg: '#F8ECEE', accent: '#881A20', border: '#173020', title: 'Campaign Frame 09', subtitle: 'Awaiting Media' },
-  { bg: '#FAF6EE', accent: '#5E1015', border: '#1C1715', title: 'Campaign Frame 10', subtitle: 'Awaiting Media' },
-];
-
-const buildPlaceholderSvg = (index: number, pal: (typeof PLACEHOLDER_PALETTES)[number]) => {
-  const num = String(index + 1).padStart(2, '0');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" viewBox="0 0 440 440">
-    <rect width="440" height="440" fill="${pal.bg}"/>
-    <rect x="0" y="0" width="440" height="6" fill="${pal.border}"/>
-    <rect x="0" y="434" width="440" height="6" fill="${pal.border}"/>
-    <rect x="20" y="24" width="400" height="392" rx="18" fill="none" stroke="${pal.accent}" stroke-opacity="0.24" stroke-width="2" stroke-dasharray="6 6"/>
-    <circle cx="220" cy="182" r="54" fill="${pal.accent}" fill-opacity="0.1"/>
-    <circle cx="220" cy="182" r="40" fill="none" stroke="${pal.accent}" stroke-opacity="0.35" stroke-width="1.5"/>
-    <text x="220" y="192" font-family="monospace" font-size="28" font-weight="700" fill="${pal.accent}" text-anchor="middle">${num}</text>
-    <rect x="132" y="266" width="176" height="30" rx="15" fill="${pal.accent}" fill-opacity="0.09"/>
-    <text x="220" y="285" font-family="monospace" font-size="13" font-weight="700" fill="${pal.accent}" text-anchor="middle" letter-spacing="1.8">[SLOT_${num}]</text>
-    <text x="220" y="330" font-family="sans-serif" font-size="13" fill="#766E6A" text-anchor="middle">Media Slot Ready</text>
-  </svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-};
-
-export const DEFAULT_PLACEHOLDER_ITEMS: CircularCarouselItem[] = PLACEHOLDER_PALETTES.map((pal, index) => ({
-  src: buildPlaceholderSvg(index, pal),
-  alt: `Placeholder slot ${index + 1}`,
-  title: pal.title,
-  subtitle: pal.subtitle,
+export const DEFAULT_PLACEHOLDER_ITEMS: CircularCarouselItem[] = Array.from({ length: 10 }, (_, index) => ({
+  src: '',
+  alt: `Campaign slot ${index + 1}`,
+  title: `Campaign Frame ${String(index + 1).padStart(2, '0')}`,
+  subtitle: 'Awaiting Media',
 }));
 
 interface PresetConfig {
@@ -419,6 +389,10 @@ export default function CircularCarousel({
     const sources = next.slice(0, 16).map(item => item.src);
     const load = (src: string) =>
       new Promise<void>(resolve => {
+        if (!src) {
+          resolve();
+          return;
+        }
         const image = new Image();
         image.decoding = 'async';
         image.onload = () => (image.decode ? image.decode().then(() => resolve(), () => resolve()) : resolve());
@@ -930,6 +904,7 @@ export default function CircularCarousel({
         : { left: -offset, top: 0, width: cardW, height: cardH };
     const flip = axis === 'x' ? ' rotateX(180deg)' : ' rotateY(180deg)';
     const gone = leaving?.items[index];
+    const cardBg = index % 2 === 0 ? '#173020' : '#5E1015';
     return (
       <div
         key={`${back ? 'b' : 'f'}${tile.index}`}
@@ -941,25 +916,49 @@ export default function CircularCarousel({
           className="circular-carousel__frame"
           style={{ height: axis === 'x' ? size : cardH, borderRadius: frameRadius }}
         >
-          <img
-            className="circular-carousel__photo"
-            src={item.src}
-            alt=""
-            draggable={false}
-            decoding="async"
-            style={photoStyle}
-          />
-          {gone && (
-            <img
-              key={`leaving-${leaving.id}`}
-              className="circular-carousel__photo circular-carousel__photo--leaving"
-              src={gone.src}
-              alt=""
-              draggable={false}
-              decoding="async"
-              style={{ ...photoStyle, animationDelay: `${Math.round(leaving.delays[index])}ms` }}
-            />
-          )}
+          <div
+            style={{
+              ...photoStyle,
+              position: 'absolute',
+              backgroundColor: cardBg,
+              padding: '13px',
+              boxSizing: 'border-box',
+              boxShadow: 'inset 0 0 0 1.5px rgba(28, 23, 21, 0.35)'
+            }}
+          >
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: '10px',
+                overflow: 'hidden',
+                position: 'relative',
+                boxSizing: 'border-box'
+              }}
+            >
+              {item.src && (
+                <img
+                  className="circular-carousel__photo"
+                  src={item.src}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  style={{ inset: 0, width: '100%', height: '100%' }}
+                />
+              )}
+              {gone && gone.src && (
+                <img
+                  key={`leaving-${leaving.id}`}
+                  className="circular-carousel__photo circular-carousel__photo--leaving"
+                  src={gone.src}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  style={{ inset: 0, width: '100%', height: '100%', animationDelay: `${Math.round(leaving.delays[index])}ms` }}
+                />
+              )}
+            </div>
+          </div>
           {back && <div className="circular-carousel__inner" />}
           <div className="circular-carousel__shade" />
         </div>

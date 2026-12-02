@@ -88,6 +88,19 @@ const INITIAL_ALERTS: AlertItem[] = [
   }
 ];
 
+const CAROUSEL_ITEMS = [
+  { src: "/carousel/slide-1.jpg", alt: "Creator unboxing desk setup", title: "Unboxing Studio" },
+  { src: "/carousel/slide-2.jpg", alt: "Editorial Chanel Chance fragrance shoot", title: "Chanel Chance" },
+  { src: "/carousel/slide-3.jpg", alt: "Fashion atelier fitting session", title: "Atelier Craft" },
+  { src: "/carousel/slide-4.jpg", alt: "Live Colorfully bathtub body care campaign", title: "Body Care" },
+  { src: "/carousel/slide-5.png", alt: "Artisan gin and grapefruit cocktail", title: "Botanical Spirits" },
+  { src: "/carousel/slide-6.jpg", alt: "Salus & Naked Botanicals skincare set", title: "Natural Skincare" },
+  { src: "/carousel/slide-7.jpg", alt: "Lilac eyewear showcase", title: "Optical Drop" },
+  { src: "/carousel/slide-8.jpg", alt: "Lilac Mary Jane footwear campaign", title: "Editorial Footwear" },
+  { src: "/carousel/slide-9.jpg", alt: "Minimalist canvas sneakers street look", title: "Street Footwear" },
+  { src: "/carousel/slide-10.jpg", alt: "Skateboarder kickflip sneakers", title: "Skate Culture" },
+];
+
 export default function BrandDashboardPage() {
   const [showIntro, setShowIntro] = useState(true);
   const [isCarouselRotating, setIsCarouselRotating] = useState(false);
@@ -247,6 +260,7 @@ export default function BrandDashboardPage() {
           className="w-full h-[300px] sm:h-[330px] relative"
         >
           <CircularCarousel
+            items={CAROUSEL_ITEMS}
             preset="cylinder"
             intro="rise"
             cardWidth={210}
