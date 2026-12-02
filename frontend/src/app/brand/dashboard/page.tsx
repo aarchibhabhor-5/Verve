@@ -60,7 +60,7 @@ const INITIAL_ALERTS: AlertItem[] = [
     time: "14m ago",
     badge: "[REVIEW_READY]",
     actionLabel: "Review Draft",
-    actionHref: "/brand/dashboard"
+    actionHref: "/brand/collaborations/collab-2/review"
   },
   {
     id: "a-3",
@@ -563,8 +563,7 @@ export default function BrandDashboardPage() {
                   </div>
 
                   <a
-                    href="#video-review"
-                    onClick={() => showToast("Opening frame-accurate video review player...")}
+                    href="/brand/collaborations/collab-2/review"
                     className="retro-btn px-3 py-1.5 rounded-lg border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-bold text-xs hover:bg-[#490C10] transition-all flex items-center gap-1.5 shadow-retro-sm"
                   >
                     <Video className="w-3.5 h-3.5 text-[#FAF6EE]" />
@@ -724,14 +723,16 @@ export default function BrandDashboardPage() {
                     </span>
 
                     {alert.actionLabel && (
-                      <button
-                        onClick={() => showToast(`Triggered: ${alert.actionLabel}`)}
+                      <a
+                        href={alert.actionHref || "/brand/dashboard"}
+                        target={alert.actionHref?.startsWith("http") ? "_blank" : undefined}
+                        rel={alert.actionHref?.startsWith("http") ? "noopener noreferrer" : undefined}
                         className={`font-bold hover:underline flex items-center gap-1 ${alert.type === "breach" ? "text-rose-700 font-bold" : "text-[#173020] font-bold"
                           }`}
                       >
                         <span>{alert.actionLabel}</span>
                         <ArrowRight className="w-3 h-3" />
-                      </button>
+                      </a>
                     )}
                   </div>
                 </div>

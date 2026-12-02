@@ -1,0 +1,722 @@
+"use client";
+
+import React, { useState, useEffect, Suspense } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  INITIAL_CAMPAIGNS,
+  INITIAL_WALLET,
+  CompensationType,
+  DeliverableType,
+  formatINR
+} from "@/lib/brandMockData";
+import {
+  ArrowLeft,
+  ShieldCheck,
+  Sparkles,
+  Plus,
+  Trash2,
+  Eye,
+  Edit3,
+  Rocket,
+  Save,
+  AlertTriangle,
+  CheckCircle2,
+  Wallet
+} from "lucide-react";
+
+function CampaignBuilderForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+
+  const [title, setTitle] = useState("");
+  const [productCategory, setProductCategory] = useState("D2C Skincare");
+  const [targetAudience, setTargetAudience] = useState("Urban Gen-Z & Millennials (18–30)");
+  const [nichesText, setNichesText] = useState("Skincare, Clean Beauty");
+  const [briefMarkdown, setBriefMarkdown] = useState(
+    `## Campaign Objective\nShowcase the product in natural daylight and demonstrate authentic usage.\n\n### Mandatory Requirements\n- Mention key product benefits within the first 5 seconds\n- Pin your unique Verve tracking link in the description`
+  );
+  const [previewBrief, setPreviewBrief] = useState(false);
+
+  const [deliverables, setDeliverables] = useState<Array<{ type: DeliverableType; count: number }>>([
+    { type: "SHORT", count: 1 }
+  ]);
+  const [mentionsText, setMentionsText] = useState("@skincareco.in");
+  const [hashtagsText, setHashtagsText] = useState("#ad, #SkinCareCo");
+
+  const [compensationType, setCompensationType] = useState<CompensationType>("AFFILIATE_CPC");
+  const [payoutINR, setPayoutINR] = useState(15000);
+  const [cpcINR, setCpcINR] = useState(2.5);
+  const [maxBonusINR, setMaxBonusINR] = useState(5000);
+  const [barterDescription, setBarterDescription] = useState("");
+
+  const [liveDurationDays, setLiveDurationDays] = useState(3);
+  const [draftTurnaroundDays, setDraftTurnaroundDays] = useState(7);
+  const [applicationDeadline, setApplicationDeadline] = useState("2026-12-28");
+  const [slots, setSlots] = useState(5);
+  const [targetUrl, setTargetUrl] = useState("https://skincareco.in/products/launch");
+  const [budgetINR, setBudgetINR] = useState(100000);
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!editId) return;
+    const found = INITIAL_CAMPAIGNS.find((c) => c.id === editId);
+    if (!found) return;
+    setTitle(found.title);
+    setProductCategory(found.productCategory);
+    setTargetAudience(found.targetAudience);
+    setNichesText(found.niches.join(", "));
+    setBriefMarkdown(found.briefMarkdown);
+    setDeliverables(found.deliverables);
+    setMentionsText(found.requiredTags.mentions.join(", "));
+    setHashtagsText(found.requiredTags.hashtags.join(", "));
+    setCompensationType(found.compensationType);
+    setPayoutINR(Math.round(found.payoutPerCreatorPaise / 100));
+    setCpcINR(found.cpcRatePaise / 100);
+    setMaxBonusINR(Math.round(found.maxBonusPerCreatorPaise / 100));
+    setBarterDescription(found.barterDescription || "");
+    setLiveDurationDays(found.liveDurationDays);
+    setDraftTurnaroundDays(found.draftTurnaroundDays);
+    setApplicationDeadline(found.applicationDeadline);
+    setSlots(found.slots);
+    setTargetUrl(found.targetUrl);
+    setBudgetINR(Math.round(found.budgetTotalPaise / 100));
+  }, [editId]);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const perCreatorLockINR =
+    compensationType === "AFFILIATE_CPC" ? payoutINR + maxBonusINR : payoutINR;
+  const totalRequiredEscrowINR = perCreatorLockINR * slots;
+  const availableWalletINR = Math.round(INITIAL_WALLET.walletBalancePaise / 100);
+  const hasSufficientPerSlot = availableWalletINR >= perCreatorLockINR;
+  const hasSufficientTotal = availableWalletINR >= totalRequiredEscrowINR;
+
+  const validate = () => {
+    const nextErrors: Record<string, string> = {};
+    if (!title.trim()) nextErrors.title = "Campaign title is required.";
+    if (!targetUrl.trim().startsWith("http")) nextErrors.targetUrl = "Enter a valid http(s) URL.";
+    if (liveDurationDays < 1 || liveDurationDays > 30) {
+      nextErrors.liveDurationDays = "Must be between 1 and 30 days.";
+    }
+    if (slots < 1) nextErrors.slots = "At least 1 creator slot is required.";
+    if (budgetINR < totalRequiredEscrowINR) {
+      nextErrors.budgetINR = `Budget must cover ${slots} × ₹${perCreatorLockINR.toLocaleString("en-IN")} = ₹${totalRequiredEscrowINR.toLocaleString("en-IN")}.`;
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleSubmit = (mode: "DRAFT" | "PUBLISH") => {
+    if (mode === "PUBLISH" && !validate()) {
+      showToast("Please fix highlighted fields before publishing.");
+      return;
+    }
+    if (mode === "DRAFT" && !title.trim()) {
+      setErrors({ title: "Enter a title to save draft." });
+      return;
+    }
+    showToast(
+      mode === "PUBLISH"
+        ? "Campaign published to Marketplace (DRAFT → OPEN)!"
+        : "Draft saved to Campaign Portfolio."
+    );
+    setTimeout(() => {
+      router.push("/brand/campaigns");
+    }, 900);
+  };
+
+  const addDeliverable = () => {
+    setDeliverables((prev) => [...prev, { type: "REEL", count: 1 }]);
+  };
+
+  const removeDeliverable = (idx: number) => {
+    if (deliverables.length <= 1) return;
+    setDeliverables((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  return (
+    <div className="space-y-8 max-w-7xl mx-auto">
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-lg px-4 py-3 rounded-xl flex items-center gap-3 font-mono text-xs">
+          <Sparkles className="w-4 h-4 text-[#EAA023]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Top Navigation & Title */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <Link
+            href="/brand/campaigns"
+            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#5E1015] hover:underline mb-2"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Campaigns</span>
+          </Link>
+          <h2 className="font-instrument text-4xl sm:text-5xl text-[#1C1715] tracking-tight">
+            {editId ? "Edit Draft Campaign" : "Create New Campaign"}
+          </h2>
+          <p className="text-xs sm:text-sm text-[#453E3B] font-sans mt-1">
+            Configure deliverables, compliance tags, compensation rules, and escrow commitment limits.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => handleSubmit("DRAFT")}
+            className="retro-btn px-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] text-[#1C1715] font-mono font-bold text-xs hover:bg-[#FAF6EE] transition-all flex items-center gap-2 shadow-retro-sm"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>Save Draft</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSubmit("PUBLISH")}
+            className="retro-btn px-5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] transition-all flex items-center gap-2 shadow-retro"
+          >
+            <Rocket className="w-3.5 h-3.5" />
+            <span>Publish Campaign</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Grid: Form Sections (8 cols) + Live Escrow Calculator (4 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-8 space-y-6">
+          {/* Section 1: Basics */}
+          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
+            <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
+              <h3 className="font-instrument text-2xl text-[#1C1715]">1. Campaign Basics</h3>
+              <span className="text-[10px] font-mono font-bold bg-[#FAF6EE] border border-[#1C1715]/25 px-2 py-0.5 rounded">
+                [STEP_01]
+              </span>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Campaign Title *
+                </label>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g., Monsoon Vitamin C Barrier Drop"
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-sm font-sans text-[#1C1715] focus:outline-none focus:border-[#5E1015]"
+                />
+                {errors.title && (
+                  <p className="text-xs font-mono text-rose-700 mt-1">{errors.title}</p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                    Product Category
+                  </label>
+                  <input
+                    type="text"
+                    value={productCategory}
+                    onChange={(e) => setProductCategory(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-sm font-sans text-[#1C1715] focus:outline-none focus:border-[#5E1015]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                    Target Niches (comma separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={nichesText}
+                    onChange={(e) => setNichesText(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-sm font-sans text-[#1C1715] focus:outline-none focus:border-[#5E1015]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Target Audience
+                </label>
+                <input
+                  type="text"
+                  value={targetAudience}
+                  onChange={(e) => setTargetAudience(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-sm font-sans text-[#1C1715] focus:outline-none focus:border-[#5E1015]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Markdown Brief */}
+          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
+            <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
+              <h3 className="font-instrument text-2xl text-[#1C1715]">2. Creative Brief (Markdown)</h3>
+              <div className="flex items-center gap-1 p-0.5 bg-[#FAF6EE] border border-[#1C1715]/25 rounded-lg text-[11px] font-mono">
+                <button
+                  type="button"
+                  onClick={() => setPreviewBrief(false)}
+                  className={`px-2.5 py-1 rounded font-bold flex items-center gap-1 ${
+                    !previewBrief ? "bg-[#5E1015] text-[#FAF6EE]" : "text-[#766E6A]"
+                  }`}
+                >
+                  <Edit3 className="w-3 h-3" />
+                  <span>Write</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewBrief(true)}
+                  className={`px-2.5 py-1 rounded font-bold flex items-center gap-1 ${
+                    previewBrief ? "bg-[#5E1015] text-[#FAF6EE]" : "text-[#766E6A]"
+                  }`}
+                >
+                  <Eye className="w-3 h-3" />
+                  <span>Preview</span>
+                </button>
+              </div>
+            </div>
+
+            {!previewBrief ? (
+              <textarea
+                rows={7}
+                value={briefMarkdown}
+                onChange={(e) => setBriefMarkdown(e.target.value)}
+                className="w-full px-3.5 py-3 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715] leading-relaxed focus:outline-none focus:border-[#5E1015]"
+              />
+            ) : (
+              <div className="p-4 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] space-y-2 text-sm font-sans text-[#1C1715] min-h-[168px]">
+                {briefMarkdown.split("\n").map((line, i) => {
+                  if (line.startsWith("## ")) {
+                    return (
+                      <h4 key={i} className="font-instrument text-2xl text-[#5E1015] pt-1">
+                        {line.replace("## ", "")}
+                      </h4>
+                    );
+                  }
+                  if (line.startsWith("### ")) {
+                    return (
+                      <h5 key={i} className="font-mono font-bold text-xs uppercase text-[#173020] pt-2">
+                        {line.replace("### ", "")}
+                      </h5>
+                    );
+                  }
+                  if (line.startsWith("- ")) {
+                    return (
+                      <p key={i} className="text-xs text-[#453E3B] pl-3">
+                        • {line.replace("- ", "")}
+                      </p>
+                    );
+                  }
+                  return (
+                    <p key={i} className="text-xs text-[#453E3B]">
+                      {line}
+                    </p>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Section 3: Deliverables & Compliance Tags */}
+          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
+            <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
+              <h3 className="font-instrument text-2xl text-[#1C1715]">
+                3. Deliverables &amp; Automated Caption Checks
+              </h3>
+              <button
+                type="button"
+                onClick={addDeliverable}
+                className="px-3 py-1 rounded-lg border border-[#1C1715] bg-[#FAF6EE] font-mono text-[11px] font-bold hover:bg-[#E8F1EC] flex items-center gap-1"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Add Deliverable</span>
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {deliverables.map((deliv, idx) => (
+                <div key={idx} className="flex items-center gap-3">
+                  <select
+                    value={deliv.type}
+                    onChange={(e) => {
+                      const next = [...deliverables];
+                      next[idx] = { ...next[idx], type: e.target.value as DeliverableType };
+                      setDeliverables(next);
+                    }}
+                    className="flex-1 px-3 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs font-bold text-[#1C1715]"
+                  >
+                    <option value="SHORT">YouTube Short</option>
+                    <option value="REEL">Instagram Reel</option>
+                    <option value="STORY">Story Frame</option>
+                    <option value="POST">Static / Carousel Post</option>
+                  </select>
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={deliv.count}
+                    onChange={(e) => {
+                      const next = [...deliverables];
+                      next[idx] = { ...next[idx], count: Math.max(1, Number(e.target.value)) };
+                      setDeliverables(next);
+                    }}
+                    className="w-24 px-3 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs font-bold text-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeDeliverable(idx)}
+                    disabled={deliverables.length <= 1}
+                    className="p-2 rounded-xl border border-[#1C1715]/30 text-rose-700 hover:bg-rose-50 disabled:opacity-30"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Required @Mentions (checked by worker)
+                </label>
+                <input
+                  type="text"
+                  value={mentionsText}
+                  onChange={(e) => setMentionsText(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Required #Hashtags (case-insensitive)
+                </label>
+                <input
+                  type="text"
+                  value={hashtagsText}
+                  onChange={(e) => setHashtagsText(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 4: Compensation & Schedule */}
+          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-5">
+            <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
+              <h3 className="font-instrument text-2xl text-[#1C1715]">
+                4. Compensation, Schedule &amp; Attribution
+              </h3>
+              <span className="text-[10px] font-mono font-bold bg-[#E8F1EC] text-[#173020] px-2 py-0.5 rounded">
+                [ESCROW_RULES]
+              </span>
+            </div>
+
+            {/* Compensation Type Selector */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {(
+                [
+                  { id: "FIXED", title: "Fixed Fee", sub: "Flat escrow payout" },
+                  { id: "AFFILIATE_CPC", title: "Base + CPC Bonus", sub: "Verified unique clicks" },
+                  { id: "BARTER_CASH", title: "Barter + Cash", sub: "Product hamper + fee" }
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setCompensationType(opt.id)}
+                  className={`p-3.5 rounded-xl border-2 text-left transition-all ${
+                    compensationType === opt.id
+                      ? "border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] shadow-retro-sm"
+                      : "border-[#1C1715]/30 bg-[#FAF6EE] text-[#1C1715] hover:border-[#1C1715]"
+                  }`}
+                >
+                  <p className="font-mono text-xs font-bold">{opt.title}</p>
+                  <p
+                    className={`text-[11px] mt-0.5 ${
+                      compensationType === opt.id ? "text-[#FAF6EE]/80" : "text-[#766E6A]"
+                    }`}
+                  >
+                    {opt.sub}
+                  </p>
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Base Payout / Creator (₹)
+                </label>
+                <input
+                  type="number"
+                  min={500}
+                  value={payoutINR}
+                  onChange={(e) => setPayoutINR(Math.max(0, Number(e.target.value)))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-sm font-bold text-[#1C1715]"
+                />
+              </div>
+
+              {compensationType === "AFFILIATE_CPC" && (
+                <>
+                  <div>
+                    <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                      CPC Rate (₹ / unique click)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min={0}
+                      value={cpcINR}
+                      onChange={(e) => setCpcINR(Math.max(0, Number(e.target.value)))}
+                      className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-sm font-bold text-[#1C1715]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                      Max Click Bonus Cap (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={maxBonusINR}
+                      onChange={(e) => setMaxBonusINR(Math.max(0, Number(e.target.value)))}
+                      className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-sm font-bold text-[#1C1715]"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            {compensationType === "BARTER_CASH" && (
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Barter Product Description
+                </label>
+                <input
+                  type="text"
+                  value={barterDescription}
+                  onChange={(e) => setBarterDescription(e.target.value)}
+                  placeholder="e.g., Full 4-step Skincare Hamper (worth ₹4,500)"
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-sm font-sans text-[#1C1715]"
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-2 border-t border-[#1C1715]/10">
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Live Duration (1–30d)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={liveDurationDays}
+                  onChange={(e) => setLiveDurationDays(Number(e.target.value))}
+                  className="w-full px-3 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-sm font-bold"
+                />
+                {errors.liveDurationDays && (
+                  <p className="text-[11px] font-mono text-rose-700 mt-1">{errors.liveDurationDays}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Draft Turnaround (d)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={draftTurnaroundDays}
+                  onChange={(e) => setDraftTurnaroundDays(Number(e.target.value))}
+                  className="w-full px-3 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Creator Slots
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={slots}
+                  onChange={(e) => setSlots(Math.max(1, Number(e.target.value)))}
+                  className="w-full px-3 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-sm font-bold"
+                />
+                {errors.slots && (
+                  <p className="text-[11px] font-mono text-rose-700 mt-1">{errors.slots}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Apply Deadline
+                </label>
+                <input
+                  type="date"
+                  value={applicationDeadline}
+                  onChange={(e) => setApplicationDeadline(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs font-bold"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Target Redirect URL *
+                </label>
+                <input
+                  type="url"
+                  value={targetUrl}
+                  onChange={(e) => setTargetUrl(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715]"
+                />
+                {errors.targetUrl && (
+                  <p className="text-[11px] font-mono text-rose-700 mt-1">{errors.targetUrl}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-xs font-mono font-bold text-[#1C1715] mb-1.5">
+                  Total Campaign Budget Cap (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={budgetINR}
+                  onChange={(e) => setBudgetINR(Math.max(0, Number(e.target.value)))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-sm font-bold text-[#1C1715]"
+                />
+                {errors.budgetINR && (
+                  <p className="text-[11px] font-mono text-rose-700 mt-1">{errors.budgetINR}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sticky Right Column: Escrow Summary & Wallet Check */}
+        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg space-y-5">
+            <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[#173020]" />
+                <h3 className="font-instrument text-2xl text-[#1C1715]">Escrow Summary</h3>
+              </div>
+              <span className="text-[10px] font-mono font-bold bg-[#E8F1EC] text-[#173020] px-2 py-0.5 rounded">
+                [WALLET_CHECK]
+              </span>
+            </div>
+
+            <div className="space-y-3 text-xs font-mono">
+              <div className="flex justify-between">
+                <span className="text-[#766E6A]">Lock per Accepted Creator:</span>
+                <span className="font-bold text-[#1C1715]">
+                  ₹{perCreatorLockINR.toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#766E6A]">Contracted Slots:</span>
+                <span className="font-bold text-[#1C1715]">{slots} creators</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#766E6A]">Verification Window:</span>
+                <span className="font-bold text-[#1C1715]">{liveDurationDays} days</span>
+              </div>
+              <div className="pt-3 border-t border-[#1C1715]/15 flex justify-between items-baseline">
+                <span className="text-[#453E3B] font-bold">Full Slot Commitment:</span>
+                <span className="font-newsreader font-semibold text-3xl text-[#142B1D]">
+                  ₹{totalRequiredEscrowINR.toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+
+            {/* Wallet Comparison Box */}
+            <div
+              className={`p-4 rounded-xl border-2 space-y-2 ${
+                hasSufficientTotal
+                  ? "bg-[#E8F1EC] border-[#173020]"
+                  : "bg-[#FFF4DD] border-[#EAA023]"
+              }`}
+            >
+              <div className="flex items-center justify-between text-xs font-mono font-bold">
+                <span className="flex items-center gap-1.5 text-[#1C1715]">
+                  <Wallet className="w-4 h-4" />
+                  Available Wallet:
+                </span>
+                <span className="text-[#142B1D]">{formatINR(INITIAL_WALLET.walletBalancePaise)}</span>
+              </div>
+
+              {hasSufficientTotal ? (
+                <p className="text-[11px] font-sans text-[#173020] flex items-start gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>Wallet covers all {slots} creator locks immediately upon acceptance.</span>
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  <p className="text-[11px] font-sans text-[#453E3B] flex items-start gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#B8780E] shrink-0 mt-0.5" />
+                    <span>
+                      {hasSufficientPerSlot
+                        ? `Covers up to ${Math.floor(availableWalletINR / perCreatorLockINR)} slots now; deposit ₹${(
+                            totalRequiredEscrowINR - availableWalletINR
+                          ).toLocaleString("en-IN")} before accepting remaining creators.`
+                        : "Deposit funds into Escrow Wallet before accepting applicants."}
+                    </span>
+                  </p>
+                  <Link
+                    href="/brand/wallet"
+                    className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-[#5E1015] hover:underline"
+                  >
+                    <span>Top up Escrow Wallet →</span>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => handleSubmit("PUBLISH")}
+                className="retro-btn w-full py-3 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] transition-all flex items-center justify-center gap-2 shadow-retro"
+              >
+                <Rocket className="w-4 h-4" />
+                <span>Publish to Marketplace</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSubmit("DRAFT")}
+                className="retro-btn w-full py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-[#1C1715] font-mono font-bold text-xs hover:bg-[#FFFDF9] transition-all flex items-center justify-center gap-2"
+              >
+                <Save className="w-4 h-4" />
+                <span>Save as Draft</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function NewCampaignPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto p-8 bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl font-mono text-xs">
+          Loading Campaign Builder...
+        </div>
+      }
+    >
+      <CampaignBuilderForm />
+    </Suspense>
+  );
+}

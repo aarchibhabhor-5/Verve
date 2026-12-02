@@ -40,7 +40,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     detail: "Post for Tranca Hoodie returned 404 on Day 2. BullMQ paused release.",
     time: "2m ago",
     read: false,
-    link: "/brand/dashboard"
+    link: "/brand/wallet"
   },
   {
     id: "n-2",
@@ -49,7 +49,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     detail: "Aarchi uploaded revisions with fixed disclaimer at @00:26.",
     time: "14m ago",
     read: false,
-    link: "/brand/dashboard"
+    link: "/brand/collaborations/collab-2/review"
   },
   {
     id: "n-3",
@@ -58,7 +58,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     detail: "Glow Hydration YouTube Short public & tags intact. Day 2/3 verified.",
     time: "1h ago",
     read: true,
-    link: "/brand/dashboard"
+    link: "/brand/campaigns/cmp-2026-001"
   },
   {
     id: "n-4",
@@ -93,6 +93,33 @@ export default function BrandLayout({
     { label: "Wallet & Escrow", href: "/brand/wallet", icon: Wallet },
     { label: "Team & Invites", href: "/brand/settings/team", icon: Users },
   ];
+
+  const getHeaderMeta = (path: string | null) => {
+    if (!path || path === "/brand/dashboard") {
+      return { title: "Autonomous Escrow Dashboard", crumb: "Command Center" };
+    }
+    if (path === "/brand/campaigns/new") {
+      return { title: "Campaign Builder & Escrow", crumb: "New Campaign" };
+    }
+    if (path.startsWith("/brand/campaigns/")) {
+      return { title: "Campaign Command Center", crumb: "Campaign Detail" };
+    }
+    if (path.startsWith("/brand/campaigns")) {
+      return { title: "Campaign Portfolio", crumb: "Campaigns" };
+    }
+    if (path.includes("/review")) {
+      return { title: "Frame-Accurate Review Studio", crumb: "Video Review" };
+    }
+    if (path.startsWith("/brand/wallet")) {
+      return { title: "Escrow Vault & Invoices", crumb: "Wallet & Invoices" };
+    }
+    if (path.startsWith("/brand/settings/team")) {
+      return { title: "Organization & Access", crumb: "Team & Invites" };
+    }
+    return { title: "Autonomous Escrow Dashboard", crumb: "Workspace" };
+  };
+
+  const headerMeta = getHeaderMeta(pathname);
 
   return (
     <div className="min-h-screen bg-[#FAF6EE] text-[#1C1715] font-sans selection:bg-[#5E1015] selection:text-[#FAF6EE] flex flex-col md:flex-row">
@@ -216,7 +243,7 @@ export default function BrandLayout({
             </button>
 
             <h1 className="font-instrument italic text-3xl sm:text-4xl text-[#1C1715] leading-none tracking-tight">
-              Autonomous Escrow Dashboard
+              {headerMeta.title}
             </h1>
           </div>
 
@@ -227,7 +254,7 @@ export default function BrandLayout({
               <span className="text-xs font-mono uppercase text-[#766E6A]">Brand Workspace</span>
               <span className="text-xs font-mono text-[#766E6A]">/</span>
               <span className="text-xs font-mono font-bold text-[#1C1715] uppercase">
-                {pathname === "/brand/dashboard" ? "Command Center" : "Campaigns"}
+                {headerMeta.crumb}
               </span>
             </div>
 
