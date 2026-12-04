@@ -20,7 +20,8 @@ import {
   Edit3,
   Rocket,
   Lock,
-  ExternalLink
+  ExternalLink,
+  X
 } from "lucide-react";
 
 const STATUS_TABS: Array<{ key: "ALL" | CampaignStatus; label: string }> = [
@@ -36,6 +37,8 @@ export default function BrandCampaignsPage() {
   const [statusFilter, setStatusFilter] = useState<"ALL" | CampaignStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [portfolioHintOpen, setPortfolioHintOpen] = useState(false);
+  const [portfolioHintDismissed, setPortfolioHintDismissed] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -113,40 +116,66 @@ export default function BrandCampaignsPage() {
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 bg-[#F8ECEE] border border-[#5E1015]/30 rounded-full px-3 py-0.5 text-[11px] font-mono font-bold text-[#5E1015]">
-            <FolderKanban className="w-3.5 h-3.5" />
-            <span>[CAMPAIGN_REGISTRY] · {campaigns.length} TOTAL CAMPAIGNS</span>
+      {/* Header Banner + Fixed Hover Instruction Popup Above Card */}
+      <div
+        onMouseLeave={() => setPortfolioHintOpen(false)}
+        className="relative pt-7"
+      >
+        {portfolioHintOpen && !portfolioHintDismissed && (
+          <div className="absolute -top-5 left-0 z-20 max-w-full bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-sm px-3.5 py-1.5 rounded-xl flex items-center gap-3 font-sans text-xs">
+            <span>
+              Track briefs, marketplace listings, escrow funds, and creator pipelines across your org
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setPortfolioHintDismissed(true);
+                setPortfolioHintOpen(false);
+              }}
+              aria-label="Close helper message"
+              className="p-0.5 rounded-md hover:bg-[#FAF6EE]/15 text-[#FAF6EE]/80 hover:text-[#FAF6EE] transition-colors shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
-          <h2 className="font-instrument text-4xl sm:text-5xl tracking-tight text-[#1C1715] leading-tight">
-            Campaign Portfolio
-          </h2>
-          <p className="text-xs sm:text-sm text-[#453E3B] max-w-2xl font-sans">
-            Manage draft briefs, open marketplace listings, locked escrow budgets, and creator collaboration pipelines across your organization.
-          </p>
-        </div>
+        )}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-[#766E6A] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search title, code, niche..."
-              className="pl-9 pr-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#5E1015] w-64"
-            />
+        <div
+          onMouseEnter={() => {
+            if (!portfolioHintDismissed) setPortfolioHintOpen(true);
+          }}
+          className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg hover:border-[#EAA023] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+        >
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 bg-[#F8ECEE] border border-[#5E1015]/30 rounded-full px-3 py-0.5 text-[11px] font-mono font-bold text-[#5E1015]">
+              <FolderKanban className="w-3.5 h-3.5" />
+              <span>[CAMPAIGN_REGISTRY] · {campaigns.length} TOTAL CAMPAIGNS</span>
+            </div>
+            <h2 className="font-instrument text-4xl sm:text-5xl tracking-tight text-[#1C1715] leading-tight">
+              Campaign Portfolio
+            </h2>
           </div>
 
-          <Link
-            href="/brand/campaigns/new"
-            className="retro-btn inline-flex items-center gap-2 bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#490C10] transition-all"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Campaign</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#766E6A] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search title, code, niche..."
+                className="pl-9 pr-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#5E1015] w-64"
+              />
+            </div>
+
+            <Link
+              href="/brand/campaigns/new"
+              className="retro-btn inline-flex items-center gap-2 bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#490C10] transition-all"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create Campaign</span>
+            </Link>
+          </div>
         </div>
       </div>
 
