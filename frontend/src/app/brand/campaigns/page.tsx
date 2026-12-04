@@ -122,7 +122,7 @@ export default function BrandCampaignsPage() {
         className="relative pt-7"
       >
         {portfolioHintOpen && !portfolioHintDismissed && (
-          <div className="absolute -top-5 left-0 z-20 max-w-full bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-sm px-3.5 py-1.5 rounded-xl flex items-center gap-3 font-sans text-xs">
+          <div className="absolute -top-5 left-0 z-20 max-w-full bg-[#5E1015] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-sm px-3.5 py-1.5 rounded-xl flex items-center gap-3 font-sans text-xs">
             <span>
               Track briefs, marketplace listings, escrow funds, and creator pipelines across your org
             </span>
@@ -146,17 +146,17 @@ export default function BrandCampaignsPage() {
           }}
           className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg hover:border-[#EAA023] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-6"
         >
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 bg-[#F8ECEE] border border-[#5E1015]/30 rounded-full px-3 py-0.5 text-[11px] font-mono font-bold text-[#5E1015]">
-              <FolderKanban className="w-3.5 h-3.5" />
+          <div className="space-y-2 shrink-0">
+            <div className="inline-flex items-center gap-2 bg-[#F8ECEE] border border-[#5E1015]/30 rounded-full px-3 py-0.5 text-[11px] font-mono font-bold text-[#5E1015] whitespace-nowrap">
+              <FolderKanban className="w-3.5 h-3.5 shrink-0" />
               <span>[CAMPAIGN_REGISTRY] · {campaigns.length} TOTAL CAMPAIGNS</span>
             </div>
-            <h2 className="font-instrument text-4xl sm:text-5xl tracking-tight text-[#1C1715] leading-tight">
+            <h2 className="font-instrument text-3xl sm:text-4xl lg:text-5xl tracking-tight text-[#1C1715] leading-tight whitespace-nowrap">
               Campaign Portfolio
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center lg:justify-end gap-3">
             <div className="relative">
               <Search className="w-4 h-4 text-[#766E6A] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -164,13 +164,13 @@ export default function BrandCampaignsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search title, code, niche..."
-                className="pl-9 pr-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#5E1015] w-64"
+                className="pl-9 pr-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#5E1015] w-60 xl:w-64"
               />
             </div>
 
             <Link
               href="/brand/campaigns/new"
-              className="retro-btn inline-flex items-center gap-2 bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#490C10] transition-all"
+              className="retro-btn inline-flex items-center gap-2 bg-[#173020] text-[#FAF6EE] font-mono font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#0F2217] transition-all whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Create Campaign</span>
@@ -203,10 +203,6 @@ export default function BrandCampaignsPage() {
             );
           })}
         </div>
-
-        <p className="text-xs font-mono text-[#766E6A]">
-          Showing <span className="font-bold text-[#1C1715]">{filteredCampaigns.length}</span> campaigns
-        </p>
       </div>
 
       {/* Campaigns List */}

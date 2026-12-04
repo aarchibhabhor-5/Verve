@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import DepositButtonArtwork from "@/components/Wallet/DepositButtonArtwork";
+import LedgerBridgeArtwork from "@/components/Wallet/LedgerBridgeArtwork";
 import {
   INITIAL_WALLET,
   INITIAL_TRANSACTIONS,
@@ -26,7 +28,22 @@ import {
 
 type InvoiceFilter = "ALL" | "LOCKED" | "UNLOCKED" | "PAID" | "VOID";
 
+const WALLET_HIGHLIGHTS = [
+  "Segregated Campaign Reserves",
+  "Immutable Ledger Audits",
+  "Compliance Breach Resolution",
+  "Statutory TDS Invoices"
+];
+
+const SECURITY_PAPER_STYLE: React.CSSProperties = {
+  backgroundImage: "url('/textures/escrow-rosette-bg.png')",
+  backgroundRepeat: "no-repeat",
+  backgroundPosition: "center",
+  backgroundSize: "cover"
+};
+
 export default function BrandWalletPage() {
+  const [headerHovered, setHeaderHovered] = useState(false);
   const [walletBalancePaise, setWalletBalancePaise] = useState(INITIAL_WALLET.walletBalancePaise);
   const [lockedBalancePaise, setLockedBalancePaise] = useState(INITIAL_WALLET.lockedBalancePaise);
   const [transactions, setTransactions] = useState<WalletTransactionRecord[]>(INITIAL_TRANSACTIONS);
@@ -152,7 +169,11 @@ export default function BrandWalletPage() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div
+        onMouseEnter={() => setHeaderHovered(true)}
+        onMouseLeave={() => setHeaderHovered(false)}
+        className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg hover:border-[#EAA023] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+      >
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 bg-[#E8F1EC] border border-[#173020]/30 rounded-full px-3 py-0.5 text-[11px] font-mono font-bold text-[#173020]">
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -161,18 +182,56 @@ export default function BrandWalletPage() {
           <h2 className="font-instrument text-4xl sm:text-5xl text-[#1C1715] tracking-tight">
             Escrow Wallet &amp; Invoices
           </h2>
-          <p className="text-xs sm:text-sm text-[#453E3B] font-sans max-w-2xl">
-            Manage segregated campaign reserves, inspect immutable ledger entries, resolve compliance breaches, and download statutory TDS invoices.
-          </p>
+
+          <div
+            className={`grid transition-[grid-template-rows] ease-out ${
+              headerHovered ? "grid-rows-[1fr] pt-2 duration-700" : "grid-rows-[0fr] duration-300"
+            }`}
+          >
+            <ol className="overflow-hidden space-y-2">
+              {WALLET_HIGHLIGHTS.map((item, idx) => (
+                <li
+                  key={item}
+                  style={{
+                    marginLeft: `${idx * 16}px`,
+                    transitionDelay: headerHovered ? `${idx * 380}ms` : "0ms"
+                  }}
+                  className={`flex items-center gap-2.5 text-xs sm:text-sm font-sans font-medium text-[#453E3B] transition-all ease-out ${
+                    headerHovered
+                      ? "opacity-100 translate-y-0 duration-500"
+                      : "opacity-0 -translate-y-1.5 duration-200"
+                  }`}
+                >
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="w-3 h-3 -mt-2 border-l-2 border-b-2 border-[#1C1715]/30 rounded-bl-sm shrink-0"
+                    />
+                  )}
+                  <span
+                    className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-[#FAF6EE] shrink-0 ${
+                      idx % 2 === 0 ? "bg-[#173020]" : "bg-[#5E1015]"
+                    }`}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
 
-        <button
-          onClick={() => setDepositOpen(true)}
-          className="retro-btn px-5 py-3 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] flex items-center gap-2 shadow-retro shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Deposit Funds (Simulated)</span>
-        </button>
+        <div className="flex flex-col items-center shrink-0 group">
+          <DepositButtonArtwork />
+          <button
+            onClick={() => setDepositOpen(true)}
+            className="retro-btn relative z-20 px-5 py-3 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] flex items-center gap-2 shadow-retro shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Deposit Funds (Simulated)</span>
+          </button>
+        </div>
       </div>
 
       {/* 3 Balance Summary Cards */}
@@ -213,8 +272,21 @@ export default function BrandWalletPage() {
         </div>
       </div>
 
+      {/* Isometric Card, Coin & Ledger Artwork between Summary Cards and Invoices */}
+      <div className="!my-4 flex items-center justify-center">
+        <LedgerBridgeArtwork />
+      </div>
+
       {/* Invoices Table with TDS & Breach Resolution */}
-      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg space-y-5">
+      <div
+        style={{
+          backgroundImage: "url('/textures/crumpled-paper.jpg')",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center",
+          backgroundSize: "cover"
+        }}
+        className="bg-[#FAF6EE] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg space-y-5"
+      >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-[#1C1715]">
           <div>
             <h3 className="font-instrument text-3xl text-[#1C1715]">
@@ -344,14 +416,12 @@ export default function BrandWalletPage() {
       </div>
 
       {/* Transaction Ledger History */}
-      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
+      <div
+        style={SECURITY_PAPER_STYLE}
+        className="bg-[#E5F6EE] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4"
+      >
         <div className="border-b-2 border-[#1C1715] pb-3 flex items-center justify-between">
-          <div>
-            <h3 className="font-instrument text-3xl text-[#1C1715]">Immutable Wallet Ledger</h3>
-            <p className="text-xs font-mono text-[#766E6A]">
-              Every balance movement is recorded atomically with its WalletTransaction entry
-            </p>
-          </div>
+          <h3 className="font-instrument text-3xl text-[#1C1715]">Wallet Ledger</h3>
           <span className="text-[11px] font-mono font-bold text-[#766E6A]">
             {transactions.length} entries
           </span>
