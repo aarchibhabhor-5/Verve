@@ -4,6 +4,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  resetInMemoryBrandIntroGuard,
+  clearBrandLoginIntroPending
+} from "@/lib/brandSession";
+import { BRAND_PORTAL_PAGES, getBrandHeaderMeta } from "./brand_pages";
+import {
   LayoutDashboard,
   FolderKanban,
   Wallet,
@@ -19,7 +24,8 @@ import {
   ExternalLink,
   ChevronRight,
   Menu,
-  X
+  X,
+  LogOut
 } from "lucide-react";
 
 interface NotificationItem {
@@ -81,45 +87,30 @@ export default function BrandLayout({
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
 
+  if (pathname === "/brand/login" || pathname === "/brand/opening") {
+    return <>{children}</>;
+  }
+
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const markAllRead = () => {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
 
-  const navItems = [
-    { label: "Dashboard", href: "/brand/dashboard", icon: LayoutDashboard },
-    { label: "Campaigns", href: "/brand/campaigns", icon: FolderKanban },
-    { label: "Wallet & Escrow", href: "/brand/wallet", icon: Wallet },
-    { label: "Team & Invites", href: "/brand/settings/team", icon: Users },
-  ];
-
-  const getHeaderMeta = (path: string | null) => {
-    if (!path || path === "/brand/dashboard") {
-      return { title: "Autonomous Escrow Dashboard", crumb: "Command Center" };
-    }
-    if (path === "/brand/campaigns/new") {
-      return { title: "Campaign Builder & Escrow", crumb: "New Campaign" };
-    }
-    if (path.startsWith("/brand/campaigns/")) {
-      return { title: "Campaign Command Center", crumb: "Campaign Detail" };
-    }
-    if (path.startsWith("/brand/campaigns")) {
-      return { title: "Campaign Portfolio", crumb: "Campaigns" };
-    }
-    if (path.includes("/review")) {
-      return { title: "Frame-Accurate Review Studio", crumb: "Video Review" };
-    }
-    if (path.startsWith("/brand/wallet")) {
-      return { title: "Escrow Vault & Invoices", crumb: "Wallet & Invoices" };
-    }
-    if (path.startsWith("/brand/settings/team")) {
-      return { title: "Organization & Access", crumb: "Team & Invites" };
-    }
-    return { title: "Autonomous Escrow Dashboard", crumb: "Workspace" };
+  const navIcons: Record<string, typeof LayoutDashboard> = {
+    dashboard: LayoutDashboard,
+    campaigns: FolderKanban,
+    wallet: Wallet,
+    team_settings: Users,
   };
 
-  const headerMeta = getHeaderMeta(pathname);
+  const navItems = BRAND_PORTAL_PAGES.filter((page) => page.showInSidebar).map((page) => ({
+    label: page.label,
+    href: page.href,
+    icon: navIcons[page.key] || LayoutDashboard,
+  }));
+
+  const headerMeta = getBrandHeaderMeta(pathname);
 
   return (
     <div className="min-h-screen bg-[#FAF6EE] text-[#1C1715] font-sans selection:bg-[#5E1015] selection:text-[#FAF6EE] flex flex-col md:flex-row">
@@ -172,9 +163,10 @@ export default function BrandLayout({
               const Icon = item.icon;
               const isActive = pathname === item.href || (item.href !== "/brand/dashboard" && pathname?.startsWith(item.href));
               return (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border-2 font-mono text-xs font-bold transition-all ${
                     isActive
                       ? "bg-[#5E1015] text-[#FAF6EE] border-[#1C1715] shadow-retro-sm"
@@ -186,7 +178,7 @@ export default function BrandLayout({
                     <span>{item.label}</span>
                   </div>
                   {isActive && <ChevronRight className="w-3.5 h-3.5" />}
-                </a>
+                </Link>
               );
             })}
           </nav>
@@ -205,7 +197,7 @@ export default function BrandLayout({
 
         {/* Sidebar Footer */}
         <div className="p-4 border-t-2 border-[#1C1715] bg-white/20 backdrop-blur-[2px]">
-          <div className="p-3 bg-[#FFFDF9] rounded-xl border-2 border-[#1C1715] flex items-center justify-between shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all cursor-pointer">
+          <div className="p-3 bg-[#FFFDF9] rounded-xl border-2 border-[#1C1715] flex items-center justify-between shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-[#5E1015] text-[#FAF6EE] flex items-center justify-center font-bold text-xs border border-[#1C1715]">
                 SC
@@ -215,7 +207,18 @@ export default function BrandLayout({
                 <p className="text-[10px] text-[#5E1015] font-mono font-bold">[BRAND_ADMIN]</p>
               </div>
             </div>
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <Link
+              href="/brand/login"
+              onClick={() => {
+                resetInMemoryBrandIntroGuard();
+                clearBrandLoginIntroPending();
+              }}
+              title="Log out to Brand Login"
+              aria-label="Log out to Brand Login"
+              className="p-1.5 rounded-lg border border-[#1C1715]/20 hover:border-[#5E1015] hover:bg-[#F8ECEE] text-[#766E6A] hover:text-[#5E1015] transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </aside>
@@ -333,25 +336,26 @@ export default function BrandLayout({
                     </div>
 
                     <div className="p-2.5 bg-[#FAF6EE] border-t-2 border-[#1C1715] text-center">
-                      <a
+                      <Link
                         href="/brand/dashboard"
+                        onClick={() => setNotificationsOpen(false)}
                         className="text-xs font-mono font-bold text-[#5E1015] hover:underline transition-colors"
                       >
                         View All Verification Logs →
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 )}
               </div>
 
               {/* New Campaign CTA (Cabernet Wine Accent) */}
-              <a
+              <Link
                 href="/brand/campaigns/new"
                 className="retro-btn inline-flex items-center gap-1.5 bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs uppercase px-3.5 sm:px-4 py-2 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#490C10] transition-all"
               >
                 <Plus className="w-4 h-4 text-[#FAF6EE]" />
                 <span className="hidden sm:inline">New Campaign</span>
-              </a>
+              </Link>
             </div>
           </div>
         </header>

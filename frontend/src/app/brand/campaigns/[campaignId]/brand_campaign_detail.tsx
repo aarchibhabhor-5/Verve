@@ -34,9 +34,16 @@ import {
 
 type TabKey = "BRIEF" | "APPLICANTS" | "COLLABORATIONS" | "ANALYTICS";
 
-export default function CampaignDetailCommandCenter() {
+interface CampaignDetailProps {
+  campaignId?: string;
+}
+
+export default function CampaignDetailCommandCenter({
+  campaignId: propCampaignId
+}: CampaignDetailProps = {}) {
   const params = useParams();
-  const campaignId = String(params?.campaignId || "cmp-2026-001");
+  const slugParam = Array.isArray(params?.slug) ? params.slug[1] : undefined;
+  const campaignId = String(propCampaignId || params?.campaignId || slugParam || "cmp-2026-001");
 
   const initialCampaign =
     INITIAL_CAMPAIGNS.find((c) => c.id === campaignId) || INITIAL_CAMPAIGNS[0];

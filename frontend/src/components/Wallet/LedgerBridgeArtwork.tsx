@@ -340,14 +340,14 @@ export default function LedgerBridgeArtwork() {
       className="group relative flex items-center justify-center py-1 select-none"
       aria-label="Escrow card, coin, and open passbook ledger illustration"
     >
-      <div className="relative w-[330px] sm:w-[375px] h-[176px] sm:h-[202px]">
+      <div className="relative w-[280px] sm:w-[316px] h-[176px] sm:h-[202px]">
         {/* Component 1: Light-green & red isometric bank card */}
-        <div className="absolute left-0 top-5 z-10">
+        <div className="absolute left-1 sm:left-2 top-6 z-10">
           <IsometricBankCard />
         </div>
 
         {/* Component 2: Standing gold "$" coin */}
-        <div className="absolute left-[54px] sm:left-[64px] bottom-3 z-30">
+        <div className="absolute left-[54px] sm:left-[62px] bottom-3.5 z-30">
           <StandingDollarCoin />
         </div>
 

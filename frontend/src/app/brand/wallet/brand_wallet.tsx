@@ -35,13 +35,6 @@ const WALLET_HIGHLIGHTS = [
   "Statutory TDS Invoices"
 ];
 
-const SECURITY_PAPER_STYLE: React.CSSProperties = {
-  backgroundImage: "url('/textures/escrow-rosette-bg.png')",
-  backgroundRepeat: "no-repeat",
-  backgroundPosition: "center",
-  backgroundSize: "cover"
-};
-
 export default function BrandWalletPage() {
   const [headerHovered, setHeaderHovered] = useState(false);
   const [walletBalancePaise, setWalletBalancePaise] = useState(INITIAL_WALLET.walletBalancePaise);
@@ -415,11 +408,8 @@ export default function BrandWalletPage() {
         </div>
       </div>
 
-      {/* Transaction Ledger History */}
-      <div
-        style={SECURITY_PAPER_STYLE}
-        className="bg-[#E5F6EE] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4"
-      >
+      {/* Transaction Ledger History (Crisp Bank Statement Register UI) */}
+      <div className="bg-[#FFFFFF] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
         <div className="border-b-2 border-[#1C1715] pb-3 flex items-center justify-between">
           <h3 className="font-instrument text-3xl text-[#1C1715]">Wallet Ledger</h3>
           <span className="text-[11px] font-mono font-bold text-[#766E6A]">
@@ -427,13 +417,15 @@ export default function BrandWalletPage() {
           </span>
         </div>
 
-        <div className="divide-y divide-[#1C1715]/10">
-          {transactions.map((tx) => {
+        <div className="overflow-hidden rounded-lg border border-[#A8CBEF]">
+          {transactions.map((tx, idx) => {
             const isCredit = tx.amountPaise > 0;
             return (
               <div
                 key={tx.id}
-                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                className={`px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition-colors ${
+                  idx % 2 === 0 ? "bg-[#CFE6FF]" : "bg-[#FFFFFF]"
+                }`}
               >
                 <div className="flex items-start gap-3">
                   <div
@@ -450,13 +442,13 @@ export default function BrandWalletPage() {
                   <div>
                     <div className="flex items-center gap-2 font-mono">
                       <span className="font-bold text-[#1C1715]">[{tx.type}]</span>
-                      <span className="text-[11px] text-[#766E6A]">{tx.reference}</span>
+                      <span className="text-[11px] text-[#453E3B]">{tx.reference}</span>
                     </div>
-                    <p className="font-sans text-[#453E3B] mt-0.5">{tx.description}</p>
+                    <p className="font-sans text-[#1C1715] mt-0.5">{tx.description}</p>
                   </div>
                 </div>
 
-                <div className="sm:text-right font-mono shrink-0">
+                <div className="sm:text-right font-mono shrink-0 tabular-nums">
                   <p
                     className={`font-bold text-sm ${
                       isCredit ? "text-[#173020]" : "text-[#5E1015]"
@@ -465,7 +457,7 @@ export default function BrandWalletPage() {
                     {isCredit ? "+" : "-"}
                     {formatINR(Math.abs(tx.amountPaise))}
                   </p>
-                  <p className="text-[10px] text-[#766E6A]">
+                  <p className="text-[10px] text-[#453E3B]">
                     Bal: {formatINR(tx.balanceAfterPaise)}
                   </p>
                 </div>

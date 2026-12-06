@@ -512,7 +512,7 @@ export default function LandingPage() {
 
             <div className="flex items-center gap-3 w-full sm:w-auto justify-center">
               <Link
-                href="/register?role=brand"
+                href="/brand/login"
                 className="retro-btn bg-[#EAA023] text-[#1C1715] font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#D48F19] flex items-center gap-2"
               >
                 <span>I&apos;m a Brand</span>

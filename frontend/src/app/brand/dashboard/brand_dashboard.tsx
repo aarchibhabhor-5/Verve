@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import BrandOpeningOverlay from "@/components/DomeGallery/BrandOpeningOverlay";
 import CircularCarousel from "@/components/CircularCarousel/CircularCarousel";
 import {
   FolderKanban,
@@ -102,7 +101,6 @@ const CAROUSEL_ITEMS = [
 ];
 
 export default function BrandDashboardPage() {
-  const [showIntro, setShowIntro] = useState(true);
   const [isCarouselRotating, setIsCarouselRotating] = useState(false);
   const carouselWrapperRef = useRef<HTMLDivElement | null>(null);
   const [alerts, setAlerts] = useState<AlertItem[]>(INITIAL_ALERTS);
@@ -204,11 +202,7 @@ export default function BrandDashboardPage() {
   };
 
   return (
-    <>
-      {showIntro && (
-        <BrandOpeningOverlay onComplete={() => setShowIntro(false)} />
-      )}
-      <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-8 max-w-7xl mx-auto">
         {/* Toast Notification */}
         {toastMessage && (
           <div className="fixed bottom-6 right-6 z-50 bg-[#5E1015] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-lg px-4 py-3 rounded-xl flex items-center gap-3 font-mono text-xs animate-bounce">
@@ -753,6 +747,5 @@ export default function BrandDashboardPage() {
         </div>
       </div>
     </div>
-  </>
-);
+  );
 }

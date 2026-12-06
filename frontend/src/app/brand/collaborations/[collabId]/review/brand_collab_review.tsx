@@ -35,9 +35,16 @@ function formatTimecode(sec: number, fps: number): string {
   ).padStart(2, "0")}`;
 }
 
-export default function BrandVideoReviewStudioPage() {
+interface BrandVideoReviewProps {
+  collabId?: string;
+}
+
+export default function BrandVideoReviewStudioPage({
+  collabId: propCollabId
+}: BrandVideoReviewProps = {}) {
   const params = useParams();
-  const collabId = String(params?.collabId || "collab-2");
+  const slugParam = Array.isArray(params?.slug) ? params.slug[1] : undefined;
+  const collabId = String(propCollabId || params?.collabId || slugParam || "collab-2");
 
   const initialCollab =
     INITIAL_COLLABORATIONS.find((c) => c.id === collabId) ||
