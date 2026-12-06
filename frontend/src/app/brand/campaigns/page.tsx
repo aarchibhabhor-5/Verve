@@ -192,11 +192,10 @@ export default function BrandCampaignsPage() {
               <button
                 key={tab.key}
                 onClick={() => setStatusFilter(tab.key)}
-                className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${
-                  active
+                className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${active
                     ? "bg-[#5E1015] text-[#FAF6EE]"
                     : "text-[#766E6A] hover:text-[#1C1715] hover:bg-[#FAF6EE]"
-                }`}
+                  }`}
               >
                 [{tab.label} ({count})]
               </button>
@@ -227,9 +226,9 @@ export default function BrandCampaignsPage() {
             const budgetPct =
               campaign.budgetTotalPaise > 0
                 ? Math.min(
-                    100,
-                    Math.round((campaign.budgetCommittedPaise / campaign.budgetTotalPaise) * 100)
-                  )
+                  100,
+                  Math.round((campaign.budgetCommittedPaise / campaign.budgetTotalPaise) * 100)
+                )
                 : 0;
             const slotsPct =
               campaign.slots > 0 ? Math.round((campaign.slotsFilled / campaign.slots) * 100) : 0;

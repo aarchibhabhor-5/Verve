@@ -235,24 +235,24 @@ export default function BrandWalletPage() {
       </div>
 
       {/* 3 Balance Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-2">
-          <div className="flex items-center justify-between font-mono text-xs text-[#766E6A]">
-            <span className="font-bold">[TOTAL_RESERVE]</span>
-            <Wallet className="w-4 h-4 text-[#1C1715]" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+        <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 sm:p-6 shadow-retro min-w-0 overflow-hidden flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] lg:text-[11px] xl:text-xs text-[#766E6A]">
+            <span className="font-bold whitespace-nowrap">[TOTAL_RESERVE]</span>
+            <Wallet className="w-4 h-4 text-[#1C1715] shrink-0" />
           </div>
-          <p className="font-newsreader font-bold text-4xl sm:text-5xl text-[#1C1715] tabular-nums">
+          <p className="font-newsreader font-bold text-3xl md:text-2xl lg:text-3xl xl:text-4xl leading-tight tracking-tight text-[#1C1715] tabular-nums">
             {formatINR(totalReservePaise)}
           </p>
           <p className="text-xs font-mono text-[#766E6A]">Available + Active Escrow Locks</p>
         </div>
 
-        <div className="bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-2">
-          <div className="flex items-center justify-between font-mono text-xs text-emerald-300">
-            <span className="font-bold">[LOCKED_IN_ESCROW]</span>
-            <Lock className="w-4 h-4 text-emerald-400" />
+        <div className="bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] rounded-retro-xl p-5 sm:p-6 shadow-retro min-w-0 overflow-hidden flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] lg:text-[11px] xl:text-xs text-emerald-300">
+            <span className="font-bold whitespace-nowrap">[LOCKED_IN_ESCROW]</span>
+            <Lock className="w-4 h-4 text-emerald-400 shrink-0" />
           </div>
-          <p className="font-newsreader font-bold text-4xl sm:text-5xl text-[#FAF6EE] tabular-nums">
+          <p className="font-newsreader font-bold text-3xl md:text-2xl lg:text-3xl xl:text-4xl leading-tight tracking-tight text-[#FAF6EE] tabular-nums">
             {formatINR(lockedBalancePaise)}
           </p>
           <p className="text-xs font-mono text-[#FAF6EE]/75">
@@ -260,12 +260,12 @@ export default function BrandWalletPage() {
           </p>
         </div>
 
-        <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-2">
-          <div className="flex items-center justify-between font-mono text-xs text-[#5E1015]">
-            <span className="font-bold">[AVAILABLE_WALLET]</span>
-            <CheckCircle2 className="w-4 h-4 text-[#5E1015]" />
+        <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 sm:p-6 shadow-retro min-w-0 overflow-hidden flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] lg:text-[11px] xl:text-xs text-[#5E1015]">
+            <span className="font-bold whitespace-nowrap">[AVAILABLE_WALLET]</span>
+            <CheckCircle2 className="w-4 h-4 text-[#5E1015] shrink-0" />
           </div>
-          <p className="font-newsreader font-bold text-4xl sm:text-5xl text-[#142B1D] tabular-nums">
+          <p className="font-newsreader font-bold text-3xl md:text-2xl lg:text-3xl xl:text-4xl leading-tight tracking-tight text-[#142B1D] tabular-nums">
             {formatINR(walletBalancePaise)}
           </p>
           <p className="text-xs font-mono text-[#766E6A]">Ready to commit to new creators</p>
