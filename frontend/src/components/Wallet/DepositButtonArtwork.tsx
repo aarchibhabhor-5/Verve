@@ -191,7 +191,7 @@ export function FloatingCoins() {
  */
 export default function DepositButtonArtwork() {
   return (
-    <div className="relative w-[138px] h-[84px] pointer-events-none select-none mb-2.5 z-10">
+    <div className="relative isolate w-[138px] h-[84px] pointer-events-none select-none mb-2.5 z-10">
       {/* Cash fan peeking right */}
       <div className="absolute right-0 top-0 z-10">
         <CashNotesFan />

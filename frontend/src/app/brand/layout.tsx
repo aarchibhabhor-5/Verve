@@ -15,7 +15,6 @@ import {
   Users,
   Bell,
   ShieldCheck,
-  Plus,
   AlertTriangle,
   CheckCircle2,
   Video,
@@ -347,15 +346,6 @@ export default function BrandLayout({
                   </div>
                 )}
               </div>
-
-              {/* New Campaign CTA (Cabernet Wine Accent) */}
-              <Link
-                href="/brand/campaigns/new"
-                className="retro-btn inline-flex items-center gap-1.5 bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs uppercase px-3.5 sm:px-4 py-2 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#490C10] transition-all"
-              >
-                <Plus className="w-4 h-4 text-[#FAF6EE]" />
-                <span className="hidden sm:inline">New Campaign</span>
-              </Link>
             </div>
           </div>
         </header>

@@ -260,17 +260,22 @@ export default function BrandCampaignsPage() {
                       </h3>
                     </Link>
 
-                    <p className="text-xs text-[#453E3B] font-sans">
-                      {campaign.productCategory} · Deliverables:{" "}
-                      <span className="font-semibold text-[#1C1715]">
-                        {campaign.deliverables.map((d) => `${d.count}x ${d.type}`).join(" + ")}
-                      </span>{" "}
-                      · Payout:{" "}
-                      <span className="font-mono font-bold text-[#173020]">
-                        {formatINR(campaign.payoutPerCreatorPaise)}/creator
-                      </span>
-                      {campaign.cpcRatePaise > 0 && ` + ${formatINR(campaign.cpcRatePaise)}/click`}
-                    </p>
+                    <div className="text-xs text-[#453E3B] font-sans space-y-1">
+                      <p className="font-medium text-[#766E6A]">{campaign.productCategory}</p>
+                      <p>
+                        Deliverables:{" "}
+                        <span className="font-semibold text-[#1C1715]">
+                          {campaign.deliverables.map((d) => `${d.count}x ${d.type}`).join(" + ")}
+                        </span>
+                      </p>
+                      <p>
+                        Payout:{" "}
+                        <span className="font-mono font-bold text-[#173020]">
+                          {formatINR(campaign.payoutPerCreatorPaise)}/creator
+                        </span>
+                        {campaign.cpcRatePaise > 0 && ` + ${formatINR(campaign.cpcRatePaise)}/click`}
+                      </p>
+                    </div>
                   </div>
 
                   {/* Budget Summary Right */}

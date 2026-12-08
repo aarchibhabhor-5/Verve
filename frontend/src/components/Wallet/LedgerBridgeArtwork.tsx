@@ -337,7 +337,7 @@ export function OpenIsometricLedger() {
 export default function LedgerBridgeArtwork() {
   return (
     <div
-      className="group relative flex items-center justify-center py-1 select-none"
+      className="group relative isolate z-0 flex items-center justify-center py-1 select-none"
       aria-label="Escrow card, coin, and open passbook ledger illustration"
     >
       <div className="relative w-[280px] sm:w-[316px] h-[176px] sm:h-[202px]">

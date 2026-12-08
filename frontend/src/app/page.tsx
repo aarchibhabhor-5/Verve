@@ -519,7 +519,7 @@ export default function LandingPage() {
                 <ArrowRight className="w-4 h-4 text-[#881A20]" />
               </Link>
               <Link
-                href="/register?role=creator"
+                href="/creator/login"
                 className="retro-btn bg-[#FAF6EE] text-[#1C1715] font-bold text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#FFFDF9] flex items-center gap-2"
               >
                 <span>I&apos;m a Creator</span>

@@ -417,20 +417,20 @@ export default function BrandWalletPage() {
           </span>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-[#A8CBEF]">
+        <div className="overflow-hidden rounded-lg border border-[#173020]/25">
           {transactions.map((tx, idx) => {
             const isCredit = tx.amountPaise > 0;
             return (
               <div
                 key={tx.id}
                 className={`px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition-colors ${
-                  idx % 2 === 0 ? "bg-[#CFE6FF]" : "bg-[#FFFFFF]"
+                  idx % 2 === 0 ? "bg-[#E8F1EC]" : "bg-[#FFFFFF]"
                 }`}
               >
                 <div className="flex items-start gap-3">
                   <div
                     className={`w-8 h-8 rounded-lg border border-[#1C1715] flex items-center justify-center shrink-0 ${
-                      isCredit ? "bg-[#E8F1EC] text-[#173020]" : "bg-[#F8ECEE] text-[#5E1015]"
+                      isCredit ? "bg-[#D7E8DF] text-[#173020]" : "bg-[#F8ECEE] text-[#5E1015]"
                     }`}
                   >
                     {isCredit ? (

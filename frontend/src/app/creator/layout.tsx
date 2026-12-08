@@ -25,6 +25,10 @@ export default function CreatorLayout({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  if (pathname === "/creator/login") {
+    return <>{children}</>;
+  }
+
   const navIcons: Record<string, typeof LayoutDashboard> = {
     dashboard: LayoutDashboard,
     marketplace: ShoppingBag,
@@ -134,9 +138,9 @@ export default function CreatorLayout({
               </div>
             </div>
             <Link
-              href="/login"
-              title="Log out to /login"
-              aria-label="Log out to sign in page"
+              href="/creator/login"
+              title="Log out to Creator Login"
+              aria-label="Log out to Creator Login"
               className="p-1.5 rounded-lg border border-[#1C1715]/20 hover:border-[#881A20] hover:bg-[#F9ECEC] text-[#766E6A] hover:text-[#881A20] transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />

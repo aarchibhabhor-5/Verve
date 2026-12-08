@@ -2,11 +2,12 @@
  * Central Creator Portal page registry & route resolver.
  */
 import CreatorDashboardPage from "./dashboard/creator_dashboard";
+import CreatorLoginPage from "./login/creator_login";
 
-export { CreatorDashboardPage };
+export { CreatorDashboardPage, CreatorLoginPage };
 
 export interface CreatorPageDefinition {
-  key: "dashboard" | "marketplace" | "campaign_detail" | "collaboration" | "earnings" | "profile";
+  key: "dashboard" | "login" | "marketplace" | "campaign_detail" | "collaboration" | "earnings" | "profile";
   label: string;
   href: string;
   title: string;
@@ -66,7 +67,7 @@ export const CREATOR_PORTAL_PAGES: CreatorPageDefinition[] = [
 ];
 
 export type CreatorRouteMatch =
-  | { type: "component"; Component: typeof CreatorDashboardPage }
+  | { type: "component"; Component: typeof CreatorDashboardPage | typeof CreatorLoginPage }
   | { type: "planned"; pageTitle: string; routePath: string };
 
 export function resolveCreatorRoute(slug?: string[]): CreatorRouteMatch | null {
@@ -74,6 +75,9 @@ export function resolveCreatorRoute(slug?: string[]): CreatorRouteMatch | null {
 
   if (parts.length === 0 || (parts.length === 1 && parts[0] === "dashboard")) {
     return { type: "component", Component: CreatorDashboardPage };
+  }
+  if (parts.length === 1 && parts[0] === "login") {
+    return { type: "component", Component: CreatorLoginPage };
   }
   if (parts.length === 1 && parts[0] === "marketplace") {
     return { type: "planned", pageTitle: "Campaign Marketplace", routePath: "/creator/marketplace" };
