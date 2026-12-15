@@ -26,7 +26,7 @@ export default function CreatorLoginForm() {
           <span>[CREATOR_AUTH] · CREATOR STUDIO</span>
         </div>
 
-        <h1 className="font-syne font-black text-3xl sm:text-4xl tracking-tight text-[#FAF6EE] leading-tight">
+        <h1 className="font-bricolage font-extrabold text-3xl sm:text-4xl tracking-tight text-[#FAF6EE] leading-tight">
           Creator Studio Login
         </h1>
 

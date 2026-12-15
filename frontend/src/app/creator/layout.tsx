@@ -52,9 +52,8 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
           CREATOR SIDEBAR (Quirky, Gen-Z, Tactile Retro)
           ======================================================== */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#FFFDF9] text-[#1C1715] flex flex-col justify-between border-r-2 border-[#1C1715] shadow-[6px_0px_0px_#1C1715] transition-transform duration-200 md:translate-x-0 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#FFFDF9] text-[#1C1715] flex flex-col justify-between border-r-2 border-[#1C1715] shadow-[6px_0px_0px_#1C1715] transition-transform duration-200 md:translate-x-0 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         <div>
           {/* Creator Brand Mark */}
@@ -97,11 +96,10 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border-2 font-spaceGrotesk text-xs font-bold transition-all ${
-                    isActive
-                      ? "bg-[#EAA023] text-[#1C1715] border-[#1C1715] shadow-retro-sm"
-                      : "bg-[#FFFDF9] text-[#1C1715] border-transparent hover:border-[#1C1715]/30 hover:bg-[#FAF6EE]"
-                  }`}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border-2 font-spaceGrotesk text-xs font-bold transition-all ${isActive
+                    ? "bg-[#EAA023] text-[#1C1715] border-[#1C1715] shadow-retro-sm"
+                    : "bg-[#FFFDF9] text-[#1C1715] border-transparent hover:border-[#1C1715]/30 hover:bg-[#FAF6EE]"
+                    }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <Icon className="w-4 h-4" />
@@ -130,10 +128,10 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
           <div className="p-3 bg-[#FAF6EE] rounded-xl border-2 border-[#1C1715] flex items-center justify-between shadow-retro-sm">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-[#EAA023] text-[#1C1715] flex items-center justify-center font-syne font-bold text-xs border-2 border-[#1C1715]">
-                AS
+                AB
               </div>
               <div>
-                <p className="text-xs font-bold font-spaceGrotesk text-[#1C1715]">Aarchi Sharma</p>
+                <p className="text-xs font-bold font-spaceGrotesk text-[#1C1715]">Aarchi Bhabhor</p>
                 <p className="text-[10px] text-[#881A20] font-jetbrains font-bold">
                   [ACTIVE_CREATOR]
                 </p>
@@ -183,7 +181,7 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
                   {headerMeta.crumb}
                 </span>
               </div>
-              <h1 className="font-syne font-black text-xl sm:text-2xl lg:text-[26px] text-[#1C1715] leading-none whitespace-nowrap">
+              <h1 className="font-bricolage font-extrabold text-xl sm:text-2xl lg:text-[26px] text-[#1C1715] leading-none tracking-tight whitespace-nowrap">
                 {headerMeta.title}
               </h1>
             </div>
@@ -199,11 +197,10 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
               href="/creator/notifications"
               aria-label="Open notifications feed"
               title="Notifications"
-              className={`relative p-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm transition-all ${
-                pathname === "/creator/notifications"
-                  ? "bg-[#EAA023] text-[#1C1715]"
-                  : "bg-[#FFFDF9] text-[#1C1715] hover:bg-[#FFF4DD]"
-              }`}
+              className={`relative p-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm transition-all ${pathname === "/creator/notifications"
+                ? "bg-[#EAA023] text-[#1C1715]"
+                : "bg-[#FFFDF9] text-[#1C1715] hover:bg-[#FFF4DD]"
+                }`}
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (

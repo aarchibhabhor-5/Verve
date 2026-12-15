@@ -83,6 +83,7 @@ const config: Config = {
         syne: ["var(--font-syne)", "sans-serif"],
         spaceGrotesk: ["var(--font-space-grotesk)", "sans-serif"],
         jetbrains: ["var(--font-jetbrains)", "ui-monospace", "monospace"],
+        bricolage: ["var(--font-bricolage)", "sans-serif"],
       },
       boxShadow: {
         "retro-sm": "2px 2px 0px #1C1715",

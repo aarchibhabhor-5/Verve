@@ -9,6 +9,7 @@ import {
   Syne,
   Space_Grotesk,
   JetBrains_Mono,
+  Bricolage_Grotesque,
 } from "next/font/google";
 import "./globals.css";
 
@@ -69,6 +70,12 @@ const jetbrainsMonoFont = JetBrains_Mono({
   display: "swap",
 });
 
+const bricolageFont = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Verve — Influencer Escrow & Autonomous Compliance Engine",
   description:
@@ -83,7 +90,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${bebasFont.variable} ${dmSansFont.variable} ${spaceMonoFont.variable} ${instrumentSerifFont.variable} ${newsreaderFont.variable} ${jakartaFont.variable} ${syneFont.variable} ${spaceGroteskFont.variable} ${jetbrainsMonoFont.variable} antialiased selection:bg-[#EAA023] selection:text-[#1C1715] bg-[#881A20] text-[#FAF6EE]`}
+        className={`${bebasFont.variable} ${dmSansFont.variable} ${spaceMonoFont.variable} ${instrumentSerifFont.variable} ${newsreaderFont.variable} ${jakartaFont.variable} ${syneFont.variable} ${spaceGroteskFont.variable} ${jetbrainsMonoFont.variable} ${bricolageFont.variable} antialiased selection:bg-[#EAA023] selection:text-[#1C1715] bg-[#881A20] text-[#FAF6EE]`}
       >
         {children}
       </body>

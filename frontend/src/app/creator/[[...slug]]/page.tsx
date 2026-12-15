@@ -27,7 +27,7 @@ export default function CreatorPortalCatchAllRouter() {
           <Sparkles className="w-3.5 h-3.5" />
           <span>NEXT IN CREATOR PORTAL ROADMAP</span>
         </div>
-        <h2 className="font-syne font-black text-3xl text-[#1C1715]">{match.pageTitle}</h2>
+        <h2 className="font-bricolage font-extrabold text-3xl text-[#1C1715]">{match.pageTitle}</h2>
         <p className="font-jetbrains text-xs text-[#766E6A]">Route: {match.routePath}</p>
         <p className="text-sm font-sans text-[#453E3B]">
           This Creator Portal page is queued next per Section 12.4 of the Verve PRD.

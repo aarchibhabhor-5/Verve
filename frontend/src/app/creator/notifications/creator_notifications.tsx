@@ -37,7 +37,7 @@ export default function CreatorNotificationsPage() {
             <span>[LIVE_ALERTS] · {unreadCount} UNREAD</span>
           </div>
 
-          <h2 className="font-syne font-black text-3xl sm:text-4xl text-[#1C1715] tracking-tight">
+          <h2 className="font-bricolage font-extrabold text-3xl sm:text-4xl text-[#1C1715] tracking-tight">
             Notification Feed
           </h2>
 
@@ -91,7 +91,7 @@ export default function CreatorNotificationsPage() {
         {visibleNotifications.length === 0 ? (
           <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-12 text-center shadow-retro space-y-3">
             <Sparkles className="w-8 h-8 text-[#EAA023] mx-auto" />
-            <h3 className="font-syne font-bold text-xl text-[#1C1715]">No notifications here</h3>
+            <h3 className="font-bricolage font-bold text-xl text-[#1C1715]">No notifications here</h3>
             <p className="font-jetbrains text-xs text-[#766E6A]">
               You&apos;re all caught up for this filter.
             </p>
@@ -127,7 +127,7 @@ export default function CreatorNotificationsPage() {
                   <span className="text-[#766E6A]">{item.time}</span>
                 </div>
 
-                <h3 className="font-syne font-bold text-lg text-[#1C1715]">{item.title}</h3>
+                <h3 className="font-bricolage font-bold text-lg text-[#1C1715]">{item.title}</h3>
                 <p className="font-sans text-xs sm:text-sm text-[#453E3B] leading-relaxed">
                   {item.detail}
                 </p>

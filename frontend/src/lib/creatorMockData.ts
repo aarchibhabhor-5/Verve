@@ -1,6 +1,7 @@
-import { CollaborationStatus, formatINR } from "./brandMockData";
+import { CollaborationStatus, CompensationType, DeliverableType, formatINR } from "./brandMockData";
 
 export { formatINR };
+export type { CompensationType, DeliverableType };
 
 export interface RevisionPin {
   id: string;
@@ -270,3 +271,486 @@ export const INITIAL_CREATOR_NOTIFICATIONS: CreatorNotificationItem[] = [
     href: "/creator/collaborations/collab-4"
   }
 ];
+
+export interface MarketplaceCampaignRecord {
+  id: string;
+  code: string;
+  brandName: string;
+  title: string;
+  niche: "Skincare" | "Streetwear" | "Fitness" | "Tech" | "Lifestyle";
+  compensationType: CompensationType;
+  payoutPerCreatorPaise: number;
+  cpcRatePaise: number;
+  maxBonusPerCreatorPaise: number;
+  barterSummary?: string;
+  deliverables: Array<{ type: DeliverableType; count: number; durationNote: string }>;
+  slotsTotal: number;
+  slotsFilled: number;
+  deadlineLabel: string;
+  deadlineDays: number;
+  liveDurationDays: number;
+  draftTurnaroundDays: number;
+  escrowVerified: boolean;
+  targetUrl: string;
+  requiredMentions: string[];
+  requiredHashtags: string[];
+  briefSections: {
+    overview: string;
+    hookRequirements: string[];
+    complianceRules: string[];
+  };
+  appliedInitially?: boolean;
+}
+
+export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
+  {
+    id: "cmp-2026-001",
+    code: "SKIN-GLW-01",
+    brandName: "SkinCare Co.",
+    title: "Glow Hydration Serum Summer Drop",
+    niche: "Skincare",
+    compensationType: "AFFILIATE_CPC",
+    payoutPerCreatorPaise: 1500000,
+    cpcRatePaise: 300,
+    maxBonusPerCreatorPaise: 600000,
+    deliverables: [
+      { type: "SHORT", count: 1, durationNote: "45s morning skincare routine" },
+      { type: "STORY", count: 1, durationNote: "With trackable swipe/link sticker" }
+    ],
+    slotsTotal: 5,
+    slotsFilled: 3,
+    deadlineLabel: "Ends in 3 days",
+    deadlineDays: 3,
+    liveDurationDays: 3,
+    draftTurnaroundDays: 4,
+    escrowVerified: true,
+    targetUrl: "https://skincareco.in/products/glow-hydration-serum",
+    requiredMentions: ["@skincareco_in"],
+    requiredHashtags: ["#ad", "#GlowHydration", "#VerveVerified"],
+    briefSections: {
+      overview:
+        "Show real morning skin hydration texture in natural daylight without heavy beauty filters. Highlight hyaluronic barrier absorption within the first 5 seconds.",
+      hookRequirements: [
+        "Open with a close-up dropper application on bare skin.",
+        "Call out 'Zero sticky finish in Indian humidity' by 00:12.",
+        "Include pinned attribution link in top comment / story link."
+      ],
+      complianceRules: [
+        "Keep YouTube Short public for 3 full days (72 hours).",
+        "Display #ad visibly in both video caption and pinned comment.",
+        "Avoid unverified medical claims (no 'cures acne' wording)."
+      ]
+    },
+    appliedInitially: true
+  },
+  {
+    id: "cmp-2026-007",
+    code: "BREW-KOP-07",
+    brandName: "Kopi Craft Roasters",
+    title: "Monsoon Cold Brew Concentrate Kit",
+    niche: "Lifestyle",
+    compensationType: "FIXED",
+    payoutPerCreatorPaise: 2400000,
+    cpcRatePaise: 0,
+    maxBonusPerCreatorPaise: 0,
+    deliverables: [
+      { type: "REEL", count: 1, durationNote: "30-45s aesthetic iced pour" },
+      { type: "STORY", count: 2, durationNote: "Unboxing + morning brew check-in" }
+    ],
+    slotsTotal: 4,
+    slotsFilled: 2,
+    deadlineLabel: "Ends in 5 days",
+    deadlineDays: 5,
+    liveDurationDays: 5,
+    draftTurnaroundDays: 3,
+    escrowVerified: true,
+    targetUrl: "https://kopicraft.in/monsoon-kit",
+    requiredMentions: ["@kopicraft.in"],
+    requiredHashtags: ["#ad", "#MonsoonColdBrew", "#KopiAtHome"],
+    briefSections: {
+      overview:
+        "Create an ASMR iced cold-brew pour ritual inside a cozy desk or kitchen setup. Focus on 15-second concentrate convenience for busy creators.",
+      hookRequirements: [
+        "Lead with ice clinking and dark cold brew swirl shot.",
+        "Mention Chikmagalur single-estate roast flavor notes.",
+        "Show the tin packaging clearly facing camera for 3+ seconds."
+      ],
+      complianceRules: [
+        "Maintain live public post status for 5 continuous days.",
+        "Retain #ad disclosure and @kopicraft.in mention in caption."
+      ]
+    }
+  },
+  {
+    id: "cmp-2026-008",
+    code: "VOLT-PRO-08",
+    brandName: "HyperVolt Nutrition",
+    title: "Plant Isolate Protein Travel Sachets",
+    niche: "Fitness",
+    compensationType: "AFFILIATE_CPC",
+    payoutPerCreatorPaise: 1800000,
+    cpcRatePaise: 400,
+    maxBonusPerCreatorPaise: 800000,
+    deliverables: [
+      { type: "SHORT", count: 1, durationNote: "Gym bag breakdown + taste test" }
+    ],
+    slotsTotal: 6,
+    slotsFilled: 4,
+    deadlineLabel: "Ends in 4 days",
+    deadlineDays: 4,
+    liveDurationDays: 4,
+    draftTurnaroundDays: 3,
+    escrowVerified: true,
+    targetUrl: "https://hypervoltnutrition.in/travel-sachets",
+    requiredMentions: ["@hypervoltnutrition"],
+    requiredHashtags: ["#ad", "#CleanProtein", "#HyperVoltDaily"],
+    briefSections: {
+      overview:
+        "Highlight single-serve protein sachets designed for travel and post-workout shakes with zero chalky texture.",
+      hookRequirements: [
+        "Start at the gym locker or airport lounge mixing a sachet in water.",
+        "Call out 25g clean protein and zero added sugar.",
+        "Drive viewers to tracked sachet trial link."
+      ],
+      complianceRules: [
+        "Post must stay public without archiving for 4 days.",
+        "Must disclose paid partnership per ASCI #ad guidelines."
+      ]
+    }
+  },
+  {
+    id: "cmp-2026-009",
+    code: "TRAN-OVS-09",
+    brandName: "Tranca Streetwear",
+    title: "Acid-Wash Varsity Tee Capsule",
+    niche: "Streetwear",
+    compensationType: "BARTER_CASH",
+    payoutPerCreatorPaise: 1200000,
+    cpcRatePaise: 0,
+    maxBonusPerCreatorPaise: 0,
+    barterSummary: "Full 3-piece capsule hamper worth ₹7,500 + ₹12,000 escrow cash",
+    deliverables: [
+      { type: "REEL", count: 1, durationNote: "3-outfit street styling transition" },
+      { type: "POST", count: 1, durationNote: "4-slide fit check carousel" }
+    ],
+    slotsTotal: 8,
+    slotsFilled: 5,
+    deadlineLabel: "Ends in 9 days",
+    deadlineDays: 9,
+    liveDurationDays: 7,
+    draftTurnaroundDays: 5,
+    escrowVerified: true,
+    targetUrl: "https://trancastreet.in/acid-varsity",
+    requiredMentions: ["@trancastreet"],
+    requiredHashtags: ["#ad", "#TrancaDrop", "#StreetwearIndia"],
+    briefSections: {
+      overview:
+        "Show 3 crisp daytime/nighttime styling transitions around our 260 GSM acid-wash varsity tee.",
+      hookRequirements: [
+        "Beat-synced transition showing back embroidery details.",
+        "Pin fabric weight (260 GSM combed cotton) text overlay."
+      ],
+      complianceRules: [
+        "7-day live duration window after publish.",
+        "Watermark-free clean reel upload in Draft Review before publishing."
+      ]
+    }
+  },
+  {
+    id: "cmp-2026-010",
+    code: "KRON-ANC-10",
+    brandName: "Krono Audio Labs",
+    title: "Studio ANC Wireless Creator Headphones",
+    niche: "Tech",
+    compensationType: "FIXED",
+    payoutPerCreatorPaise: 3200000,
+    cpcRatePaise: 0,
+    maxBonusPerCreatorPaise: 0,
+    deliverables: [
+      { type: "SHORT", count: 1, durationNote: "Mic isolation & desk setup test" },
+      { type: "STORY", count: 1, durationNote: "Real café noise test clip" }
+    ],
+    slotsTotal: 3,
+    slotsFilled: 1,
+    deadlineLabel: "Ends in 12 days",
+    deadlineDays: 12,
+    liveDurationDays: 5,
+    draftTurnaroundDays: 4,
+    escrowVerified: true,
+    targetUrl: "https://kronoaudio.in/studio-anc",
+    requiredMentions: ["@kronoaudio"],
+    requiredHashtags: ["#ad", "#KronoStudioANC", "#DeskSetupIndia"],
+    briefSections: {
+      overview:
+        "Demonstrate active noise cancellation during real editing or café work sessions. Showcase dual-device switching between laptop and phone.",
+      hookRequirements: [
+        "Record raw café ambient noise vs ANC mic isolation comparison.",
+        "Highlight 55-hour battery & USB-C lossless mode."
+      ],
+      complianceRules: [
+        "5-day public post lock after publish.",
+        "Mandatory #ad disclosure in caption and on-screen badge."
+      ]
+    }
+  }
+];
+
+export interface StudioDraftComment {
+  id: string;
+  timestampSec: number;
+  timecode: string;
+  author: string;
+  role: string;
+  text: string;
+  resolved: boolean;
+}
+
+export interface StudioDraftVersion {
+  version: number;
+  uploadedAt: string;
+  durationSec: number;
+  fps: number;
+  status: "CHANGES_REQUESTED" | "APPROVED" | "PENDING_REVIEW";
+  comments: StudioDraftComment[];
+}
+
+export const INITIAL_STUDIO_DRAFTS: Record<string, StudioDraftVersion[]> = {
+  "collab-2": [
+    {
+      version: 1,
+      uploadedAt: "2 days ago",
+      durationSec: 45,
+      fps: 30,
+      status: "CHANGES_REQUESTED",
+      comments: [
+        {
+          id: "c-v1-1",
+          timestampSec: 6.4,
+          timecode: "00:06.12",
+          author: "Arun Mehta",
+          role: "Brand Admin",
+          text: "Tighten intro hook cut before hoodie reveal.",
+          resolved: true
+        }
+      ]
+    },
+    {
+      version: 2,
+      uploadedAt: "4 hours ago",
+      durationSec: 44,
+      fps: 30,
+      status: "CHANGES_REQUESTED",
+      comments: [
+        {
+          id: "rp-1",
+          timestampSec: 14.07,
+          timecode: "00:14.02",
+          author: "Arun Mehta",
+          role: "Brand Admin",
+          text: "Make the embroidered Tranca chest logo clearly visible in frame.",
+          resolved: false
+        },
+        {
+          id: "rp-2",
+          timestampSec: 26.5,
+          timecode: "00:26.15",
+          author: "Neha Kapoor",
+          role: "Compliance Reviewer",
+          text: "Keep the mandatory #ad disclosure banner readable for at least 3 seconds.",
+          resolved: false
+        }
+      ]
+    }
+  ],
+  "collab-1": [
+    {
+      version: 2,
+      uploadedAt: "3 days ago",
+      durationSec: 38,
+      fps: 30,
+      status: "APPROVED",
+      comments: [
+        {
+          id: "c-glow-1",
+          timestampSec: 11.2,
+          timecode: "00:11.06",
+          author: "Riya Sen",
+          role: "SkinCare Co.",
+          text: "Great serum texture close-up and #ad tag placement. Approved!",
+          resolved: true
+        }
+      ]
+    }
+  ],
+  "collab-4": [
+    {
+      version: 1,
+      uploadedAt: "Yesterday",
+      durationSec: 34,
+      fps: 30,
+      status: "APPROVED",
+      comments: [
+        {
+          id: "c-mist-1",
+          timestampSec: 8.5,
+          timecode: "00:08.15",
+          author: "Riya Sen",
+          role: "SkinCare Co.",
+          text: "Hook and lighting are approved. Ready to publish live URL.",
+          resolved: true
+        }
+      ]
+    }
+  ]
+};
+
+export interface ComplianceAuditLog {
+  id: string;
+  dayLabel: string;
+  timestamp: string;
+  httpStatus: string;
+  checksPassed: string[];
+  passed: boolean;
+}
+
+export const INITIAL_AUDIT_LOGS: Record<string, ComplianceAuditLog[]> = {
+  "collab-1": [
+    {
+      id: "log-1",
+      dayLabel: "Day 01 Watchdog",
+      timestamp: "Yesterday · 10:00 IST",
+      httpStatus: "200 OK · Public",
+      checksPassed: ["#ad disclosure intact", "@skincareco_in mention active", "UTM link reachable"],
+      passed: true
+    },
+    {
+      id: "log-2",
+      dayLabel: "Day 02 Watchdog",
+      timestamp: "Today · 10:00 IST",
+      httpStatus: "200 OK · Public",
+      checksPassed: ["#ad disclosure intact", "Audio & caption unchanged", "1,535 unique clicks"],
+      passed: true
+    }
+  ],
+  "collab-5": [
+    {
+      id: "log-5-1",
+      dayLabel: "Day 01–03 Watchdog",
+      timestamp: "Completed 100%",
+      httpStatus: "200 OK · All 3 Checks Passed",
+      checksPassed: ["Zero edits", "All disclosures verified", "Escrow unlocked for payout"],
+      passed: true
+    }
+  ]
+};
+
+export interface CreatorProfileData {
+  displayName: string;
+  handle: string;
+  tierLabel: string;
+  tagline: string;
+  bio: string;
+  niches: string[];
+  handles: Array<{
+    platform: "YOUTUBE" | "INSTAGRAM";
+    handle: string;
+    followers: string;
+    engagementRate: string;
+    verified: boolean;
+  }>;
+  audience: {
+    topCities: string;
+    ageSplit: string;
+    genderSplit: string;
+  };
+  portfolio: Array<{
+    id: string;
+    title: string;
+    platform: "YOUTUBE" | "INSTAGRAM";
+    views: string;
+    ctrLabel: string;
+  }>;
+  reliabilityScore: number;
+  stats: {
+    completedDeals: number;
+    breachedDeals: number;
+    onTimeRate: string;
+    complianceRate: string;
+  };
+  payoutDetails: {
+    method: "UPI" | "BANK";
+    upiId: string;
+    accountHolder: string;
+    accountLast4: string;
+    ifsc: string;
+    panMasked: string;
+  };
+}
+
+export const INITIAL_CREATOR_PROFILE: CreatorProfileData = {
+  displayName: "Aarchi Bhabhor",
+  handle: "@aarchicreates",
+  tierLabel: "TIER 1 · VERIFIED",
+  tagline: "Crisp skincare routines, cozy aesthetic reels & high-intent product reviews",
+  bio: "Mumbai-based digital creator partnering with clean D2C skincare, coffee, and tech brands. Known for studio daylight b-roll, ASMR transitions, and 100% on-time draft turnarounds.",
+  niches: ["Skincare", "Lifestyle", "Streetwear", "Tech"],
+  handles: [
+    {
+      platform: "YOUTUBE",
+      handle: "@aarchicreates",
+      followers: "148K Shorts Subs",
+      engagementRate: "6.8%",
+      verified: true
+    },
+    {
+      platform: "INSTAGRAM",
+      handle: "@aarchi.studio",
+      followers: "92K Followers",
+      engagementRate: "5.4%",
+      verified: true
+    }
+  ],
+  audience: {
+    topCities: "Mumbai (28%), Bengaluru (21%), Delhi NCR (18%)",
+    ageSplit: "18–24 (48%), 25–34 (41%), 35+ (11%)",
+    genderSplit: "68% Female · 32% Male"
+  },
+  portfolio: [
+    {
+      id: "pf-1",
+      title: "Morning Barrier Routine in Monsoon",
+      platform: "YOUTUBE",
+      views: "312K Views",
+      ctrLabel: "4.6% Link CTR"
+    },
+    {
+      id: "pf-2",
+      title: "Desk Espresso Setup & ANC Tour",
+      platform: "INSTAGRAM",
+      views: "184K Plays",
+      ctrLabel: "3.9% Link CTR"
+    },
+    {
+      id: "pf-3",
+      title: "3 Heavyweight Hoodie Fits Under ₹2K",
+      platform: "YOUTUBE",
+      views: "229K Views",
+      ctrLabel: "5.1% Link CTR"
+    }
+  ],
+  reliabilityScore: 98,
+  stats: {
+    completedDeals: 14,
+    breachedDeals: 0,
+    onTimeRate: "96%",
+    complianceRate: "100%"
+  },
+  payoutDetails: {
+    method: "UPI",
+    upiId: "aar***@okhdfcbank",
+    accountHolder: "Aarchi Bhabhor",
+    accountLast4: "4821",
+    ifsc: "HDFC0001294",
+    panMasked: "ABCPS••••7K"
+  }
+};

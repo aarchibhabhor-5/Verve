@@ -4,8 +4,22 @@
 import CreatorDashboardPage from "./dashboard/creator_dashboard";
 import CreatorLoginPage from "./login/creator_login";
 import CreatorNotificationsPage from "./notifications/creator_notifications";
+import CreatorMarketplacePage from "./marketplace/creator_marketplace";
+import CreatorCampaignDetailPage from "./campaigns/creator_campaign_detail";
+import CreatorCollaborationStudioPage from "./collaborations/creator_collaboration_studio";
+import CreatorEarningsPage from "./earnings/creator_earnings";
+import CreatorProfilePage from "./profile/creator_profile";
 
-export { CreatorDashboardPage, CreatorLoginPage, CreatorNotificationsPage };
+export {
+  CreatorDashboardPage,
+  CreatorLoginPage,
+  CreatorNotificationsPage,
+  CreatorMarketplacePage,
+  CreatorCampaignDetailPage,
+  CreatorCollaborationStudioPage,
+  CreatorEarningsPage,
+  CreatorProfilePage
+};
 
 export interface CreatorPageDefinition {
   key:
@@ -89,7 +103,12 @@ export type CreatorRouteMatch =
       Component:
         | typeof CreatorDashboardPage
         | typeof CreatorLoginPage
-        | typeof CreatorNotificationsPage;
+        | typeof CreatorNotificationsPage
+        | typeof CreatorMarketplacePage
+        | typeof CreatorCampaignDetailPage
+        | typeof CreatorCollaborationStudioPage
+        | typeof CreatorEarningsPage
+        | typeof CreatorProfilePage;
     }
   | { type: "planned"; pageTitle: string; routePath: string };
 
@@ -106,27 +125,19 @@ export function resolveCreatorRoute(slug?: string[]): CreatorRouteMatch | null {
     return { type: "component", Component: CreatorNotificationsPage };
   }
   if (parts.length === 1 && parts[0] === "marketplace") {
-    return { type: "planned", pageTitle: "Campaign Marketplace", routePath: "/creator/marketplace" };
+    return { type: "component", Component: CreatorMarketplacePage };
   }
   if (parts.length === 1 && parts[0] === "earnings") {
-    return { type: "planned", pageTitle: "Creator Earnings & TDS", routePath: "/creator/earnings" };
+    return { type: "component", Component: CreatorEarningsPage };
   }
   if (parts.length === 1 && parts[0] === "profile") {
-    return { type: "planned", pageTitle: "Media Kit & Profile", routePath: "/creator/profile" };
+    return { type: "component", Component: CreatorProfilePage };
   }
   if (parts.length === 2 && parts[0] === "campaigns") {
-    return {
-      type: "planned",
-      pageTitle: "Campaign Brief & Apply",
-      routePath: `/creator/campaigns/${parts[1]}`
-    };
+    return { type: "component", Component: CreatorCampaignDetailPage };
   }
   if (parts.length === 2 && parts[0] === "collaborations") {
-    return {
-      type: "planned",
-      pageTitle: "Submission & Tracking Studio",
-      routePath: `/creator/collaborations/${parts[1]}`
-    };
+    return { type: "component", Component: CreatorCollaborationStudioPage };
   }
 
   return null;
