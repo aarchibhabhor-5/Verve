@@ -19,18 +19,18 @@ export default function CreatorLoginForm() {
   };
 
   return (
-    <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg space-y-6">
+    <div className="bg-[#881A20] text-[#FAF6EE] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg space-y-6">
       <div className="space-y-2.5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFF4DD] border-2 border-[#EAA023] text-[11px] font-jetbrains font-bold text-[#B8780E]">
-          <Sparkles className="w-3.5 h-3.5 text-[#EAA023]" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EAA023] border-2 border-[#1C1715] text-[11px] font-jetbrains font-bold text-[#1C1715]">
+          <Sparkles className="w-3.5 h-3.5 text-[#1C1715]" />
           <span>[CREATOR_AUTH] · CREATOR STUDIO</span>
         </div>
 
-        <h1 className="font-syne font-black text-3xl sm:text-4xl tracking-tight text-[#1C1715] leading-tight">
+        <h1 className="font-syne font-black text-3xl sm:text-4xl tracking-tight text-[#FAF6EE] leading-tight">
           Creator Studio Login
         </h1>
 
-        <p className="text-xs font-sans text-[#453E3B] leading-relaxed">
+        <p className="text-xs font-sans text-[#FAF6EE]/85 leading-relaxed">
           Sign in to track pre-funded escrow deals, fix revision markers, and withdraw verified payouts.
         </p>
       </div>
@@ -39,7 +39,7 @@ export default function CreatorLoginForm() {
         <div className="space-y-1.5">
           <label
             htmlFor="creator-login-email"
-            className="block font-jetbrains text-[11px] font-bold uppercase text-[#453E3B]"
+            className="block font-jetbrains text-[11px] font-bold uppercase text-[#FAF6EE]"
           >
             Creator Email
           </label>
@@ -52,7 +52,7 @@ export default function CreatorLoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@creators.in"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#881A20]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#EAA023]"
             />
           </div>
         </div>
@@ -61,11 +61,11 @@ export default function CreatorLoginForm() {
           <div className="flex items-center justify-between font-jetbrains text-[11px]">
             <label
               htmlFor="creator-login-password"
-              className="font-bold uppercase text-[#453E3B]"
+              className="font-bold uppercase text-[#FAF6EE]"
             >
               Password
             </label>
-            <span className="text-[#766E6A]">Demo pre-filled</span>
+            <span className="text-[#FAF6EE]/75">Demo pre-filled</span>
           </div>
           <div className="relative">
             <Lock className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -76,7 +76,7 @@ export default function CreatorLoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#881A20]"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#EAA023]"
             />
             <button
               type="button"
@@ -99,9 +99,9 @@ export default function CreatorLoginForm() {
         </button>
       </form>
 
-      <div className="pt-3 border-t border-[#1C1715]/15 flex items-center justify-between text-[11px] font-jetbrains text-[#766E6A]">
+      <div className="pt-3 border-t border-[#FAF6EE]/20 flex items-center justify-between text-[11px] font-jetbrains text-[#FAF6EE]/75">
         <span>Frontend preview · No backend needed</span>
-        <Link href="/creator/dashboard" className="font-bold text-[#173020] hover:underline">
+        <Link href="/creator/dashboard" className="font-bold text-[#EAA023] hover:underline">
           Direct Dashboard →
         </Link>
       </div>

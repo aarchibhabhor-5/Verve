@@ -5,11 +5,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CREATOR_PORTAL_PAGES, getCreatorHeaderMeta } from "./creator_pages";
 import {
+  CreatorNotificationsProvider,
+  useCreatorNotifications
+} from "@/lib/creatorNotificationsContext";
+import {
   LayoutDashboard,
   Sparkles,
   ShoppingBag,
   Banknote,
   UserCheck,
+  Bell,
   Menu,
   X,
   Zap,
@@ -17,13 +22,10 @@ import {
   LogOut
 } from "lucide-react";
 
-export default function CreatorLayout({
-  children
-}: {
-  children: React.ReactNode;
-}) {
+function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { unreadCount } = useCreatorNotifications();
 
   if (pathname === "/creator/login") {
     return <>{children}</>;
@@ -194,6 +196,24 @@ export default function CreatorLayout({
             </div>
 
             <Link
+              href="/creator/notifications"
+              aria-label="Open notifications feed"
+              title="Notifications"
+              className={`relative p-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm transition-all ${
+                pathname === "/creator/notifications"
+                  ? "bg-[#EAA023] text-[#1C1715]"
+                  : "bg-[#FFFDF9] text-[#1C1715] hover:bg-[#FFF4DD]"
+              }`}
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-[#881A20] text-[#FAF6EE] text-[10px] font-jetbrains font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border border-[#1C1715]">
+                  {unreadCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
               href="/creator/marketplace"
               className="retro-btn bg-[#881A20] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-3.5 py-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#6E1318] transition-all flex items-center gap-1.5 whitespace-nowrap"
             >
@@ -206,5 +226,13 @@ export default function CreatorLayout({
         <main className="flex-1 p-4 sm:p-8">{children}</main>
       </div>
     </div>
+  );
+}
+
+export default function CreatorLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <CreatorNotificationsProvider>
+      <CreatorWorkspaceShell>{children}</CreatorWorkspaceShell>
+    </CreatorNotificationsProvider>
   );
 }

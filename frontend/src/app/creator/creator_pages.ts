@@ -3,11 +3,20 @@
  */
 import CreatorDashboardPage from "./dashboard/creator_dashboard";
 import CreatorLoginPage from "./login/creator_login";
+import CreatorNotificationsPage from "./notifications/creator_notifications";
 
-export { CreatorDashboardPage, CreatorLoginPage };
+export { CreatorDashboardPage, CreatorLoginPage, CreatorNotificationsPage };
 
 export interface CreatorPageDefinition {
-  key: "dashboard" | "login" | "marketplace" | "campaign_detail" | "collaboration" | "earnings" | "profile";
+  key:
+    | "dashboard"
+    | "login"
+    | "notifications"
+    | "marketplace"
+    | "campaign_detail"
+    | "collaboration"
+    | "earnings"
+    | "profile";
   label: string;
   href: string;
   title: string;
@@ -63,11 +72,25 @@ export const CREATOR_PORTAL_PAGES: CreatorPageDefinition[] = [
     title: "Draft Upload & Live Tracking",
     crumb: "Studio",
     showInSidebar: false
+  },
+  {
+    key: "notifications",
+    label: "Notification Feed",
+    href: "/creator/notifications",
+    title: "Notification Feed",
+    crumb: "Notifications",
+    showInSidebar: false
   }
 ];
 
 export type CreatorRouteMatch =
-  | { type: "component"; Component: typeof CreatorDashboardPage | typeof CreatorLoginPage }
+  | {
+      type: "component";
+      Component:
+        | typeof CreatorDashboardPage
+        | typeof CreatorLoginPage
+        | typeof CreatorNotificationsPage;
+    }
   | { type: "planned"; pageTitle: string; routePath: string };
 
 export function resolveCreatorRoute(slug?: string[]): CreatorRouteMatch | null {
@@ -78,6 +101,9 @@ export function resolveCreatorRoute(slug?: string[]): CreatorRouteMatch | null {
   }
   if (parts.length === 1 && parts[0] === "login") {
     return { type: "component", Component: CreatorLoginPage };
+  }
+  if (parts.length === 1 && parts[0] === "notifications") {
+    return { type: "component", Component: CreatorNotificationsPage };
   }
   if (parts.length === 1 && parts[0] === "marketplace") {
     return { type: "planned", pageTitle: "Campaign Marketplace", routePath: "/creator/marketplace" };
@@ -121,6 +147,9 @@ export function getCreatorHeaderMeta(path: string | null): { title: string; crum
   }
   if (path.startsWith("/creator/earnings")) {
     return { title: "Earnings & 10% TDS Receipts", crumb: "Earnings" };
+  }
+  if (path.startsWith("/creator/notifications")) {
+    return { title: "Notification Feed", crumb: "Notifications" };
   }
   if (path.startsWith("/creator/profile")) {
     return { title: "Media Kit & Reliability", crumb: "Profile" };

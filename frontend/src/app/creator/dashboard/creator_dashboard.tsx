@@ -5,16 +5,13 @@ import Link from "next/link";
 import {
   INITIAL_CREATOR_DEALS,
   INITIAL_CREATOR_PAYOUTS,
-  INITIAL_CREATOR_NOTIFICATIONS,
   CreatorDealRecord,
   CreatorPayoutRecord,
-  CreatorNotificationItem,
   formatINR
 } from "@/lib/creatorMockData";
+import { useCreatorNotifications } from "@/lib/creatorNotificationsContext";
 import {
   Sparkles,
-  Zap,
-  CheckCircle2,
   Clock,
   AlertTriangle,
   Video,
@@ -22,7 +19,6 @@ import {
   ShieldCheck,
   TrendingUp,
   FileCheck2,
-  Bell,
   RefreshCw,
   ArrowRight,
   Copy,
@@ -33,13 +29,10 @@ import {
 type DealFilter = "ALL" | "CHANGES_REQUESTED" | "LIVE_MONITORING" | "APPROVED_TO_POST" | "COMPLETED";
 
 export default function CreatorDashboardPage() {
+  const { addNotification } = useCreatorNotifications();
   const [deals, setDeals] = useState<CreatorDealRecord[]>(INITIAL_CREATOR_DEALS);
   const [payouts, setPayouts] = useState<CreatorPayoutRecord[]>(INITIAL_CREATOR_PAYOUTS);
-  const [notifications, setNotifications] = useState<CreatorNotificationItem[]>(
-    INITIAL_CREATOR_NOTIFICATIONS
-  );
   const [dealFilter, setDealFilter] = useState<DealFilter>("ALL");
-  const [notifFilter, setNotifFilter] = useState<"ALL" | "UNREAD">("ALL");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isPolling, setIsPolling] = useState(false);
   const [receiptModal, setReceiptModal] = useState<CreatorPayoutRecord | null>(null);
@@ -62,14 +55,9 @@ export default function CreatorDashboardPage() {
   const revisionDeals = deals.filter((d) => d.status === "CHANGES_REQUESTED");
   const activeComplianceDeals = deals.filter((d) => d.status === "LIVE_MONITORING");
   const totalClicks = deals.reduce((acc, d) => acc + d.uniqueClicks, 0);
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const filteredDeals = deals.filter((d) =>
     dealFilter === "ALL" ? true : d.status === dealFilter
-  );
-
-  const visibleNotifications = notifications.filter((n) =>
-    notifFilter === "ALL" ? true : !n.read
   );
 
   const handleCopyTracking = (dealId: string, url: string) => {
@@ -98,19 +86,16 @@ export default function CreatorDashboardPage() {
         d.status === "COMPLETED" ? { ...d, status: "RELEASED" } : d
       )
     );
-    setNotifications((prev) => [
-      {
-        id: `cn-${Date.now()}`,
-        type: "payout",
-        title: "UPI Payout Settled · ₹54,000",
-        detail: "Transferred to aarchi@okhdfcbank with Form 16A TDS receipt generated.",
-        time: "Just now",
-        read: false,
-        actionLabel: "View Earnings",
-        href: "/creator/earnings"
-      },
-      ...prev
-    ]);
+    addNotification({
+      id: `cn-${Date.now()}`,
+      type: "payout",
+      title: "UPI Payout Settled · ₹54,000",
+      detail: "Transferred to aarchi@okhdfcbank with Form 16A TDS receipt generated.",
+      time: "Just now",
+      read: false,
+      actionLabel: "View Earnings",
+      href: "/creator/earnings"
+    });
     showToast("Dispatched ₹54,000 to linked UPI ID: aarchi@okhdfcbank");
   };
 
@@ -140,26 +125,19 @@ export default function CreatorDashboardPage() {
         )
       );
 
-      setNotifications((prev) => [
-        {
-          id: `cn-${Date.now()}`,
-          type: "verify",
-          title: "Day 03 Final Audit 200 OK · Glow Serum",
-          detail: "3/3 contracted days passed! ₹17,644 net payout unlocked to your wallet.",
-          time: "Just now",
-          read: false,
-          actionLabel: "Withdraw Payout",
-          href: "/creator/earnings"
-        },
-        ...prev
-      ]);
+      addNotification({
+        id: `cn-${Date.now()}`,
+        type: "verify",
+        title: "Day 03 Final Audit 200 OK · Glow Serum",
+        detail: "3/3 contracted days passed! ₹17,644 net payout unlocked to your wallet.",
+        time: "Just now",
+        read: false,
+        actionLabel: "Withdraw Payout",
+        href: "/creator/earnings"
+      });
       setIsPolling(false);
       showToast("Final Day 3 audit 200 OK! ₹17,644 unlocked from escrow.");
     }, 1000);
-  };
-
-  const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   const unlockedPayout = payouts.find((p) => p.state === "UNLOCKED");
@@ -175,43 +153,32 @@ export default function CreatorDashboardPage() {
       )}
 
       {/* ========================================================
-          UNLOCKED PAYOUT HERO BANNER
+          CREATOR WORKSPACE OVERVIEW BANNER
           ======================================================== */}
-      <div className="relative bg-gradient-to-r from-[#FFF4DD] via-[#FAF6EE] to-[#FFF4DD] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg overflow-hidden">
-        <div className="absolute right-6 -top-6 rotate-12 select-none pointer-events-none opacity-15 text-[88px] font-syne font-black text-[#EAA023]">
-          ESCROW
+      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg hover:border-[#EAA023] transition-colors space-y-3">
+        <div className="inline-flex items-center gap-2 bg-[#E8F1EC] text-[#173020] border border-[#173020]/30 rounded-full px-3 py-0.5 text-[11px] font-jetbrains font-bold">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>[CREATOR_STUDIO] · ESCROW-PROTECTED WORKSPACE</span>
         </div>
 
-        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 bg-[#EAA023] text-[#1C1715] border-2 border-[#1C1715] rounded-full px-3 py-0.5 text-xs font-jetbrains font-bold shadow-retro-sm">
-              <Zap className="w-3.5 h-3.5 fill-[#1C1715]" />
-              <span>
-                {unlockedPayout
-                  ? "[PAYOUT_UNLOCKED] READY TO SETTLE"
-                  : "[SETTLED] PAYOUT DISPATCHED"}
-              </span>
-            </div>
+        <h2 className="font-syne font-black text-xl sm:text-2xl xl:text-[26px] text-[#1C1715] tracking-tight leading-tight lg:whitespace-nowrap">
+          Manage active deals &amp; verified payouts
+        </h2>
 
-            <h2 className="font-syne font-black text-3xl sm:text-4xl lg:text-5xl text-[#1C1715] tracking-tight leading-tight">
-              {formatINR(unlockedOrPaidNetPaise)}{" "}
-              {unlockedPayout ? "Payout Unlocked" : "Settled to UPI"}
-            </h2>
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pt-1">
+          <p className="text-xs sm:text-sm text-[#453E3B] font-sans max-w-2xl leading-relaxed">
+            Track pre-funded brand contracts, resolve timestamped video revisions, and receive
+            automated settlements once live posts clear contracted verification days.
+          </p>
 
-            <p className="text-xs sm:text-sm text-[#453E3B] font-sans max-w-2xl leading-relaxed">
-              Verified daily checks automatically release pre-funded escrow once your live post
-              completes its contracted days, with statutory 10% TDS (Sec 194J) accounted transparently.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={handleWithdrawUnlocked}
               className="retro-btn bg-[#173020] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-5 py-3 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#0F2217] transition-all flex items-center gap-2"
             >
               <Banknote className="w-4 h-4 text-emerald-400" />
-              <span>{unlockedPayout ? "Withdraw to UPI →" : "Settled to UPI ✓"}</span>
+              <span>{unlockedPayout ? "Settle Unlocked Payout →" : "Payouts Settled ✓"}</span>
             </button>
 
             <button
@@ -229,7 +196,11 @@ export default function CreatorDashboardPage() {
       {/* ========================================================
           4 CREATOR KPI SUMMARY CARDS
           ======================================================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="space-y-2.5">
+        <p className="font-syne font-bold text-base sm:text-lg text-[#1C1715] tracking-tight pl-1">
+          highlights-
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro min-w-0 overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#766E6A] mb-2">
             <span className="font-bold whitespace-nowrap">[UPCOMING_ESCROW]</span>
@@ -284,6 +255,7 @@ export default function CreatorDashboardPage() {
           <p className="text-xs text-[#766E6A] font-spaceGrotesk">
             {totalClicks.toLocaleString("en-IN")} verified unique attribution clicks
           </p>
+        </div>
         </div>
       </div>
 
@@ -343,13 +315,9 @@ export default function CreatorDashboardPage() {
       )}
 
       {/* ========================================================
-          MAIN 2-COLUMN SECTION: DEALS + PAYOUTS | NOTIFICATION FEED
+          ACTIVE DEALS & COMPLIANCE COUNTDOWNS
           ======================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT (2 Cols): Active Deals + Compliance Countdowns + Payouts */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Active Deals & Compliance Countdowns */}
-          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg space-y-5">
+      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#1C1715]">
               <div>
                 <p className="font-jetbrains text-[11px] font-bold text-[#881A20]">
@@ -552,8 +520,12 @@ export default function CreatorDashboardPage() {
             </div>
           </div>
 
-          {/* Upcoming & Unlocked Payouts Table (PRD 12.4) */}
-          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
+          {/* ========================================================
+              PAYOUTS & RELIABILITY ROW
+              ======================================================== */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            {/* Upcoming & Unlocked Payouts Table (2 Cols) */}
+            <div className="lg:col-span-2 bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[#1C1715]">
               <div>
                 <p className="font-jetbrains text-[11px] font-bold text-[#173020]">
@@ -630,127 +602,31 @@ export default function CreatorDashboardPage() {
               </table>
             </div>
           </div>
-        </div>
 
-        {/* RIGHT (1 Col): Notification Feed + Reliability Breakdown */}
-        <div className="space-y-6">
-          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-[#1C1715]">
-              <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#881A20]" />
-                <h3 className="font-syne font-bold text-xl text-[#1C1715]">
-                  Notification Feed
-                </h3>
-                {unreadCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#881A20] text-[#FAF6EE] font-jetbrains text-[10px] font-bold">
-                    {unreadCount}
-                  </span>
-                )}
+            {/* Creator Reliability Breakdown Card (1 Col) */}
+            <div className="bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro space-y-3">
+              <div className="flex items-center justify-between font-jetbrains text-xs">
+                <span className="text-emerald-300 font-bold">[RELIABILITY_SCORE]</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#EAA023] text-[#1C1715] font-bold text-[10px]">
+                  98 / 100 · TIER 1
+                </span>
               </div>
-
-              {unreadCount > 0 && (
-                <button
-                  type="button"
-                  onClick={handleMarkAllRead}
-                  className="text-[11px] font-jetbrains font-bold text-[#881A20] hover:underline"
-                >
-                  Mark read
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1 p-1 bg-[#FAF6EE] border border-[#1C1715]/20 rounded-xl font-jetbrains text-[10px]">
-              {(["ALL", "UNREAD"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setNotifFilter(tab)}
-                  className={`flex-1 py-1 rounded-lg font-bold ${
-                    notifFilter === tab
-                      ? "bg-[#EAA023] text-[#1C1715]"
-                      : "text-[#766E6A] hover:text-[#1C1715]"
-                  }`}
-                >
-                  [{tab}]
-                </button>
-              ))}
-            </div>
-
-            <div className="space-y-3 max-h-[520px] overflow-y-auto pr-0.5">
-              {visibleNotifications.length === 0 ? (
-                <p className="py-8 text-center font-jetbrains text-xs text-[#766E6A]">
-                  All caught up — zero unread notifications.
-                </p>
-              ) : (
-                visibleNotifications.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`p-3.5 rounded-xl border-2 transition-all space-y-1.5 ${
-                      item.read
-                        ? "bg-[#FAF6EE]/50 border-[#1C1715]/15"
-                        : "bg-[#FFFDF9] border-[#1C1715] shadow-retro-sm"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 font-jetbrains text-[10px]">
-                      <span
-                        className={`font-bold ${
-                          item.type === "revision"
-                            ? "text-[#881A20]"
-                            : item.type === "verify"
-                            ? "text-emerald-700"
-                            : item.type === "payout"
-                            ? "text-[#B8780E]"
-                            : "text-[#173020]"
-                        }`}
-                      >
-                        [{item.type.toUpperCase()}]
-                      </span>
-                      <span className="text-[#766E6A]">{item.time}</span>
-                    </div>
-                    <p className="font-spaceGrotesk font-bold text-xs text-[#1C1715]">
-                      {item.title}
-                    </p>
-                    <p className="font-sans text-[11px] text-[#453E3B] leading-snug">
-                      {item.detail}
-                    </p>
-                    <Link
-                      href={item.href}
-                      className="inline-flex items-center gap-1 pt-1 font-jetbrains text-[10px] font-bold text-[#881A20] hover:underline"
-                    >
-                      <span>{item.actionLabel}</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
-          {/* Creator Reliability Breakdown Card */}
-          <div className="bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro space-y-3">
-            <div className="flex items-center justify-between font-jetbrains text-xs">
-              <span className="text-emerald-300 font-bold">[RELIABILITY_SCORE]</span>
-              <span className="px-2 py-0.5 rounded-full bg-[#EAA023] text-[#1C1715] font-bold text-[10px]">
-                98 / 100 · TIER 1
-              </span>
-            </div>
-            <p className="text-xs font-sans text-[#FAF6EE]/85 leading-relaxed">
-              Your on-time delivery (96%) and 100% live-post compliance unlock priority ranking in
-              Brand Applicant queues.
-            </p>
-            <div className="grid grid-cols-2 gap-2 pt-1 font-jetbrains text-[11px]">
-              <div className="bg-[#1E3B27] p-2.5 rounded-lg border border-[#FAF6EE]/15">
-                <p className="text-[#FAF6EE]/60 text-[10px]">On-Time Drafts</p>
-                <p className="font-bold text-emerald-300">96%</p>
-              </div>
-              <div className="bg-[#1E3B27] p-2.5 rounded-lg border border-[#FAF6EE]/15">
-                <p className="text-[#FAF6EE]/60 text-[10px]">Compliance Streak</p>
-                <p className="font-bold text-[#EAA023]">14 Deals ✓</p>
+              <p className="text-xs font-sans text-[#FAF6EE]/85 leading-relaxed">
+                Your on-time delivery (96%) and 100% live-post compliance unlock priority ranking in
+                Brand Applicant queues.
+              </p>
+              <div className="grid grid-cols-2 gap-2 pt-1 font-jetbrains text-[11px]">
+                <div className="bg-[#1E3B27] p-2.5 rounded-lg border border-[#FAF6EE]/15">
+                  <p className="text-[#FAF6EE]/60 text-[10px]">On-Time Drafts</p>
+                  <p className="font-bold text-emerald-300">96%</p>
+                </div>
+                <div className="bg-[#1E3B27] p-2.5 rounded-lg border border-[#FAF6EE]/15">
+                  <p className="text-[#FAF6EE]/60 text-[10px]">Compliance Streak</p>
+                  <p className="font-bold text-[#EAA023]">14 Deals ✓</p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
       {/* ========================================================
           STATUTORY TDS INVOICE / PAYOUT RECEIPT MODAL
