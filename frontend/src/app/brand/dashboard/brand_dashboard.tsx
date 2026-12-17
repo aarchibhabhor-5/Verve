@@ -4,22 +4,16 @@ import React, { useState, useEffect, useRef } from "react";
 import CircularCarousel from "@/components/CircularCarousel/CircularCarousel";
 import {
   FolderKanban,
-  Wallet,
   Video,
   TrendingUp,
   ShieldCheck,
   AlertTriangle,
   CheckCircle2,
   Clock,
-  Play,
-  RotateCcw,
-  ExternalLink,
   Sparkles,
   ArrowRight,
-  Filter,
   Eye,
   FileText,
-  AlertOctagon,
   RefreshCw
 } from "lucide-react";
 

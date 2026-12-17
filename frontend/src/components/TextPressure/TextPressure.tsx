@@ -184,7 +184,7 @@ export default function TextPressure({
     window.addEventListener('scroll', wake, { passive: true, capture: true });
     document.documentElement.addEventListener('mouseleave', handleLeave);
     document.fonts?.addEventListener?.('loadingdone', wake);
-    container?.addEventListener('pointerdown', handlePress as any);
+    container?.addEventListener('pointerdown', handlePress);
 
     if (container) {
       const { left, top, width: w, height: h } = container.getBoundingClientRect();
@@ -209,7 +209,7 @@ export default function TextPressure({
       window.removeEventListener('scroll', wake, { capture: true });
       document.documentElement.removeEventListener('mouseleave', handleLeave);
       document.fonts?.removeEventListener?.('loadingdone', wake);
-      container?.removeEventListener('pointerdown', handlePress as any);
+      container?.removeEventListener('pointerdown', handlePress);
       observer.disconnect();
     };
   }, []);
@@ -353,7 +353,7 @@ export default function TextPressure({
     wakeRef.current?.();
   }, [fontSize, scaleY, text, flex, fontFamily]);
 
-  const titleStyle: CSSProperties = {
+  const titleStyle: CSSProperties & Record<string, string | number | undefined> = {
     fontFamily: `"${fontFamily}", sans-serif`,
     textTransform,
     fontSize: `${fontSize}px`,
@@ -370,9 +370,7 @@ export default function TextPressure({
     display: flex ? 'flex' : 'block',
     justifyContent: flex ? 'space-between' : 'center',
     alignItems: 'center',
-    // @ts-ignore
     '--text-pressure-stroke-width': `${strokeWidth}px`,
-    // @ts-ignore
     '--text-pressure-stroke-color': strokeColor
   };
 

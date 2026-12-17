@@ -272,8 +272,8 @@ export default function CircularCarousel({
   const cameraRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const wakeRef = useRef<() => void>(() => {});
-  const measureRef = useRef<() => void>(() => {});
+  const wakeRef = useRef<() => void>(() => { });
+  const measureRef = useRef<() => void>(() => { });
   const activeRef = useRef(0);
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
@@ -703,7 +703,7 @@ export default function CircularCarousel({
       state.angle -= delta * perPixel * (s.layout.inward ? -1 : 1);
       state.velocity = -delta * perPixel * (s.layout.inward ? -1 : 1) * 30;
       state.holdUntil = performance.now() + 1600;
-      clearTimeout(state.wheelTimer as any);
+      clearTimeout(state.wheelTimer as ReturnType<typeof setTimeout> | undefined);
       state.wheelTimer = setTimeout(() => {
         if (settingsRef.current.snap) state.target = nearest(state.angle + state.velocity * 0.12);
         wake();
@@ -721,7 +721,7 @@ export default function CircularCarousel({
       cancelAnimationFrame(raf);
       resize.disconnect();
       io.disconnect();
-      clearTimeout(state.wheelTimer as any);
+      clearTimeout(state.wheelTimer as ReturnType<typeof setTimeout> | undefined);
       root.removeEventListener('wheel', onWheel);
       document.removeEventListener('visibilitychange', onVisibility);
     };
@@ -806,7 +806,7 @@ export default function CircularCarousel({
       setDragging(true);
       try {
         rootRef.current?.setPointerCapture(event.pointerId);
-      } catch {}
+      } catch { }
     }
     const perPixel = 180 / (Math.PI * s.radius * state.fit);
     state.angle = press.angle + (delta - press.origin) * perPixel * (s.layout.inward ? -1 : 1);

@@ -16,11 +16,9 @@ import {
   ArrowRight,
   Sparkles,
   Clock,
-  CheckCircle2,
   Edit3,
   Rocket,
   Lock,
-  ExternalLink,
   X
 } from "lucide-react";
 

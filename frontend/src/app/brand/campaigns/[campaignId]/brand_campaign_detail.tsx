@@ -22,7 +22,6 @@ import {
   CheckCircle2,
   XCircle,
   X,
-  ShieldCheck,
   Edit3,
   Rocket,
   Lock,
@@ -358,7 +357,7 @@ export default function CampaignDetailCommandCenter({
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
               <select
                 value={tierFilter}
-                onChange={(e) => setTierFilter(e.target.value as any)}
+                onChange={(e) => setTierFilter(e.target.value as "ALL" | "NANO" | "MICRO" | "MID")}
                 className="px-3 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-bold"
               >
                 <option value="ALL">All Tiers</option>
@@ -369,7 +368,9 @@ export default function CampaignDetailCommandCenter({
 
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as any)}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as "ALL" | "APPLIED" | "ACCEPTED" | "REJECTED")
+                }
                 className="px-3 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-bold"
               >
                 <option value="ALL">All Statuses</option>

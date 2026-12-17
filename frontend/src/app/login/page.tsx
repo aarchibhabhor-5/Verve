@@ -159,8 +159,13 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="pt-3 border-t border-[#1C1715]/15 flex items-center justify-between text-[11px] font-mono text-[#766E6A]">
-            <span>Simulated workspace demo</span>
+          <div className="pt-3 border-t border-[#1C1715]/15 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#766E6A]">
+            <Link
+              href={`/register?role=${role}`}
+              className="font-bold text-[#173020] hover:underline"
+            >
+              New to Verve? Create Account
+            </Link>
             <Link
               href={role === "brand" ? "/brand/dashboard" : "/creator/dashboard"}
               className="font-bold text-[#5E1015] hover:underline"
