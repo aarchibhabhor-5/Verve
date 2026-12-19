@@ -4,7 +4,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
-import { MARKETPLACE_CAMPAIGNS, formatINR } from "@/lib/creatorMockData";
+import {
+  INITIAL_CREATOR_PROFILE,
+  MARKETPLACE_CAMPAIGNS,
+  formatINR
+} from "@/lib/creatorMockData";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -14,8 +18,23 @@ import {
   Check,
   Sparkles,
   ExternalLink,
-  X
+  Send,
+  SlidersHorizontal
 } from "lucide-react";
+
+const CONTENT_FORMATS = [
+  "Daylight Routine & Hook",
+  "ASMR / Aesthetic B-Roll",
+  "Honest Product Review",
+  "Unboxing + First Impressions"
+];
+
+const PUBLISH_WINDOWS = [
+  "Within 24h of Draft Approval",
+  "Within 48h of Draft Approval",
+  "This Weekend (Sat–Sun)",
+  "Next Week"
+];
 
 export default function CreatorCampaignDetailPage() {
   const params = useParams();
@@ -25,12 +44,27 @@ export default function CreatorCampaignDetailPage() {
   const campaign =
     MARKETPLACE_CAMPAIGNS.find((c) => c.id === campaignId) || MARKETPLACE_CAMPAIGNS[0];
 
-  const [applyModalOpen, setApplyModalOpen] = useState(false);
-  const [appliedState, setAppliedState] = useState(Boolean(campaign.appliedInitially));
-  const [pitchText, setPitchText] = useState(
-    `Hi ${campaign.brandName} team! I specialize in high-retention ${campaign.niche.toLowerCase()} Shorts (6.8% avg engagement, Mumbai/Bengaluru Tier-1 audience). I can deliver draft v1 within ${campaign.draftTurnaroundDays} days with clean daylight b-roll and full #ad compliance.`
+  const [appliedState, setAppliedState] = useState(false);
+  const [pitchText, setPitchText] = useState("");
+  const [selectedPlatform, setSelectedPlatform] = useState(
+    `${INITIAL_CREATOR_PROFILE.handles[0].platform} (${INITIAL_CREATOR_PROFILE.handles[0].handle} · ${INITIAL_CREATOR_PROFILE.handles[0].followers})`
   );
+  const [contentFormat, setContentFormat] = useState(CONTENT_FORMATS[0]);
   const [deliveryDays, setDeliveryDays] = useState(String(campaign.draftTurnaroundDays));
+  const [shippingOption, setShippingOption] = useState<"NEED_PRODUCT" | "HAVE_PRODUCT">(
+    "NEED_PRODUCT"
+  );
+  const [ratePreference, setRatePreference] = useState<"ACCEPT_OFFER" | "COUNTER_QUOTE">(
+    "ACCEPT_OFFER"
+  );
+  const [counterQuoteInr, setCounterQuoteInr] = useState("");
+  const [portfolioRef, setPortfolioRef] = useState(
+    INITIAL_CREATOR_PROFILE.portfolio[0]?.title || ""
+  );
+  const [publishWindow, setPublishWindow] = useState(PUBLISH_WINDOWS[1]);
+  const [usageRightsOk, setUsageRightsOk] = useState(true);
+  const [complianceOk, setComplianceOk] = useState(true);
+  const [formError, setFormError] = useState<string | null>(null);
   const [copiedTag, setCopiedTag] = useState<string | null>(null);
 
   const handleCopy = (val: string) => {
@@ -39,10 +73,30 @@ export default function CreatorCampaignDetailPage() {
     setTimeout(() => setCopiedTag(null), 1500);
   };
 
+  const scrollToApply = () => {
+    const el = document.getElementById("creator-apply-section");
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => {
+      document.getElementById("creator-pitch-input")?.focus();
+    }, 350);
+  };
+
   const handleApplySubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (pitchText.trim().length < 10) {
+      setFormError("Please write a short pitch (at least 10 characters) for the brand before applying.");
+      return;
+    }
+    if (!complianceOk) {
+      setFormError("Please confirm mandatory #ad compliance and live-post duration lock.");
+      return;
+    }
+    if (ratePreference === "COUNTER_QUOTE" && (!counterQuoteInr.trim() || Number(counterQuoteInr) <= 0)) {
+      setFormError("Enter a valid custom counter-quote amount in INR.");
+      return;
+    }
+    setFormError(null);
     setAppliedState(true);
-    setApplyModalOpen(false);
   };
 
   const estTotalGross = campaign.payoutPerCreatorPaise + campaign.maxBonusPerCreatorPaise;
@@ -98,11 +152,11 @@ export default function CreatorCampaignDetailPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => setApplyModalOpen(true)}
+                onClick={scrollToApply}
                 className="retro-btn bg-[#881A20] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-6 py-3 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#6E1318] flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4 text-[#EAA023]" />
-                <span>Apply With Pitch →</span>
+                <span>Write Pitch &amp; Apply ↓</span>
               </button>
             )}
             <span className="inline-flex items-center gap-1 text-[11px] font-jetbrains text-[#881A20] font-bold">
@@ -267,97 +321,333 @@ export default function CreatorCampaignDetailPage() {
         </div>
       </div>
 
-      {appliedState && (
-        <div className="bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-2">
-          <div className="flex items-center gap-2 font-jetbrains text-xs font-bold text-emerald-300">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>[APPLICATION_SUBMITTED] · ESCROW RESERVED PENDING ACCEPTANCE</span>
-          </div>
-          <p className="text-xs sm:text-sm font-sans text-[#FAF6EE]/85 leading-relaxed">
-            Your submitted pitch: &ldquo;{pitchText}&rdquo;
-          </p>
-        </div>
-      )}
+      {/* Bottom Application Specifications & Pitch Box */}
+      <div id="creator-apply-section" className="space-y-4 pt-2">
+        <CreatorSectionHeading title="Apply & Pitch to Brand" />
 
-      {/* Apply Modal */}
-      {applyModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1C1715]/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <form
-            onSubmit={handleApplySubmit}
-            className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-xl max-w-lg w-full space-y-4"
-          >
-            <div className="flex items-start justify-between border-b-2 border-[#1C1715] pb-3">
-              <div>
-                <span className="text-[10px] font-jetbrains font-bold text-[#173020]">
-                  APPLY TO CAMPAIGN · {campaign.code}
-                </span>
-                <h4 className="font-bricolage font-extrabold text-2xl text-[#1C1715]">
-                  Submit Your Pitch
-                </h4>
+        {appliedState ? (
+          <div className="bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 font-jetbrains text-xs font-bold text-emerald-300">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>[APPLICATION_SUBMITTED] · ESCROW RESERVED PENDING ACCEPTANCE</span>
               </div>
               <button
                 type="button"
-                onClick={() => setApplyModalOpen(false)}
-                aria-label="Close apply dialog"
-                className="p-1.5 rounded-lg border border-[#1C1715]/20 hover:border-[#1C1715]"
+                onClick={() => setAppliedState(false)}
+                className="px-3 py-1.5 rounded-lg bg-[#244731] border border-[#FAF6EE]/30 text-[11px] font-jetbrains font-bold text-[#FAF6EE] hover:bg-[#2E593E] self-start sm:self-auto"
               >
-                <X className="w-4 h-4" />
+                Edit / Update Pitch
               </button>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="bg-[#0F2217] border border-[#FAF6EE]/15 rounded-xl p-4 space-y-1">
+              <span className="font-jetbrains text-[10px] uppercase text-emerald-300">
+                Your Pitch to {campaign.brandName}
+              </span>
+              <p className="text-xs sm:text-sm font-sans text-[#FAF6EE] leading-relaxed">
+                &ldquo;{pitchText}&rdquo;
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-jetbrains text-[11px]">
+              <div className="bg-[#244731] px-3 py-2 rounded-lg">
+                <span className="block text-[10px] text-[#FAF6EE]/70">CHANNEL</span>
+                <span className="font-bold">{selectedPlatform}</span>
+              </div>
+              <div className="bg-[#244731] px-3 py-2 rounded-lg">
+                <span className="block text-[10px] text-[#FAF6EE]/70">CREATIVE FORMAT</span>
+                <span className="font-bold">{contentFormat}</span>
+              </div>
+              <div className="bg-[#244731] px-3 py-2 rounded-lg">
+                <span className="block text-[10px] text-[#FAF6EE]/70">DRAFT TURNAROUND</span>
+                <span className="font-bold">
+                  {deliveryDays} Days · {publishWindow}
+                </span>
+              </div>
+              <div className="bg-[#244731] px-3 py-2 rounded-lg">
+                <span className="block text-[10px] text-[#FAF6EE]/70">RATE &amp; SAMPLE</span>
+                <span className="font-bold">
+                  {ratePreference === "ACCEPT_OFFER"
+                    ? "Escrow Offer Accepted"
+                    : `Quote: ₹${counterQuoteInr}`}
+                  {" · "}
+                  {shippingOption === "NEED_PRODUCT" ? "Ship Sample" : "Own Product"}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleApplySubmit}
+            className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg space-y-6"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b-2 border-[#1C1715]/15">
+              <div>
+                <span className="inline-flex items-center gap-1.5 font-jetbrains text-[11px] font-bold text-[#881A20]">
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>[CREATOR_APPLICATION_SPECS] · {campaign.code}</span>
+                </span>
+                <h4 className="font-bricolage font-extrabold text-2xl text-[#1C1715] mt-0.5">
+                  Application Details &amp; Pitch for {campaign.brandName}
+                </h4>
+              </div>
+              <span className="font-jetbrains text-[11px] text-[#766E6A]">
+                Brand reviews specifications + pitch before locking escrow
+              </span>
+            </div>
+
+            {formError && (
+              <div className="bg-[#F9ECEC] border-2 border-[#881A20] rounded-xl px-4 py-2.5 font-jetbrains text-xs font-bold text-[#881A20]">
+                {formError}
+              </div>
+            )}
+
+            {/* Creator Specification Options */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="spec-platform"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
+                >
+                  Primary Channel &amp; Handle
+                </label>
+                <select
+                  id="spec-platform"
+                  value={selectedPlatform}
+                  onChange={(e) => setSelectedPlatform(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs font-sans font-bold text-[#1C1715]"
+                >
+                  {INITIAL_CREATOR_PROFILE.handles.map((h) => {
+                    const label = `${h.platform} (${h.handle} · ${h.followers})`;
+                    return (
+                      <option key={h.platform} value={label}>
+                        {label}
+                      </option>
+                    );
+                  })}
+                  <option value="Cross-Post (YouTube + Instagram)">
+                    Cross-Post (YouTube + Instagram)
+                  </option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="spec-format"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
+                >
+                  Proposed Content Angle
+                </label>
+                <select
+                  id="spec-format"
+                  value={contentFormat}
+                  onChange={(e) => setContentFormat(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs font-sans font-bold text-[#1C1715]"
+                >
+                  {CONTENT_FORMATS.map((fmt) => (
+                    <option key={fmt} value={fmt}>
+                      {fmt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="spec-turnaround"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
+                >
+                  Draft v1 Turnaround (Max {campaign.draftTurnaroundDays}d)
+                </label>
+                <select
+                  id="spec-turnaround"
+                  value={deliveryDays}
+                  onChange={(e) => setDeliveryDays(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs font-jetbrains font-bold text-[#1C1715]"
+                >
+                  {Array.from({ length: campaign.draftTurnaroundDays }, (_, i) => i + 1).map(
+                    (d) => (
+                      <option key={d} value={String(d)}>
+                        {d} {d === 1 ? "Day" : "Days"} from acceptance
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="spec-publish"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
+                >
+                  Estimated Publish Window
+                </label>
+                <select
+                  id="spec-publish"
+                  value={publishWindow}
+                  onChange={(e) => setPublishWindow(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs font-sans font-bold text-[#1C1715]"
+                >
+                  {PUBLISH_WINDOWS.map((win) => (
+                    <option key={win} value={win}>
+                      {win}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="spec-portfolio"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
+                >
+                  Featured Sample Clip
+                </label>
+                <select
+                  id="spec-portfolio"
+                  value={portfolioRef}
+                  onChange={(e) => setPortfolioRef(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs font-sans font-bold text-[#1C1715]"
+                >
+                  {INITIAL_CREATOR_PROFILE.portfolio.map((clip) => (
+                    <option key={clip.id} value={clip.title}>
+                      {clip.title} ({clip.views})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]">
+                  Product Sample Logistics
+                </span>
+                <div className="grid grid-cols-2 gap-2 font-jetbrains text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setShippingOption("NEED_PRODUCT")}
+                    className={`py-2.5 px-2.5 rounded-xl border-2 font-bold ${
+                      shippingOption === "NEED_PRODUCT"
+                        ? "bg-[#173020] text-[#FAF6EE] border-[#1C1715]"
+                        : "bg-[#FAF6EE] text-[#453E3B] border-[#1C1715]/25"
+                    }`}
+                  >
+                    Ship Sample
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShippingOption("HAVE_PRODUCT")}
+                    className={`py-2.5 px-2.5 rounded-xl border-2 font-bold ${
+                      shippingOption === "HAVE_PRODUCT"
+                        ? "bg-[#173020] text-[#FAF6EE] border-[#1C1715]"
+                        : "bg-[#FAF6EE] text-[#453E3B] border-[#1C1715]/25"
+                    }`}
+                  >
+                    Have Product
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Compensation Quote + Attestations */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715]/20">
+              <div className="space-y-2">
+                <span className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]">
+                  Compensation Preference
+                </span>
+                <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setRatePreference("ACCEPT_OFFER")}
+                    className={`px-3 py-1.5 rounded-lg border-2 font-bold ${
+                      ratePreference === "ACCEPT_OFFER"
+                        ? "bg-[#EAA023] text-[#1C1715] border-[#1C1715]"
+                        : "bg-[#FFFDF9] text-[#453E3B] border-[#1C1715]/25"
+                    }`}
+                  >
+                    Accept Listed ({formatINR(campaign.payoutPerCreatorPaise)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRatePreference("COUNTER_QUOTE")}
+                    className={`px-3 py-1.5 rounded-lg border-2 font-bold ${
+                      ratePreference === "COUNTER_QUOTE"
+                        ? "bg-[#EAA023] text-[#1C1715] border-[#1C1715]"
+                        : "bg-[#FFFDF9] text-[#453E3B] border-[#1C1715]/25"
+                    }`}
+                  >
+                    Custom Quote (₹)
+                  </button>
+                  {ratePreference === "COUNTER_QUOTE" && (
+                    <input
+                      type="number"
+                      min={1000}
+                      placeholder="e.g. 18000"
+                      value={counterQuoteInr}
+                      onChange={(e) => setCounterQuoteInr(e.target.value)}
+                      className="w-32 px-2.5 py-1.5 rounded-lg bg-[#FFFDF9] border-2 border-[#1C1715] text-xs font-jetbrains font-bold"
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2 text-xs font-sans text-[#1C1715]">
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={usageRightsOk}
+                    onChange={(e) => setUsageRightsOk(e.target.checked)}
+                    className="mt-0.5 accent-[#173020]"
+                  />
+                  <span>Include 30-day organic brand repost &amp; whitelisting permission</span>
+                </label>
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={complianceOk}
+                    onChange={(e) => setComplianceOk(e.target.checked)}
+                    className="mt-0.5 accent-[#173020]"
+                  />
+                  <span>
+                    Confirm mandatory <strong className="font-jetbrains">#ad</strong> disclosure &amp;{" "}
+                    <strong className="font-jetbrains">{campaign.liveDurationDays}-day</strong> public post lock
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            {/* Pitch Textbox + Adjacent Apply Button */}
+            <div className="space-y-2 pt-2">
               <label
-                htmlFor="pitch-input"
+                htmlFor="creator-pitch-input"
                 className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
               >
-                Creative Angle &amp; Audience Fit
+                Enter Your Pitch for {campaign.brandName}
               </label>
-              <textarea
-                id="pitch-input"
-                rows={4}
-                required
-                value={pitchText}
-                onChange={(e) => setPitchText(e.target.value)}
-                className="w-full p-3 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs sm:text-sm font-sans text-[#1C1715] focus:outline-none focus:border-[#EAA023]"
-              />
-            </div>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="turnaround-input"
-                className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
-              >
-                Draft v1 Turnaround Commitment (Days)
-              </label>
-              <input
-                id="turnaround-input"
-                type="number"
-                min={1}
-                max={campaign.draftTurnaroundDays}
-                value={deliveryDays}
-                onChange={(e) => setDeliveryDays(e.target.value)}
-                className="w-32 px-3 py-2 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs font-jetbrains font-bold text-[#1C1715]"
-              />
-            </div>
+              <div className="flex flex-col sm:flex-row gap-3 items-stretch">
+                <textarea
+                  id="creator-pitch-input"
+                  rows={3}
+                  required
+                  value={pitchText}
+                  onChange={(e) => setPitchText(e.target.value)}
+                  placeholder={`Tell ${campaign.brandName} your creative hook, shooting style, and why your audience is a strong fit for ${campaign.title}...`}
+                  className="flex-1 p-3.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs sm:text-sm font-sans text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#EAA023]"
+                />
 
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setApplyModalOpen(false)}
-                className="px-4 py-2 rounded-xl border-2 border-[#1C1715]/30 bg-[#FAF6EE] font-spaceGrotesk font-bold text-xs text-[#1C1715]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="retro-btn bg-[#881A20] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-5 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#6E1318]"
-              >
-                Submit Application →
-              </button>
+                <button
+                  type="submit"
+                  className="retro-btn bg-[#881A20] text-[#FAF6EE] font-spaceGrotesk font-bold text-sm px-7 py-4 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#6E1318] flex items-center justify-center gap-2 shrink-0 sm:min-w-[180px]"
+                >
+                  <Send className="w-4 h-4 text-[#EAA023]" />
+                  <span>Apply Now</span>
+                </button>
+              </div>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

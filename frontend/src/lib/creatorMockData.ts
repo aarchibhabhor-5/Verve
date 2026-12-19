@@ -340,8 +340,7 @@ export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
         "Display #ad visibly in both video caption and pinned comment.",
         "Avoid unverified medical claims (no 'cures acne' wording)."
       ]
-    },
-    appliedInitially: true
+    }
   },
   {
     id: "cmp-2026-007",

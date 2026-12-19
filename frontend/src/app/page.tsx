@@ -11,6 +11,8 @@ import {
   RotateCcw,
   Sparkles,
   ArrowDown,
+  Building2,
+  X,
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -18,6 +20,7 @@ export default function LandingPage() {
   const [loadPercent, setLoadPercent] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const [activeSticker, setActiveSticker] = useState(0);
+  const [rolePromptOpen, setRolePromptOpen] = useState(false);
 
   // Simulator State
   const [campaignBudget, setCampaignBudget] = useState(60000);
@@ -430,7 +433,7 @@ export default function LandingPage() {
           ref={heroSectionRef}
           className="sticky top-0 z-10 w-full h-screen min-h-[540px] flex flex-col justify-between bg-[#881A20] overflow-hidden select-none pb-2 sm:pb-3 origin-top will-change-transform shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
         >
-          <header className="relative z-30 w-full px-6 py-2 sm:py-3 flex items-center justify-between text-xs font-mono font-bold tracking-wider text-[#FAF6EE]">
+          <header className="relative z-40 w-full px-6 py-2 sm:py-3 flex items-center justify-between text-xs font-mono font-bold tracking-wider text-[#FAF6EE]">
             <div className="flex items-center gap-3">
               <Link href="/" className="flex items-center gap-2 group">
                 <span className="font-bebas text-2xl tracking-normal text-[#EAA023]">
@@ -456,12 +459,64 @@ export default function LandingPage() {
                   Video Studio
                 </a>
               </nav>
-              <Link
-                href="/register?role=brand"
-                className="retro-btn bg-[#EAA023] text-[#1C1715] font-bold text-xs uppercase px-5 py-2 rounded-full border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#D48F19] transition-transform"
-              >
-                Let&apos;s Talk
-              </Link>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setRolePromptOpen((prev) => !prev)}
+                  className="retro-btn bg-[#EAA023] text-[#1C1715] font-bold text-xs uppercase px-5 py-2 rounded-full border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#D48F19] transition-transform"
+                >
+                  Let&apos;s Talk
+                </button>
+
+                {rolePromptOpen && (
+                  <>
+                    <div
+                      onClick={() => setRolePromptOpen(false)}
+                      className="fixed inset-0 z-40"
+                    />
+                    <div
+                      id="lets-talk-popover"
+                      className="absolute right-0 top-full mt-2.5 z-50 w-[300px] sm:w-[350px] bg-[#FFFDF9] text-[#1C1715] border-2 border-[#1C1715] rounded-retro-xl p-4 shadow-retro-xl space-y-3 font-sans tracking-normal font-normal text-left"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-bricolage font-extrabold text-lg sm:text-xl text-[#1C1715] tracking-tight leading-snug">
+                          Are you a Brand or Creator?
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setRolePromptOpen(false)}
+                          aria-label="Close portal selector"
+                          className="p-1 rounded-lg border border-[#1C1715]/25 hover:border-[#1C1715] text-[#453E3B] shrink-0"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <Link
+                          href="/brand/login"
+                          onClick={() => setRolePromptOpen(false)}
+                          className="retro-btn bg-[#EAA023] text-[#1C1715] font-bold text-xs uppercase px-3 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#D48F19] flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        >
+                          <Building2 className="w-3.5 h-3.5 text-[#5E1015]" />
+                          <span>I&apos;m a Brand</span>
+                          <ArrowRight className="w-3 h-3 text-[#5E1015]" />
+                        </Link>
+
+                        <Link
+                          href="/creator/login"
+                          onClick={() => setRolePromptOpen(false)}
+                          className="retro-btn bg-[#881A20] text-[#FAF6EE] font-bold text-xs uppercase px-3 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#6E1318] flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-[#EAA023]" />
+                          <span>I&apos;m a Creator</span>
+                          <ArrowRight className="w-3 h-3 text-[#EAA023]" />
+                        </Link>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </header>
 

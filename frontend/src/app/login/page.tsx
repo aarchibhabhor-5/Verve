@@ -161,10 +161,10 @@ export default function LoginPage() {
 
           <div className="pt-3 border-t border-[#1C1715]/15 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#766E6A]">
             <Link
-              href={`/register?role=${role}`}
+              href={role === "brand" ? "/brand/login" : "/creator/login"}
               className="font-bold text-[#173020] hover:underline"
             >
-              New to Verve? Create Account
+              Portal Sign In / Sign Up
             </Link>
             <Link
               href={role === "brand" ? "/brand/dashboard" : "/creator/dashboard"}

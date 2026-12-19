@@ -23,7 +23,14 @@ type NicheFilter = "ALL" | "Skincare" | "Streetwear" | "Fitness" | "Lifestyle" |
 type CompFilter = "ALL" | CompensationType;
 type DeadlineFilter = "ALL" | "URGENT_5D" | "THIS_WEEK";
 
-const NICHE_OPTIONS: NicheFilter[] = ["ALL", "Skincare", "Lifestyle", "Fitness", "Streetwear", "Tech"];
+const NICHE_OPTIONS: Array<{ value: NicheFilter; label: string; imageSrc: string }> = [
+  { value: "ALL", label: "All Niches", imageSrc: "/images/niches/all-niches.jpg" },
+  { value: "Skincare", label: "Skincare", imageSrc: "/images/niches/skincare.jpg" },
+  { value: "Lifestyle", label: "Lifestyle", imageSrc: "/images/niches/lifestyle.jpg" },
+  { value: "Fitness", label: "Fitness", imageSrc: "/images/niches/fitness.jpg" },
+  { value: "Streetwear", label: "Streetwear", imageSrc: "/images/niches/streetwear.jpg" },
+  { value: "Tech", label: "Tech", imageSrc: "/images/niches/tech.jpg" }
+];
 
 export default function CreatorMarketplacePage() {
   const [query, setQuery] = useState("");
@@ -82,16 +89,22 @@ export default function CreatorMarketplacePage() {
           <div className="flex flex-wrap items-center gap-2">
             {NICHE_OPTIONS.map((item) => (
               <button
-                key={item}
+                key={item.value}
                 type="button"
-                onClick={() => setNiche(item)}
-                className={`px-3 py-1 rounded-full font-spaceGrotesk text-xs font-bold border-2 transition-all ${
-                  niche === item
+                onClick={() => setNiche(item.value)}
+                className={`pl-1.5 pr-3 py-1 rounded-full font-spaceGrotesk text-xs font-bold border-2 transition-all inline-flex items-center gap-2 ${
+                  niche === item.value
                     ? "bg-[#EAA023] text-[#1C1715] border-[#1C1715] shadow-retro-sm"
                     : "bg-[#FAF6EE] text-[#1C1715] border-[#1C1715]/25 hover:border-[#1C1715]"
                 }`}
               >
-                {item === "ALL" ? "All Niches" : item}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.imageSrc}
+                  alt={item.label}
+                  className="w-6 h-6 rounded-full object-cover border border-[#1C1715]/40 shrink-0 bg-[#FFFDF9]"
+                />
+                <span>{item.label}</span>
               </button>
             ))}
           </div>

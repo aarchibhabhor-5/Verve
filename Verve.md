@@ -272,11 +272,10 @@ Queues: `verification`, `settlement`, `watchdog`, `media`, `notifications`. Defa
 - Shared components: `AppShell` (sidebar, header, notification bell), `DataTable`, `StatusBadge`, `MilestoneStepper`, `DaysProgress`, `EmptyState`, `ConfirmDialog`, `VideoReviewPlayer`, `ApplicantDrawer`, `CampaignForm`, `MoneyText` (formats paise as INR).
 - Quality priority: the video review page, creator collaboration studio, campaign command center, and analytics tab get the most polish. Other pages stay clean and simple.
 
-### 12.2 Public and auth pages (4)
+### 12.2 Public and auth pages (3)
 
-- `/` Landing: hero with the value proposition (escrow plus verified payouts), a three-step how-it-works, and two CTAs (I'm a brand, I'm a creator) linking to `/register?role=`. Static, no API calls.
-- `/login`: email and password. After login, redirect by account type to `/brand/dashboard` or `/creator/dashboard`, or back to onboarding if incomplete. When `NEXT_PUBLIC_DEMO_MODE` is true, show one-click buttons that fill demo credentials.
-- `/register`: step 1 is role, name, email, password. Step 2 is onboarding. Brand: organization name (slug auto-generated and editable). Creator: handles (platform, handle, followers, engagement rate), niches, payout details (UPI or bank). Step 2 resumes if the user returns before finishing.
+- `/` Landing: hero with the value proposition (escrow plus verified payouts), a three-step how-it-works, and two CTAs (I'm a brand, I'm a creator) linking to `/brand/login` and `/creator/login`. Static, no API calls.
+- `/login` (and portal auth `/brand/login`, `/creator/login`): email and password Sign In / Login plus integrated Sign Up (Brand organization setup or Creator handle & niche onboarding). After auth, redirect by account type to `/brand/opening` → `/brand/dashboard` or `/creator/dashboard`.
 - `/invite/[token]`: shows organization and role. New users set name and password, existing users log in, then accept and land on the brand dashboard. Handle expired or already-used tokens.
 
 ### 12.3 Brand workspace (7)

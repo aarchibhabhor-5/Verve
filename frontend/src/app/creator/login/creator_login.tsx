@@ -25,7 +25,7 @@ export default function CreatorLoginPage() {
         </Link>
       </header>
 
-      <main className="relative z-10 max-w-md w-full mx-auto my-8">
+      <main className="relative z-10 max-w-lg w-full mx-auto my-8">
         <CreatorLoginForm />
       </main>
 

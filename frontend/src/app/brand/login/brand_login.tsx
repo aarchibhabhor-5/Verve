@@ -22,7 +22,7 @@ export default function BrandLoginPage() {
         </Link>
       </header>
 
-      <main className="max-w-md w-full mx-auto my-8">
+      <main className="max-w-lg w-full mx-auto my-8">
         <BrandLoginForm />
       </main>
 
