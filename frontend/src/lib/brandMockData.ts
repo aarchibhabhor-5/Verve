@@ -43,7 +43,93 @@ export interface CampaignRecord {
   budgetTotalPaise: number;
   budgetCommittedPaise: number;
   status: CampaignStatus;
+  coverImage?: string;
   createdAt: string;
+}
+
+export interface CategoryPresetImage {
+  id: string;
+  categoryLabel: string;
+  niche: "Skincare" | "Lifestyle" | "Fitness" | "Streetwear" | "Tech";
+  src: string;
+  description: string;
+}
+
+export const CAMPAIGN_CATEGORY_IMAGES: CategoryPresetImage[] = [
+  {
+    id: "skincare",
+    categoryLabel: "D2C Skincare",
+    niche: "Skincare",
+    src: "/images/campaigns/skincare-cover.jpg",
+    description: "Amber serum bottle & travertine"
+  },
+  {
+    id: "lifestyle",
+    categoryLabel: "Food, Coffee & Lifestyle",
+    niche: "Lifestyle",
+    src: "/images/campaigns/lifestyle-cover.jpg",
+    description: "Cold brew concentrate & iced glass"
+  },
+  {
+    id: "fitness",
+    categoryLabel: "Nutrition & Fitness",
+    niche: "Fitness",
+    src: "/images/campaigns/fitness-cover.jpg",
+    description: "Protein sachets & gym shaker"
+  },
+  {
+    id: "streetwear",
+    categoryLabel: "Streetwear & Apparel",
+    niche: "Streetwear",
+    src: "/images/campaigns/streetwear-cover.jpg",
+    description: "Varsity hoodie & low-top sneakers"
+  },
+  {
+    id: "tech",
+    categoryLabel: "Consumer Tech & Audio",
+    niche: "Tech",
+    src: "/images/campaigns/tech-cover.jpg",
+    description: "Studio ANC headphones & desk mic"
+  }
+];
+
+export function resolveCategoryCoverImage(categoryOrNiche: string): string {
+  const lower = categoryOrNiche.toLowerCase();
+  if (lower.includes("coffee") || lower.includes("lifestyle") || lower.includes("beverage") || lower.includes("food")) {
+    return "/images/campaigns/lifestyle-cover.jpg";
+  }
+  if (lower.includes("fit") || lower.includes("nutri") || lower.includes("protein") || lower.includes("wellness")) {
+    return "/images/campaigns/fitness-cover.jpg";
+  }
+  if (lower.includes("street") || lower.includes("apparel") || lower.includes("fashion") || lower.includes("hoodie")) {
+    return "/images/campaigns/streetwear-cover.jpg";
+  }
+  if (lower.includes("tech") || lower.includes("audio") || lower.includes("gadget")) {
+    return "/images/campaigns/tech-cover.jpg";
+  }
+  return "/images/campaigns/skincare-cover.jpg";
+}
+
+const CUSTOM_CAMPAIGNS_KEY = "verve_custom_campaigns_v1";
+
+export function getCustomCampaigns(): CampaignRecord[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(CUSTOM_CAMPAIGNS_KEY);
+    return raw ? (JSON.parse(raw) as CampaignRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomCampaign(campaign: CampaignRecord): void {
+  if (typeof window === "undefined") return;
+  try {
+    const existing = getCustomCampaigns().filter((c) => c.id !== campaign.id);
+    localStorage.setItem(CUSTOM_CAMPAIGNS_KEY, JSON.stringify([campaign, ...existing]));
+  } catch {
+    // Ignore storage quota issues
+  }
 }
 
 export interface ApplicantRecord {
@@ -189,6 +275,7 @@ export const INITIAL_CAMPAIGNS: CampaignRecord[] = [
     budgetTotalPaise: 10000000,
     budgetCommittedPaise: 7500000,
     status: "ACTIVE",
+    coverImage: "/images/campaigns/skincare-cover.jpg",
     createdAt: "2026-11-18T09:00:00Z"
   },
   {
@@ -218,6 +305,7 @@ export const INITIAL_CAMPAIGNS: CampaignRecord[] = [
     budgetTotalPaise: 12000000,
     budgetCommittedPaise: 12000000,
     status: "OPEN",
+    coverImage: "/images/campaigns/streetwear-cover.jpg",
     createdAt: "2026-11-22T11:30:00Z"
   },
   {
@@ -247,6 +335,7 @@ export const INITIAL_CAMPAIGNS: CampaignRecord[] = [
     budgetTotalPaise: 6000000,
     budgetCommittedPaise: 6000000,
     status: "COMPLETED",
+    coverImage: "/images/campaigns/fitness-cover.jpg",
     createdAt: "2026-11-02T08:00:00Z"
   },
   {
@@ -280,6 +369,7 @@ export const INITIAL_CAMPAIGNS: CampaignRecord[] = [
     budgetTotalPaise: 6400000,
     budgetCommittedPaise: 0,
     status: "DRAFT",
+    coverImage: "/images/campaigns/skincare-cover.jpg",
     createdAt: "2026-11-29T15:20:00Z"
   }
 ];

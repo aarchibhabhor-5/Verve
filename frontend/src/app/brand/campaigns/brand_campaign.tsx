@@ -1,12 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   INITIAL_CAMPAIGNS,
   CampaignRecord,
   CampaignStatus,
-  formatINR
+  formatINR,
+  getCustomCampaigns,
+  resolveCategoryCoverImage,
+  saveCustomCampaign
 } from "@/lib/brandMockData";
 import {
   Plus,
@@ -32,6 +35,17 @@ const STATUS_TABS: Array<{ key: "ALL" | CampaignStatus; label: string }> = [
 
 export default function BrandCampaignsPage() {
   const [campaigns, setCampaigns] = useState<CampaignRecord[]>(INITIAL_CAMPAIGNS);
+
+  useEffect(() => {
+    const custom = getCustomCampaigns();
+    if (custom.length > 0) {
+      const merged = [
+        ...custom,
+        ...INITIAL_CAMPAIGNS.filter((base) => !custom.some((c) => c.id === base.id))
+      ];
+      setCampaigns(merged);
+    }
+  }, []);
   const [statusFilter, setStatusFilter] = useState<"ALL" | CampaignStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -45,7 +59,12 @@ export default function BrandCampaignsPage() {
 
   const handlePublishDraft = (id: string) => {
     setCampaigns((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, status: "OPEN" } : c))
+      prev.map((c) => {
+        if (c.id !== id) return c;
+        const updated: CampaignRecord = { ...c, status: "OPEN" };
+        saveCustomCampaign(updated);
+        return updated;
+      })
     );
     showToast("Campaign published to Creator Marketplace (DRAFT → OPEN).");
   };
@@ -238,41 +257,52 @@ export default function BrandCampaignsPage() {
               >
                 {/* Row Header */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-[#FAF6EE] bg-[#5E1015] px-2.5 py-0.5 rounded">
-                        [{campaign.code}]
-                      </span>
-                      {getStatusBadge(campaign.status)}
-                      <span className="text-[11px] font-mono text-[#766E6A] bg-[#FAF6EE] border border-[#1C1715]/20 px-2.5 py-0.5 rounded">
-                        {campaign.compensationType}
-                      </span>
-                      <span className="text-[11px] font-mono text-[#766E6A]">
-                        · {campaign.liveDurationDays}d verification window
-                      </span>
+                  <div className="flex flex-col sm:flex-row gap-4 items-start">
+                    <div className="w-full sm:w-36 h-24 rounded-xl overflow-hidden border-2 border-[#1C1715] bg-[#FAF6EE] shadow-retro-sm shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={campaign.coverImage || resolveCategoryCoverImage(campaign.productCategory)}
+                        alt={campaign.title}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
 
-                    <Link href={`/brand/campaigns/${campaign.id}`} className="block group">
-                      <h3 className="font-instrument text-3xl sm:text-4xl text-[#1C1715] group-hover:text-[#5E1015] transition-colors tracking-tight">
-                        {campaign.title}
-                      </h3>
-                    </Link>
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-mono font-bold text-[#FAF6EE] bg-[#5E1015] px-2.5 py-0.5 rounded">
+                          [{campaign.code}]
+                        </span>
+                        {getStatusBadge(campaign.status)}
+                        <span className="text-[11px] font-mono text-[#766E6A] bg-[#FAF6EE] border border-[#1C1715]/20 px-2.5 py-0.5 rounded">
+                          {campaign.compensationType}
+                        </span>
+                        <span className="text-[11px] font-mono text-[#766E6A]">
+                          · {campaign.liveDurationDays}d verification window
+                        </span>
+                      </div>
 
-                    <div className="text-xs text-[#453E3B] font-sans space-y-1">
-                      <p className="font-medium text-[#766E6A]">{campaign.productCategory}</p>
-                      <p>
-                        Deliverables:{" "}
-                        <span className="font-semibold text-[#1C1715]">
-                          {campaign.deliverables.map((d) => `${d.count}x ${d.type}`).join(" + ")}
-                        </span>
-                      </p>
-                      <p>
-                        Payout:{" "}
-                        <span className="font-mono font-bold text-[#173020]">
-                          {formatINR(campaign.payoutPerCreatorPaise)}/creator
-                        </span>
-                        {campaign.cpcRatePaise > 0 && ` + ${formatINR(campaign.cpcRatePaise)}/click`}
-                      </p>
+                      <Link href={`/brand/campaigns/${campaign.id}`} className="block group">
+                        <h3 className="font-instrument text-3xl sm:text-4xl text-[#1C1715] group-hover:text-[#5E1015] transition-colors tracking-tight">
+                          {campaign.title}
+                        </h3>
+                      </Link>
+
+                      <div className="text-xs text-[#453E3B] font-sans space-y-1">
+                        <p className="font-medium text-[#766E6A]">{campaign.productCategory}</p>
+                        <p>
+                          Deliverables:{" "}
+                          <span className="font-semibold text-[#1C1715]">
+                            {campaign.deliverables.map((d) => `${d.count}x ${d.type}`).join(" + ")}
+                          </span>
+                        </p>
+                        <p>
+                          Payout:{" "}
+                          <span className="font-mono font-bold text-[#173020]">
+                            {formatINR(campaign.payoutPerCreatorPaise)}/creator
+                          </span>
+                          {campaign.cpcRatePaise > 0 && ` + ${formatINR(campaign.cpcRatePaise)}/click`}
+                        </p>
+                      </div>
                     </div>
                   </div>
 

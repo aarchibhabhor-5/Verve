@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
 import {
   INITIAL_CREATOR_PROFILE,
   MARKETPLACE_CAMPAIGNS,
-  formatINR
+  MarketplaceCampaignRecord,
+  formatINR,
+  getAllMarketplaceCampaigns
 } from "@/lib/creatorMockData";
 import {
   ArrowLeft,
@@ -41,8 +43,14 @@ export default function CreatorCampaignDetailPage() {
   const rawSlug = params?.slug;
   const campaignId = Array.isArray(rawSlug) ? rawSlug[1] : undefined;
 
-  const campaign =
-    MARKETPLACE_CAMPAIGNS.find((c) => c.id === campaignId) || MARKETPLACE_CAMPAIGNS[0];
+  const [campaign, setCampaign] = useState<MarketplaceCampaignRecord>(
+    () => MARKETPLACE_CAMPAIGNS.find((c) => c.id === campaignId) || MARKETPLACE_CAMPAIGNS[0]
+  );
+
+  useEffect(() => {
+    const matched = getAllMarketplaceCampaigns().find((c) => c.id === campaignId);
+    if (matched) setCampaign(matched);
+  }, [campaignId]);
 
   const [appliedState, setAppliedState] = useState(false);
   const [pitchText, setPitchText] = useState("");
@@ -121,26 +129,37 @@ export default function CreatorCampaignDetailPage() {
       {/* Hero Brief Header */}
       <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
-              <span className="px-2.5 py-0.5 rounded bg-[#1C1715] text-[#FAF6EE] font-bold">
-                {campaign.brandName}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#FFF4DD] border border-[#EAA023] text-[#B8780E] font-bold">
-                {campaign.niche}
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F1EC] text-[#173020] border border-[#173020]/30 font-bold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                ESCROW VERIFIED
-              </span>
+          <div className="flex flex-col sm:flex-row gap-5 items-start">
+            <div className="w-full sm:w-44 h-32 rounded-xl overflow-hidden border-2 border-[#1C1715] shadow-retro-sm bg-[#FAF6EE] shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={campaign.coverImage}
+                alt={campaign.title}
+                className="w-full h-full object-cover"
+              />
             </div>
 
-            <h2 className="font-bricolage font-extrabold text-2xl sm:text-4xl text-[#1C1715] tracking-tight">
-              {campaign.title}
-            </h2>
-            <p className="text-xs sm:text-sm font-sans text-[#453E3B] max-w-2xl leading-relaxed">
-              {campaign.briefSections.overview}
-            </p>
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
+                <span className="px-2.5 py-0.5 rounded bg-[#1C1715] text-[#FAF6EE] font-bold">
+                  {campaign.brandName}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FFF4DD] border border-[#EAA023] text-[#B8780E] font-bold">
+                  {campaign.niche}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F1EC] text-[#173020] border border-[#173020]/30 font-bold">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  ESCROW VERIFIED
+                </span>
+              </div>
+
+              <h2 className="font-bricolage font-extrabold text-2xl sm:text-4xl text-[#1C1715] tracking-tight">
+                {campaign.title}
+              </h2>
+              <p className="text-xs sm:text-sm font-sans text-[#453E3B] max-w-2xl leading-relaxed">
+                {campaign.briefSections.overview}
+              </p>
+            </div>
           </div>
 
           <div className="shrink-0 flex flex-col sm:items-end gap-2">

@@ -1,4 +1,12 @@
-import { CollaborationStatus, CompensationType, DeliverableType, formatINR } from "./brandMockData";
+import {
+  CampaignRecord,
+  CollaborationStatus,
+  CompensationType,
+  DeliverableType,
+  formatINR,
+  getCustomCampaigns,
+  resolveCategoryCoverImage
+} from "./brandMockData";
 
 export { formatINR };
 export type { CompensationType, DeliverableType };
@@ -278,6 +286,7 @@ export interface MarketplaceCampaignRecord {
   brandName: string;
   title: string;
   niche: "Skincare" | "Streetwear" | "Fitness" | "Tech" | "Lifestyle";
+  coverImage: string;
   compensationType: CompensationType;
   payoutPerCreatorPaise: number;
   cpcRatePaise: number;
@@ -309,6 +318,7 @@ export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
     brandName: "SkinCare Co.",
     title: "Glow Hydration Serum Summer Drop",
     niche: "Skincare",
+    coverImage: "/images/campaigns/skincare-cover.jpg",
     compensationType: "AFFILIATE_CPC",
     payoutPerCreatorPaise: 1500000,
     cpcRatePaise: 300,
@@ -348,6 +358,7 @@ export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
     brandName: "Kopi Craft Roasters",
     title: "Monsoon Cold Brew Concentrate Kit",
     niche: "Lifestyle",
+    coverImage: "/images/campaigns/lifestyle-cover.jpg",
     compensationType: "FIXED",
     payoutPerCreatorPaise: 2400000,
     cpcRatePaise: 0,
@@ -386,6 +397,7 @@ export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
     brandName: "HyperVolt Nutrition",
     title: "Plant Isolate Protein Travel Sachets",
     niche: "Fitness",
+    coverImage: "/images/campaigns/fitness-cover.jpg",
     compensationType: "AFFILIATE_CPC",
     payoutPerCreatorPaise: 1800000,
     cpcRatePaise: 400,
@@ -423,6 +435,7 @@ export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
     brandName: "Tranca Streetwear",
     title: "Acid-Wash Varsity Tee Capsule",
     niche: "Streetwear",
+    coverImage: "/images/campaigns/streetwear-cover.jpg",
     compensationType: "BARTER_CASH",
     payoutPerCreatorPaise: 1200000,
     cpcRatePaise: 0,
@@ -461,6 +474,7 @@ export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
     brandName: "Krono Audio Labs",
     title: "Studio ANC Wireless Creator Headphones",
     niche: "Tech",
+    coverImage: "/images/campaigns/tech-cover.jpg",
     compensationType: "FIXED",
     payoutPerCreatorPaise: 3200000,
     cpcRatePaise: 0,
@@ -493,6 +507,61 @@ export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
     }
   }
 ];
+
+function mapCategoryToNiche(category: string): MarketplaceCampaignRecord["niche"] {
+  const lower = category.toLowerCase();
+  if (lower.includes("coffee") || lower.includes("lifestyle") || lower.includes("beverage") || lower.includes("food")) {
+    return "Lifestyle";
+  }
+  if (lower.includes("fit") || lower.includes("nutri")) return "Fitness";
+  if (lower.includes("street") || lower.includes("apparel") || lower.includes("fashion")) return "Streetwear";
+  if (lower.includes("tech") || lower.includes("audio")) return "Tech";
+  return "Skincare";
+}
+
+function toMarketplaceRecord(c: CampaignRecord): MarketplaceCampaignRecord {
+  const niche = mapCategoryToNiche(`${c.productCategory} ${c.niches.join(" ")}`);
+  return {
+    id: c.id,
+    code: c.code,
+    brandName: "SkinCare Co.",
+    title: c.title,
+    niche,
+    coverImage: c.coverImage || resolveCategoryCoverImage(c.productCategory),
+    compensationType: c.compensationType,
+    payoutPerCreatorPaise: c.payoutPerCreatorPaise,
+    cpcRatePaise: c.cpcRatePaise,
+    maxBonusPerCreatorPaise: c.maxBonusPerCreatorPaise,
+    barterSummary: c.barterDescription,
+    deliverables: c.deliverables.map((d) => ({ ...d, durationNote: "Creator deliverable" })),
+    slotsTotal: c.slots,
+    slotsFilled: c.slotsFilled,
+    deadlineLabel: `Deadline: ${c.applicationDeadline}`,
+    deadlineDays: 6,
+    liveDurationDays: c.liveDurationDays,
+    draftTurnaroundDays: c.draftTurnaroundDays,
+    escrowVerified: true,
+    targetUrl: c.targetUrl,
+    requiredMentions: c.requiredTags.mentions,
+    requiredHashtags: c.requiredTags.hashtags,
+    briefSections: {
+      overview: c.briefMarkdown.replace(/[#*`]/g, "").slice(0, 180),
+      hookRequirements: ["Follow brief talking points and pin unique Verve tracking link."],
+      complianceRules: [
+        `Maintain public live post for ${c.liveDurationDays} continuous days.`,
+        `Include mandatory disclosures: ${c.requiredTags.hashtags.join(", ")}`
+      ]
+    }
+  };
+}
+
+export function getAllMarketplaceCampaigns(): MarketplaceCampaignRecord[] {
+  const custom = getCustomCampaigns()
+    .filter((c) => c.status === "OPEN" || c.status === "ACTIVE")
+    .map(toMarketplaceRecord);
+  const baseFiltered = MARKETPLACE_CAMPAIGNS.filter((b) => !custom.some((c) => c.id === b.id));
+  return [...custom, ...baseFiltered];
+}
 
 export interface StudioDraftComment {
   id: string;

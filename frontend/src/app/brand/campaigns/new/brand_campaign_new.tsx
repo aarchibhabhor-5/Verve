@@ -4,11 +4,15 @@ import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  CAMPAIGN_CATEGORY_IMAGES,
+  CampaignRecord,
   INITIAL_CAMPAIGNS,
   INITIAL_WALLET,
   CompensationType,
   DeliverableType,
-  formatINR
+  formatINR,
+  resolveCategoryCoverImage,
+  saveCustomCampaign
 } from "@/lib/brandMockData";
 import {
   ArrowLeft,
@@ -22,7 +26,9 @@ import {
   Save,
   AlertTriangle,
   CheckCircle2,
-  Wallet
+  Wallet,
+  UploadCloud,
+  Image as ImageIcon
 } from "lucide-react";
 
 function CampaignBuilderForm() {
@@ -57,6 +63,9 @@ function CampaignBuilderForm() {
   const [slots, setSlots] = useState(5);
   const [targetUrl, setTargetUrl] = useState("https://skincareco.in/products/launch");
   const [budgetINR, setBudgetINR] = useState(100000);
+  const [imageMode, setImageMode] = useState<"PRESET" | "UPLOAD">("PRESET");
+  const [coverImage, setCoverImage] = useState("/images/campaigns/skincare-cover.jpg");
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -84,6 +93,9 @@ function CampaignBuilderForm() {
     setSlots(found.slots);
     setTargetUrl(found.targetUrl);
     setBudgetINR(Math.round(found.budgetTotalPaise / 100));
+    if (found.coverImage) {
+      setCoverImage(found.coverImage);
+    }
   }, [editId]);
 
   const showToast = (msg: string) => {
@@ -122,6 +134,49 @@ function CampaignBuilderForm() {
       setErrors({ title: "Enter a title to save draft." });
       return;
     }
+    const newId = editId || `cmp-2026-${String(Date.now()).slice(-3)}`;
+    const record: CampaignRecord = {
+      id: newId,
+      code: newId.toUpperCase(),
+      title: title.trim(),
+      productCategory: productCategory.trim() || "D2C Product",
+      targetAudience: targetAudience.trim(),
+      niches: nichesText
+        .split(",")
+        .map((n) => n.trim())
+        .filter(Boolean),
+      briefMarkdown,
+      deliverables,
+      requiredTags: {
+        mentions: mentionsText
+          .split(",")
+          .map((m) => m.trim())
+          .filter(Boolean),
+        hashtags: hashtagsText
+          .split(",")
+          .map((h) => h.trim())
+          .filter(Boolean)
+      },
+      compensationType,
+      payoutPerCreatorPaise: payoutINR * 100,
+      cpcRatePaise: compensationType === "AFFILIATE_CPC" ? Math.round(cpcINR * 100) : 0,
+      maxBonusPerCreatorPaise: compensationType === "AFFILIATE_CPC" ? maxBonusINR * 100 : 0,
+      barterDescription: compensationType === "BARTER_CASH" ? barterDescription : undefined,
+      targetUrl,
+      liveDurationDays,
+      draftTurnaroundDays,
+      applicationDeadline,
+      slots,
+      slotsFilled: 0,
+      applicantCount: 0,
+      budgetTotalPaise: budgetINR * 100,
+      budgetCommittedPaise: 0,
+      status: mode === "PUBLISH" ? "OPEN" : "DRAFT",
+      coverImage: coverImage || resolveCategoryCoverImage(productCategory),
+      createdAt: new Date().toISOString()
+    };
+    saveCustomCampaign(record);
+
     showToast(
       mode === "PUBLISH"
         ? "Campaign published to Marketplace (DRAFT → OPEN)!"
@@ -130,6 +185,27 @@ function CampaignBuilderForm() {
     setTimeout(() => {
       router.push("/brand/campaigns");
     }, 900);
+  };
+
+  const handleProductFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const isAllowedMime = file.type === "image/jpeg" || file.type === "image/png";
+    const isAllowedExt = /\.(jpe?g|png)$/i.test(file.name);
+    if (!isAllowedExt || (file.type && !isAllowedMime)) {
+      e.target.value = "";
+      showToast("Only .jpeg, .png, and .jpg image files are supported.");
+      return;
+    }
+    setUploadedFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setCoverImage(reader.result);
+        setImageMode("UPLOAD");
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const addDeliverable = () => {
@@ -225,7 +301,13 @@ function CampaignBuilderForm() {
                   <input
                     type="text"
                     value={productCategory}
-                    onChange={(e) => setProductCategory(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setProductCategory(val);
+                      if (imageMode === "PRESET") {
+                        setCoverImage(resolveCategoryCoverImage(val));
+                      }
+                    }}
                     className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-sm font-sans text-[#1C1715] focus:outline-none focus:border-[#5E1015]"
                   />
                 </div>
@@ -252,6 +334,130 @@ function CampaignBuilderForm() {
                   onChange={(e) => setTargetAudience(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-sm font-sans text-[#1C1715] focus:outline-none focus:border-[#5E1015]"
                 />
+              </div>
+
+              {/* Product Image or Category Preset Picker */}
+              <div className="pt-2 space-y-3 border-t border-[#1C1715]/15">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-xs font-mono font-bold text-[#1C1715]">
+                      Campaign Cover Image (Product Photo or Category Preset)
+                    </span>
+                    <span className="text-[11px] font-sans text-[#766E6A]">
+                      Shown to creators on Marketplace &amp; Portfolio cards.
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1 p-1 bg-[#FAF6EE] border border-[#1C1715]/30 rounded-lg font-mono text-[11px] shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setImageMode("PRESET")}
+                      className={`px-2.5 py-1 rounded font-bold flex items-center gap-1 ${
+                        imageMode === "PRESET" ? "bg-[#5E1015] text-[#FAF6EE]" : "text-[#766E6A]"
+                      }`}
+                    >
+                      <ImageIcon className="w-3 h-3" />
+                      <span>Category Presets</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setImageMode("UPLOAD")}
+                      className={`px-2.5 py-1 rounded font-bold flex items-center gap-1 ${
+                        imageMode === "UPLOAD" ? "bg-[#173020] text-[#FAF6EE]" : "text-[#766E6A]"
+                      }`}
+                    >
+                      <UploadCloud className="w-3 h-3" />
+                      <span>Upload Image</span>
+                    </button>
+                  </div>
+                </div>
+
+                {imageMode === "PRESET" ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    {CAMPAIGN_CATEGORY_IMAGES.map((preset) => {
+                      const active = coverImage === preset.src;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => {
+                            setCoverImage(preset.src);
+                            setProductCategory(preset.categoryLabel);
+                          }}
+                          className={`group text-left rounded-xl border-2 overflow-hidden transition-all bg-[#FAF6EE] ${
+                            active
+                              ? "border-[#5E1015] ring-2 ring-[#EAA023] shadow-retro-sm"
+                              : "border-[#1C1715]/25 hover:border-[#1C1715]"
+                          }`}
+                        >
+                          <div className="h-20 w-full overflow-hidden bg-[#FFFDF9]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={preset.src}
+                              alt={preset.categoryLabel}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                          </div>
+                          <div className="p-2">
+                            <p className="font-mono text-[10px] font-bold text-[#1C1715] truncate">
+                              {preset.niche}
+                            </p>
+                            <p className="text-[9px] font-sans text-[#766E6A] truncate">
+                              {preset.description}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="bg-[#FAF6EE] border-2 border-dashed border-[#173020]/50 rounded-xl p-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="text-xs font-sans text-[#453E3B]">
+                        <p className="font-bold text-[#1C1715]">
+                          {uploadedFileName
+                            ? `Selected file: ${uploadedFileName}`
+                            : "Upload a product photo (.jpeg, .png, .jpg)"}
+                        </p>
+                        <p className="text-[11px] font-mono text-[#766E6A]">
+                          Only JPEG, PNG, and JPG image files are accepted
+                        </p>
+                      </div>
+                      <label className="cursor-pointer retro-btn bg-[#173020] text-[#FAF6EE] font-mono font-bold text-xs px-4 py-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#0F2217] inline-flex items-center gap-1.5 shrink-0">
+                        <UploadCloud className="w-3.5 h-3.5" />
+                        <span>Choose Image File</span>
+                        <input
+                          type="file"
+                          accept=".jpeg,.jpg,.png,image/jpeg,image/png"
+                          className="hidden"
+                          onChange={handleProductFileChange}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {/* Selected Preview Strip */}
+                <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF6EE] border border-[#1C1715]/20">
+                  <div className="w-24 h-16 rounded-lg overflow-hidden border border-[#1C1715] shrink-0 bg-[#FFFDF9]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverImage}
+                      alt="Selected campaign cover preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="text-xs">
+                    <span className="font-mono text-[10px] font-bold text-[#173020] uppercase">
+                      Active Card Cover Preview
+                    </span>
+                    <p className="font-sans text-[11px] text-[#453E3B]">
+                      {imageMode === "UPLOAD"
+                        ? uploadedFileName || "Uploaded product visual (.jpeg, .png, .jpg)"
+                        : `Verve Studio Preset (${productCategory})`}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

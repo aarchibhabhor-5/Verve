@@ -1,16 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
 import {
   MARKETPLACE_CAMPAIGNS,
+  MarketplaceCampaignRecord,
   CompensationType,
-  formatINR
+  formatINR,
+  getAllMarketplaceCampaigns
 } from "@/lib/creatorMockData";
 import {
   Search,
-  ShieldCheck,
   Clock,
   ArrowRight,
   Sparkles,
@@ -33,12 +34,17 @@ const NICHE_OPTIONS: Array<{ value: NicheFilter; label: string; imageSrc: string
 ];
 
 export default function CreatorMarketplacePage() {
+  const [campaigns, setCampaigns] = useState<MarketplaceCampaignRecord[]>(MARKETPLACE_CAMPAIGNS);
   const [query, setQuery] = useState("");
   const [niche, setNiche] = useState<NicheFilter>("ALL");
   const [compFilter, setCompFilter] = useState<CompFilter>("ALL");
   const [deadlineFilter, setDeadlineFilter] = useState<DeadlineFilter>("ALL");
 
-  const filtered = MARKETPLACE_CAMPAIGNS.filter((cmp) => {
+  useEffect(() => {
+    setCampaigns(getAllMarketplaceCampaigns());
+  }, []);
+
+  const filtered = campaigns.filter((cmp) => {
     const q = query.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -56,66 +62,28 @@ export default function CreatorMarketplacePage() {
 
   return (
     <div className="space-y-7 max-w-7xl mx-auto">
-      {/* Search & Discovery Hero */}
-      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#E8F1EC] border border-[#173020]/30 font-jetbrains text-[11px] font-bold text-[#173020]">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>[PRE_FUNDED_MARKETPLACE] · {MARKETPLACE_CAMPAIGNS.length} OPEN BRIEFS</span>
-            </div>
-            <h2 className="font-bricolage font-extrabold text-2xl sm:text-[30px] text-[#1C1715] tracking-tight leading-tight">
-              Discover escrow-backed brand campaigns
-            </h2>
-            <p className="text-xs sm:text-sm font-sans text-[#453E3B] max-w-2xl">
-              Every listing here has locked creator payouts reserved upfront in Verve escrow.
-            </p>
-          </div>
-
-          <div className="relative w-full lg:w-80 shrink-0">
-            <Search className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+      {/* Search & Niche Filters Card */}
+      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 sm:p-6 shadow-retro-lg space-y-4">
+        {/* Row 1: Elongated Search Bar + Payout/Deadline Dropdowns */}
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-[#766E6A] absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search brand, product, niche..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] font-sans text-xs text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#EAA023]"
+              className="w-full pl-11 pr-4 py-3 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] font-sans text-xs sm:text-sm text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#EAA023]"
             />
           </div>
-        </div>
 
-        {/* Filter Controls */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-3 border-t-2 border-[#1C1715]/15">
-          <div className="flex flex-wrap items-center gap-2">
-            {NICHE_OPTIONS.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => setNiche(item.value)}
-                className={`pl-1.5 pr-3 py-1 rounded-full font-spaceGrotesk text-xs font-bold border-2 transition-all inline-flex items-center gap-2 ${
-                  niche === item.value
-                    ? "bg-[#EAA023] text-[#1C1715] border-[#1C1715] shadow-retro-sm"
-                    : "bg-[#FAF6EE] text-[#1C1715] border-[#1C1715]/25 hover:border-[#1C1715]"
-                }`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.imageSrc}
-                  alt={item.label}
-                  className="w-6 h-6 rounded-full object-cover border border-[#1C1715]/40 shrink-0 bg-[#FFFDF9]"
-                />
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px] shrink-0">
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#766E6A]" />
             <select
               aria-label="Filter by compensation type"
               value={compFilter}
               onChange={(e) => setCompFilter(e.target.value as CompFilter)}
-              className="px-2.5 py-1.5 rounded-lg bg-[#FAF6EE] border border-[#1C1715]/30 text-[#1C1715] font-bold focus:outline-none focus:border-[#1C1715]"
+              className="px-3 py-2.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715]/30 text-[#1C1715] font-bold focus:outline-none focus:border-[#1C1715]"
             >
               <option value="ALL">Payout: All Types</option>
               <option value="FIXED">Fixed Fee Only</option>
@@ -127,13 +95,37 @@ export default function CreatorMarketplacePage() {
               aria-label="Filter by deadline"
               value={deadlineFilter}
               onChange={(e) => setDeadlineFilter(e.target.value as DeadlineFilter)}
-              className="px-2.5 py-1.5 rounded-lg bg-[#FAF6EE] border border-[#1C1715]/30 text-[#1C1715] font-bold focus:outline-none focus:border-[#1C1715]"
+              className="px-3 py-2.5 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715]/30 text-[#1C1715] font-bold focus:outline-none focus:border-[#1C1715]"
             >
               <option value="ALL">Deadline: Any</option>
               <option value="URGENT_5D">Urgent (≤ 5 days)</option>
               <option value="THIS_WEEK">Within 7 days</option>
             </select>
           </div>
+        </div>
+
+        {/* Row 2: All Niches Directly Below Search Bar */}
+        <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t-2 border-[#1C1715]/15">
+          {NICHE_OPTIONS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => setNiche(item.value)}
+              className={`pl-1.5 pr-3.5 py-1 rounded-full font-spaceGrotesk text-xs font-bold border-2 transition-all inline-flex items-center gap-2 ${
+                niche === item.value
+                  ? "bg-[#EAA023] text-[#1C1715] border-[#1C1715] shadow-retro-sm"
+                  : "bg-[#FAF6EE] text-[#1C1715] border-[#1C1715]/25 hover:border-[#1C1715]"
+              }`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.imageSrc}
+                alt={item.label}
+                className="w-6 h-6 rounded-full object-cover border border-[#1C1715]/40 shrink-0 bg-[#FFFDF9]"
+              />
+              <span>{item.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -168,22 +160,31 @@ export default function CreatorMarketplacePage() {
               return (
                 <div
                   key={cmp.id}
-                  className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro hover:border-[#EAA023] transition-all flex flex-col justify-between gap-4"
+                  className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 sm:p-6 shadow-retro hover:border-[#EAA023] transition-all flex flex-col justify-between gap-4"
                 >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[10px]">
-                        <span className="px-2.5 py-0.5 rounded bg-[#1C1715] text-[#FAF6EE] font-bold">
+                  <div className="space-y-3.5">
+                    {/* Product / Category Visual Cover */}
+                    <div className="relative h-44 w-full rounded-xl overflow-hidden border-2 border-[#1C1715] bg-[#FAF6EE]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cmp.coverImage}
+                        alt={cmp.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 font-jetbrains text-[10px]">
+                        <span className="px-2.5 py-0.5 rounded bg-[#1C1715] text-[#FAF6EE] font-bold shadow-retro-sm">
                           {cmp.brandName}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#E8F1EC] text-[#173020] border border-[#173020]/30 font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#E8F1EC] text-[#173020] border border-[#173020]/30 font-bold shadow-retro-sm">
                           {cmp.niche}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFF4DD] text-[#B8780E] border border-[#EAA023] font-bold">
-                          [{cmp.compensationType}]
-                        </span>
                       </div>
+                      <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#FFF4DD] text-[#B8780E] border border-[#EAA023] font-jetbrains text-[10px] font-bold shadow-retro-sm">
+                        [{cmp.compensationType}]
+                      </span>
+                    </div>
 
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       {cmp.appliedInitially && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-jetbrains font-bold text-[#173020] bg-[#E8F1EC] px-2 py-0.5 rounded-full border border-[#173020]/30">
                           <CheckCircle2 className="w-3 h-3" />
