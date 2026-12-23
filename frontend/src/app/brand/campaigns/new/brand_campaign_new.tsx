@@ -16,6 +16,7 @@ import {
 } from "@/lib/brandMockData";
 import {
   ArrowLeft,
+  ArrowRight,
   ShieldCheck,
   Sparkles,
   Plus,
@@ -30,6 +31,13 @@ import {
   UploadCloud,
   Image as ImageIcon
 } from "lucide-react";
+
+const BUILDER_STEPS = [
+  { id: 1, tag: "STEP_01", label: "Basics" },
+  { id: 2, tag: "STEP_02", label: "Creative Brief" },
+  { id: 3, tag: "STEP_03", label: "Deliverables" },
+  { id: 4, tag: "STEP_04", label: "Compensation" }
+] as const;
 
 function CampaignBuilderForm() {
   const router = useRouter();
@@ -66,6 +74,7 @@ function CampaignBuilderForm() {
   const [imageMode, setImageMode] = useState<"PRESET" | "UPLOAD">("PRESET");
   const [coverImage, setCoverImage] = useState("/images/campaigns/skincare-cover.jpg");
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -127,11 +136,14 @@ function CampaignBuilderForm() {
 
   const handleSubmit = (mode: "DRAFT" | "PUBLISH") => {
     if (mode === "PUBLISH" && !validate()) {
+      setCurrentStep(!title.trim() ? 1 : 4);
       showToast("Please fix highlighted fields before publishing.");
       return;
     }
     if (mode === "DRAFT" && !title.trim()) {
       setErrors({ title: "Enter a title to save draft." });
+      setCurrentStep(1);
+      showToast("Enter a Campaign Title before saving draft.");
       return;
     }
     const newId = editId || `cmp-2026-${String(Date.now()).slice(-3)}`;
@@ -218,7 +230,7 @@ function CampaignBuilderForm() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto -mt-2 sm:-mt-5">
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-lg px-4 py-3 rounded-xl flex items-center gap-3 font-mono text-xs">
           <Sparkles className="w-4 h-4 text-[#EAA023]" />
@@ -226,48 +238,54 @@ function CampaignBuilderForm() {
         </div>
       )}
 
-      {/* Top Navigation & Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <Link
-            href="/brand/campaigns"
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#5E1015] hover:underline mb-2"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Campaigns</span>
-          </Link>
-          <h2 className="font-instrument text-4xl sm:text-5xl text-[#1C1715] tracking-tight">
-            {editId ? "Edit Draft Campaign" : "Create New Campaign"}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#453E3B] font-sans mt-1">
-            Configure deliverables, compliance tags, compensation rules, and escrow commitment limits.
-          </p>
-        </div>
+      {/* Main Grid: Top Title + Step-by-Step Form (8 cols) + Live Escrow Summary (4 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <div className="lg:col-span-8 space-y-4">
+          {/* Top Navigation & Title */}
+          <div>
+            <Link
+              href="/brand/campaigns"
+              className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#5E1015] hover:underline mb-1"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Campaigns</span>
+            </Link>
+            <h2 className="font-instrument text-4xl sm:text-5xl text-[#1C1715] tracking-tight leading-none">
+              {editId ? "Edit Draft Campaign" : "Create New Campaign"}
+            </h2>
+          </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => handleSubmit("DRAFT")}
-            className="retro-btn px-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] text-[#1C1715] font-mono font-bold text-xs hover:bg-[#FAF6EE] transition-all flex items-center gap-2 shadow-retro-sm"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Draft</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSubmit("PUBLISH")}
-            className="retro-btn px-5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] transition-all flex items-center gap-2 shadow-retro"
-          >
-            <Rocket className="w-3.5 h-3.5" />
-            <span>Publish Campaign</span>
-          </button>
-        </div>
-      </div>
+          {/* 4-Step Progress Bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-2 shadow-retro-sm">
+            {BUILDER_STEPS.map((step) => {
+              const isActive = currentStep === step.id;
+              const isCompleted = currentStep > step.id;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => setCurrentStep(step.id)}
+                  className={`px-3 py-2 rounded-xl border text-left transition-all ${
+                    isActive
+                      ? "bg-[#5E1015] text-[#FAF6EE] border-[#1C1715] shadow-retro-sm"
+                      : isCompleted
+                      ? "bg-[#E8F1EC] text-[#173020] border-[#173020]/40 hover:border-[#1C1715]"
+                      : "bg-[#FAF6EE] text-[#766E6A] border-[#1C1715]/20 hover:border-[#1C1715]/50 hover:text-[#1C1715]"
+                  }`}
+                >
+                  <span className="block font-mono text-[10px] font-bold opacity-80">
+                    {isCompleted ? `✓ ${step.tag}` : step.tag}
+                  </span>
+                  <span className="block font-sans text-xs font-semibold truncate mt-0.5">
+                    {step.id}. {step.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Main Grid: Form Sections (8 cols) + Live Escrow Calculator (4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 space-y-6">
           {/* Section 1: Basics */}
+          {currentStep === 1 && (
           <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
             <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
               <h3 className="font-instrument text-2xl text-[#1C1715]">1. Campaign Basics</h3>
@@ -461,8 +479,10 @@ function CampaignBuilderForm() {
               </div>
             </div>
           </div>
+          )}
 
           {/* Section 2: Markdown Brief */}
+          {currentStep === 2 && (
           <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
             <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
               <h3 className="font-instrument text-2xl text-[#1C1715]">2. Creative Brief (Markdown)</h3>
@@ -530,8 +550,10 @@ function CampaignBuilderForm() {
               </div>
             )}
           </div>
+          )}
 
           {/* Section 3: Deliverables & Compliance Tags */}
+          {currentStep === 3 && (
           <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
             <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
               <h3 className="font-instrument text-2xl text-[#1C1715]">
@@ -613,8 +635,10 @@ function CampaignBuilderForm() {
               </div>
             </div>
           </div>
+          )}
 
           {/* Section 4: Compensation & Schedule */}
+          {currentStep === 4 && (
           <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-5">
             <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
               <h3 className="font-instrument text-2xl text-[#1C1715]">
@@ -807,10 +831,58 @@ function CampaignBuilderForm() {
               </div>
             </div>
           </div>
+          )}
+
+          {/* Step Navigation Controls (Previous / Next) */}
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setCurrentStep((prev) => (prev > 1 ? ((prev - 1) as 1 | 2 | 3 | 4) : 1))}
+              disabled={currentStep === 1}
+              className="retro-btn px-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] text-[#1C1715] font-mono font-bold text-xs hover:bg-[#E8F1EC] disabled:bg-[#FAF6EE] disabled:text-[#766E6A]/60 disabled:border-[#1C1715]/25 disabled:shadow-none disabled:pointer-events-none transition-all inline-flex items-center gap-2 shadow-retro-sm"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Previous</span>
+            </button>
+
+            <span className="font-mono text-[11px] font-bold text-[#766E6A]">
+              Step {currentStep} of 4 · {BUILDER_STEPS[currentStep - 1].label}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setCurrentStep((prev) => (prev < 4 ? ((prev + 1) as 1 | 2 | 3 | 4) : 4))}
+              disabled={currentStep === 4}
+              className="retro-btn px-5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#173020] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#0F2217] disabled:bg-[#FAF6EE] disabled:text-[#766E6A]/60 disabled:border-[#1C1715]/25 disabled:shadow-none disabled:pointer-events-none transition-all inline-flex items-center gap-2 shadow-retro-sm"
+            >
+              <span>Next</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Publish / Draft Actions Below Campaign Form */}
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#1C1715]/15">
+            <button
+              type="button"
+              onClick={() => handleSubmit("DRAFT")}
+              className="retro-btn px-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] text-[#1C1715] font-mono font-bold text-xs hover:bg-[#E8F1EC] transition-all inline-flex items-center gap-2 shadow-retro-sm"
+            >
+              <Save className="w-4 h-4" />
+              <span>Draft Campaign</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSubmit("PUBLISH")}
+              className="retro-btn px-5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] transition-all inline-flex items-center gap-2 shadow-retro"
+            >
+              <Rocket className="w-4 h-4" />
+              <span>Publish Campaign</span>
+            </button>
+          </div>
         </div>
 
         {/* Sticky Right Column: Escrow Summary & Wallet Check */}
-        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
           <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg space-y-5">
             <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-3">
               <div className="flex items-center gap-2">
@@ -886,25 +958,6 @@ function CampaignBuilderForm() {
                   </Link>
                 </div>
               )}
-            </div>
-
-            <div className="space-y-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => handleSubmit("PUBLISH")}
-                className="retro-btn w-full py-3 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] transition-all flex items-center justify-center gap-2 shadow-retro"
-              >
-                <Rocket className="w-4 h-4" />
-                <span>Publish to Marketplace</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSubmit("DRAFT")}
-                className="retro-btn w-full py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-[#1C1715] font-mono font-bold text-xs hover:bg-[#FFFDF9] transition-all flex items-center justify-center gap-2"
-              >
-                <Save className="w-4 h-4" />
-                <span>Save as Draft</span>
-              </button>
             </div>
           </div>
         </div>

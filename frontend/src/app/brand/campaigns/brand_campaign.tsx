@@ -125,7 +125,7 @@ export default function BrandCampaignsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto -mt-2 sm:-mt-5">
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#5E1015] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-lg px-4 py-3 rounded-xl flex items-center gap-3 font-mono text-xs">
           <Sparkles className="w-4 h-4 text-[#EAA023]" />
@@ -136,10 +136,10 @@ export default function BrandCampaignsPage() {
       {/* Header Banner + Fixed Hover Instruction Popup Above Card */}
       <div
         onMouseLeave={() => setPortfolioHintOpen(false)}
-        className="relative pt-7"
+        className="relative pt-1"
       >
         {portfolioHintOpen && !portfolioHintDismissed && (
-          <div className="absolute -top-5 left-0 z-20 max-w-full bg-[#5E1015] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-sm px-3.5 py-1.5 rounded-xl flex items-center gap-3 font-sans text-xs">
+          <div className="absolute -top-3 left-0 z-20 max-w-full bg-[#5E1015] text-[#FAF6EE] border-2 border-[#1C1715] shadow-retro-sm px-3.5 py-1.5 rounded-xl flex items-center gap-3 font-sans text-xs">
             <span>
               Track briefs, marketplace listings, escrow funds, and creator pipelines across your org
             </span>
