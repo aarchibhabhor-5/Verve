@@ -845,10 +845,6 @@ function CampaignBuilderForm() {
               <span>Previous</span>
             </button>
 
-            <span className="font-mono text-[11px] font-bold text-[#766E6A]">
-              Step {currentStep} of 4 · {BUILDER_STEPS[currentStep - 1].label}
-            </span>
-
             <button
               type="button"
               onClick={() => setCurrentStep((prev) => (prev < 4 ? ((prev + 1) as 1 | 2 | 3 | 4) : 4))}
