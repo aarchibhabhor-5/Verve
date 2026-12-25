@@ -47,30 +47,37 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
   const headerMeta = getCreatorHeaderMeta(pathname);
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] text-[#1C1715] font-sans selection:bg-[#EAA023] selection:text-[#1C1715] flex flex-col md:flex-row">
+    <div className="relative min-h-screen creator-clay-bg text-[#322C2A] font-sans selection:bg-[#DEC392] selection:text-[#322C2A] flex flex-col md:flex-row overflow-x-clip">
+      {/* Soft ambient sculpted clay background spheres */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="hidden md:block absolute -top-12 right-12 w-56 h-56 rounded-full bg-gradient-to-br from-[#DFC7C1]/55 to-[#CBA8A0]/25 blur-[1px] shadow-[inset_0_12px_28px_rgba(255,255,255,0.75)]" />
+        <div className="hidden md:block absolute bottom-10 right-1/3 w-40 h-40 rounded-full bg-gradient-to-br from-[#CBDAD2]/60 to-[#A7C0B3]/25 shadow-[inset_0_10px_24px_rgba(255,255,255,0.75)]" />
+      </div>
+
       {/* ========================================================
-          CREATOR SIDEBAR (Quirky, Gen-Z, Tactile Retro)
+          CREATOR SIDEBAR (Sculpted Toy Clay Shell)
           ======================================================== */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#FFFDF9] text-[#1C1715] flex flex-col justify-between border-r-2 border-[#1C1715] shadow-[6px_0px_0px_#1C1715] transition-transform duration-200 md:translate-x-0 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+        className={`fixed inset-y-0 left-0 md:inset-y-4 md:left-4 z-50 w-64 clay-card md:rounded-[32px] rounded-none rounded-r-[32px] text-[#322C2A] flex flex-col justify-between transition-transform duration-200 md:translate-x-0 ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
         <div>
           {/* Creator Brand Mark */}
-          <div className="p-6 border-b-2 border-[#1C1715] flex items-center justify-between bg-[#FFFDF9]">
+          <div className="p-6 flex items-center justify-between border-b border-[#E4DFD6]">
             <div>
               <Link href="/" className="flex items-center gap-2">
-                <span className="font-syne font-black text-2xl tracking-tight text-[#1C1715]">
-                  VERVE<span className="text-[#EAA023]">✦</span>
+                <span className="font-syne font-black text-2xl tracking-tight text-[#322C2A]">
+                  VERVE<span className="text-[#BA685F]">✦</span>
                 </span>
-                <span className="bg-[#FFF4DD] border-2 border-[#EAA023] rounded-md px-1.5 py-0.5 text-[10px] font-jetbrains font-bold text-[#B8780E]">
-                  [CREATOR]
+                <span className="clay-pill bg-[#EFE1C4] text-[#6B542D] px-2.5 py-0.5 text-[10px] font-jetbrains font-bold">
+                  CREATOR
                 </span>
               </Link>
-              <div className="flex items-center gap-1.5 mt-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[11px] font-jetbrains text-[#766E6A]">
-                  @aarchicreates · <span className="text-[#881A20] font-bold">[TIER 1]</span>
+              <div className="flex items-center gap-1.5 mt-2.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#6E8F7E] shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] animate-pulse" />
+                <span className="text-[11px] font-jetbrains text-[#756D67]">
+                  @aarchicreates · <span className="text-[#A8544C] font-bold">TIER 1</span>
                 </span>
               </div>
             </div>
@@ -78,9 +85,9 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden p-1.5 rounded-lg border-2 border-[#1C1715] bg-[#FAF6EE] text-[#1C1715]"
+              className="md:hidden clay-btn clay-btn-white p-2 text-[#322C2A]"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
@@ -96,13 +103,22 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border-2 font-spaceGrotesk text-xs font-bold transition-all ${isActive
-                    ? "bg-[#EAA023] text-[#1C1715] border-[#1C1715] shadow-retro-sm"
-                    : "bg-[#FFFDF9] text-[#1C1715] border-transparent hover:border-[#1C1715]/30 hover:bg-[#FAF6EE]"
-                    }`}
+                  className={`flex items-center justify-between px-4 py-3 rounded-[18px] font-spaceGrotesk text-xs font-bold transition-all ${
+                    isActive
+                      ? "clay-btn-sunny text-[#322C2A]"
+                      : "text-[#4D4463] hover:bg-[#F3EEFB] hover:text-[#322C2A]"
+                  }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <Icon className="w-4 h-4" />
+                    <span
+                      className={`w-7 h-7 rounded-xl flex items-center justify-center ${
+                        isActive
+                          ? "bg-white/60 text-[#322C2A] shadow-[inset_0_2px_4px_rgba(255,255,255,0.8)]"
+                          : "bg-[#EFEAF8] text-[#6E6289]"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </span>
                     <span>{item.label}</span>
                   </div>
                   {isActive && <ChevronRight className="w-3.5 h-3.5" />}
@@ -111,29 +127,29 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          {/* Quirky Escrow Guarantee Sticker */}
-          <div className="mx-4 p-3.5 rounded-xl bg-[#FFF4DD] border-2 border-[#1C1715] shadow-retro-sm text-xs">
-            <div className="flex items-center gap-1.5 text-[#B8780E] font-jetbrains font-bold mb-1">
-              <Zap className="w-3.5 h-3.5 fill-[#EAA023] text-[#B8780E]" />
-              <span>[GUARANTEED_PAYOUT]</span>
+          {/* Toy Clay Escrow Guarantee Puff */}
+          <div className="mx-4 p-4 clay-card-sunny text-xs">
+            <div className="flex items-center gap-1.5 text-[#5C4726] font-jetbrains font-bold mb-1">
+              <Zap className="w-3.5 h-3.5 fill-[#5C4726] text-[#5C4726]" />
+              <span>GUARANTEED PAYOUT</span>
             </div>
-            <p className="text-[11px] text-[#453E3B] font-sans leading-relaxed">
+            <p className="text-[11px] text-[#4C3812] font-sans leading-relaxed">
               Funds are 100% pre-locked in escrow before you begin. No unpaid invoices, ever.
             </p>
           </div>
         </div>
 
         {/* Creator Profile Footer */}
-        <div className="p-4 border-t-2 border-[#1C1715] bg-[#FFFDF9]">
-          <div className="p-3 bg-[#FAF6EE] rounded-xl border-2 border-[#1C1715] flex items-center justify-between shadow-retro-sm">
+        <div className="p-4 border-t border-[#E4DFD6]">
+          <div className="p-3 clay-well rounded-[20px] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#EAA023] text-[#1C1715] flex items-center justify-center font-syne font-bold text-xs border-2 border-[#1C1715]">
+              <div className="w-9 h-9 rounded-full clay-btn-coral flex items-center justify-center font-syne font-bold text-xs text-white shrink-0">
                 AB
               </div>
               <div>
-                <p className="text-xs font-bold font-spaceGrotesk text-[#1C1715]">Aarchi Bhabhor</p>
-                <p className="text-[10px] text-[#881A20] font-jetbrains font-bold">
-                  [ACTIVE_CREATOR]
+                <p className="text-xs font-bold font-spaceGrotesk text-[#322C2A]">Aarchi Bhabhor</p>
+                <p className="text-[10px] text-[#5D7E6D] font-jetbrains font-bold">
+                  ACTIVE CREATOR
                 </p>
               </div>
             </div>
@@ -141,7 +157,7 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
               href="/creator/login"
               title="Log out to Creator Login"
               aria-label="Log out to Creator Login"
-              className="p-1.5 rounded-lg border border-[#1C1715]/20 hover:border-[#881A20] hover:bg-[#F9ECEC] text-[#766E6A] hover:text-[#881A20] transition-colors"
+              className="clay-btn clay-btn-white p-2 text-[#756D67] hover:text-[#A8544C]"
             >
               <LogOut className="w-3.5 h-3.5" />
             </Link>
@@ -153,58 +169,57 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-[#1C1715]/60 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-40 bg-[#322C2A]/35 backdrop-blur-sm md:hidden"
         />
       )}
 
       {/* ========================================================
           CREATOR MAIN CONTENT
           ======================================================== */}
-      <div className="flex-1 md:ml-64 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-[#FAF6EE]/95 backdrop-blur-md border-b-2 border-[#1C1715] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+      <div className="relative z-10 flex-1 md:ml-[272px] flex flex-col min-w-0">
+        <header className="sticky top-3 z-30 mx-4 sm:mx-8 mt-3 sm:mt-4 clay-card rounded-[26px] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden p-2 rounded-lg border-2 border-[#1C1715] bg-[#FFFDF9] shadow-retro-sm"
+              className="md:hidden clay-btn clay-btn-white p-2.5 text-[#322C2A]"
             >
-              <Menu className="w-5 h-5 text-[#1C1715]" />
+              <Menu className="w-4 h-4" />
             </button>
 
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-jetbrains uppercase text-[#766E6A]">
+                <span className="text-[11px] font-jetbrains uppercase text-[#7C746E]">
                   Creator Studio
                 </span>
-                <span className="text-xs font-jetbrains text-[#766E6A]">/</span>
-                <span className="text-xs font-jetbrains font-bold text-[#881A20] uppercase">
+                <span className="text-[11px] font-jetbrains text-[#B2A8C9]">/</span>
+                <span className="text-[11px] font-jetbrains font-bold text-[#A8544C] uppercase truncate">
                   {headerMeta.crumb}
                 </span>
               </div>
-              <h1 className="font-bricolage font-extrabold text-xl sm:text-2xl lg:text-[26px] text-[#1C1715] leading-none tracking-tight whitespace-nowrap">
+              <h1 className="font-bricolage font-extrabold text-xl sm:text-2xl lg:text-[26px] text-[#322C2A] leading-tight tracking-tight truncate">
                 {headerMeta.title}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFF4DD] border-2 border-[#1C1715] shadow-retro-sm text-[#1C1715] font-jetbrains text-[11px] font-bold whitespace-nowrap">
-              <span className="text-[#EAA023]">✦</span>
-              <span>[RELIABILITY: 98/100]</span>
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div className="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-full clay-pill bg-[#E5ECE8] text-[#446656] font-jetbrains text-[11px] font-bold whitespace-nowrap">
+              <span className="text-[#5D7E6D]">✦</span>
+              <span>RELIABILITY · 98/100</span>
             </div>
 
             <Link
               href="/creator/notifications"
               aria-label="Open notifications feed"
               title="Notifications"
-              className={`relative p-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm transition-all ${pathname === "/creator/notifications"
-                ? "bg-[#EAA023] text-[#1C1715]"
-                : "bg-[#FFFDF9] text-[#1C1715] hover:bg-[#FFF4DD]"
-                }`}
+              className={`relative clay-btn p-2.5 transition-all ${
+                pathname === "/creator/notifications" ? "clay-btn-sunny" : "clay-btn-white"
+              }`}
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-[#881A20] text-[#FAF6EE] text-[10px] font-jetbrains font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border border-[#1C1715]">
+                <span className="absolute -top-1 -right-1 clay-btn-coral text-white text-[10px] font-jetbrains font-bold min-w-[19px] h-[19px] px-1 rounded-full flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}
@@ -212,9 +227,9 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
 
             <Link
               href="/creator/marketplace"
-              className="retro-btn bg-[#881A20] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-3.5 py-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#6E1318] transition-all flex items-center gap-1.5 whitespace-nowrap"
+              className="clay-btn clay-btn-coral font-spaceGrotesk font-bold text-xs px-4 py-2.5 flex items-center gap-1.5 whitespace-nowrap"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#EAA023]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#EFE1C4]" />
               <span>Browse Deals</span>
             </Link>
           </div>

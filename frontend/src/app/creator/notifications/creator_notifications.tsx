@@ -30,18 +30,18 @@ export default function CreatorNotificationsPage() {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Header Banner Card */}
-      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="clay-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#F9ECEC] border border-[#881A20]/30 font-jetbrains text-[11px] font-bold text-[#881A20]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full clay-pill bg-[#F1E2E0] font-jetbrains text-[11px] font-bold text-[#9B4A42]">
             <Bell className="w-3.5 h-3.5" />
-            <span>[LIVE_ALERTS] · {unreadCount} UNREAD</span>
+            <span>LIVE ALERTS · {unreadCount} UNREAD</span>
           </div>
 
-          <h2 className="font-bricolage font-extrabold text-3xl sm:text-4xl text-[#1C1715] tracking-tight">
+          <h2 className="font-bricolage font-extrabold text-3xl sm:text-4xl text-[#322C2A] tracking-tight">
             Notification Feed
           </h2>
 
-          <p className="text-xs sm:text-sm font-sans text-[#453E3B] max-w-xl leading-relaxed">
+          <p className="text-xs sm:text-sm font-sans text-[#615A55] max-w-xl leading-relaxed">
             Real-time brand timeline markers, daily compliance poll updates, and escrow payout unlock alerts.
           </p>
         </div>
@@ -51,16 +51,16 @@ export default function CreatorNotificationsPage() {
             <button
               type="button"
               onClick={markAllRead}
-              className="retro-btn bg-[#173020] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-4 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#0F2217] flex items-center gap-1.5"
+              className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-4 py-2.5 flex items-center gap-1.5"
             >
-              <CheckCheck className="w-4 h-4 text-emerald-400" />
+              <CheckCheck className="w-4 h-4 text-[#E5ECE8]" />
               <span>Mark all read</span>
             </button>
           )}
 
           <Link
             href="/creator/dashboard"
-            className="retro-btn bg-[#FFFDF9] text-[#1C1715] font-spaceGrotesk font-bold text-xs px-4 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#FAF6EE] flex items-center gap-1.5"
+            className="clay-btn clay-btn-white font-spaceGrotesk font-bold text-xs px-4 py-2.5 flex items-center gap-1.5"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Dashboard</span>
@@ -69,19 +69,19 @@ export default function CreatorNotificationsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#FFFDF9] border-2 border-[#1C1715] rounded-xl shadow-retro-sm font-jetbrains text-xs w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 clay-well rounded-full font-jetbrains text-xs w-fit">
         {FILTER_TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
+            className={`px-3.5 py-1.5 rounded-full font-bold transition-all ${
               filter === tab.key
-                ? "bg-[#EAA023] text-[#1C1715] border border-[#1C1715]"
-                : "text-[#766E6A] hover:text-[#1C1715]"
+                ? "clay-btn-sunny text-[#322C2A]"
+                : "text-[#756D67] hover:text-[#322C2A]"
             }`}
           >
-            [{tab.label}]
+            {tab.label}
           </button>
         ))}
       </div>
@@ -89,10 +89,10 @@ export default function CreatorNotificationsPage() {
       {/* Notifications List */}
       <div className="space-y-4">
         {visibleNotifications.length === 0 ? (
-          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-12 text-center shadow-retro space-y-3">
-            <Sparkles className="w-8 h-8 text-[#EAA023] mx-auto" />
-            <h3 className="font-bricolage font-bold text-xl text-[#1C1715]">No notifications here</h3>
-            <p className="font-jetbrains text-xs text-[#766E6A]">
+          <div className="clay-card p-12 text-center space-y-3">
+            <Sparkles className="w-8 h-8 text-[#C29E5E] mx-auto" />
+            <h3 className="font-bricolage font-bold text-xl text-[#322C2A]">No notifications here</h3>
+            <p className="font-jetbrains text-xs text-[#756D67]">
               You&apos;re all caught up for this filter.
             </p>
           </div>
@@ -100,35 +100,36 @@ export default function CreatorNotificationsPage() {
           visibleNotifications.map((item) => (
             <div
               key={item.id}
-              className={`p-5 rounded-retro-xl border-2 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                item.read
-                  ? "bg-[#FFFDF9]/80 border-[#1C1715]/25"
-                  : "bg-[#FFFDF9] border-[#1C1715] shadow-retro"
+              className={`p-5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                item.read ? "clay-well" : "clay-card"
               }`}
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
                   {!item.read && (
-                    <span className="w-2 h-2 rounded-full bg-[#881A20]" aria-label="Unread" />
+                    <span
+                      className="w-2.5 h-2.5 rounded-full clay-btn-coral"
+                      aria-label="Unread"
+                    />
                   )}
                   <span
-                    className={`font-bold px-2 py-0.5 rounded-full border ${
+                    className={`font-bold px-2.5 py-0.5 rounded-full clay-pill ${
                       item.type === "revision"
-                        ? "bg-rose-50 text-[#881A20] border-rose-300"
+                        ? "bg-[#F1E2E0] text-[#9B4A42]"
                         : item.type === "verify"
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                        ? "bg-[#E5ECE8] text-[#446656]"
                         : item.type === "payout"
-                        ? "bg-[#FFF4DD] text-[#B8780E] border-[#EAA023]"
-                        : "bg-[#E8F1EC] text-[#173020] border-[#173020]/30"
+                        ? "bg-[#EFE1C4] text-[#6B542D]"
+                        : "bg-[#E8E4F0] text-[#5D5475]"
                     }`}
                   >
-                    [{item.type.toUpperCase()}]
+                    {item.type.toUpperCase()}
                   </span>
-                  <span className="text-[#766E6A]">{item.time}</span>
+                  <span className="text-[#756D67]">{item.time}</span>
                 </div>
 
-                <h3 className="font-bricolage font-bold text-lg text-[#1C1715]">{item.title}</h3>
-                <p className="font-sans text-xs sm:text-sm text-[#453E3B] leading-relaxed">
+                <h3 className="font-bricolage font-bold text-lg text-[#322C2A]">{item.title}</h3>
+                <p className="font-sans text-xs sm:text-sm text-[#615A55] leading-relaxed">
                   {item.detail}
                 </p>
               </div>
@@ -138,7 +139,7 @@ export default function CreatorNotificationsPage() {
                   <button
                     type="button"
                     onClick={() => markAsRead(item.id)}
-                    className="px-3 py-2 rounded-xl border-2 border-[#1C1715]/25 bg-[#FAF6EE] hover:border-[#1C1715] font-jetbrains text-[11px] font-bold text-[#453E3B] transition-colors"
+                    className="clay-btn clay-btn-white px-3.5 py-2 font-jetbrains text-[11px] font-bold text-[#4D4463]"
                   >
                     Mark read
                   </button>
@@ -147,7 +148,7 @@ export default function CreatorNotificationsPage() {
                 <Link
                   href={item.href}
                   onClick={() => markAsRead(item.id)}
-                  className="retro-btn bg-[#881A20] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-4 py-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#6E1318] flex items-center gap-1.5"
+                  className="clay-btn clay-btn-coral font-spaceGrotesk font-bold text-xs px-4 py-2.5 flex items-center gap-1.5"
                 >
                   <span>{item.actionLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

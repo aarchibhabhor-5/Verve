@@ -4,15 +4,15 @@ interface CreatorSectionHeadingProps {
   title: string;
 }
 
-/** Shared editorial section header matching the Creator Dashboard theme. */
+/** Shared Toy Clay section heading matching the Creator Studio theme. */
 export default function CreatorSectionHeading({ title }: CreatorSectionHeadingProps) {
   return (
     <div className="flex items-center gap-3 px-0.5">
-      <span className="w-1.5 h-6 rounded-full bg-[#881A20] shrink-0" />
-      <h3 className="font-bricolage font-extrabold text-2xl sm:text-[26px] text-[#1C1715] tracking-tight leading-none">
+      <span className="w-3 h-7 rounded-full clay-btn-coral shrink-0" />
+      <h3 className="font-bricolage font-extrabold text-2xl sm:text-[26px] text-[#322C2A] tracking-tight leading-none">
         {title}
       </h3>
-      <span className="h-[2px] flex-1 bg-[#1C1715]/15 rounded-full" />
+      <span className="h-1.5 flex-1 clay-well rounded-full" />
     </div>
   );
 }

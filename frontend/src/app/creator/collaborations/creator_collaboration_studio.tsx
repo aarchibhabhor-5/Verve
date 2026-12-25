@@ -175,64 +175,64 @@ export default function CreatorCollaborationStudioPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/creator/dashboard"
-          className="inline-flex items-center gap-2 text-xs font-jetbrains font-bold text-[#1C1715] hover:text-[#881A20]"
+          className="clay-btn clay-btn-white inline-flex items-center gap-2 px-4 py-2 text-xs font-jetbrains font-bold text-[#322C2A]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Command Center</span>
         </Link>
 
         <div className="flex items-center gap-2 font-jetbrains text-[11px]">
-          <span className="px-2.5 py-1 rounded-full bg-[#FFFDF9] border border-[#1C1715]/30 text-[#453E3B]">
+          <span className="px-3 py-1 rounded-full clay-pill bg-white text-[#615A55]">
             {deal.brandName} · {deal.collabId}
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-[#173020] text-[#FAF6EE] font-bold">
+          <span className="px-3.5 py-1 rounded-full clay-btn-mint font-bold">
             {formatINR(deal.basePayoutPaise + deal.earnedBonusPaise)} Escrow
           </span>
         </div>
       </div>
 
       {/* Milestone Stepper Panel */}
-      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-lg space-y-5">
+      <div className="clay-card p-6 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <span className="font-jetbrains text-[11px] font-bold text-[#881A20]">
-              [SUBMISSION &amp; TRACKING_STUDIO] · {deal.deliverableSummary}
+            <span className="font-jetbrains text-[11px] font-bold text-[#A8544C]">
+              SUBMISSION &amp; TRACKING STUDIO · {deal.deliverableSummary}
             </span>
-            <h2 className="font-bricolage font-extrabold text-2xl sm:text-3xl text-[#1C1715] tracking-tight">
+            <h2 className="font-bricolage font-extrabold text-2xl sm:text-3xl text-[#322C2A] tracking-tight">
               {deal.campaignTitle}
             </h2>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFF4DD] border-2 border-[#1C1715] font-jetbrains text-xs font-bold text-[#1C1715]">
-            <Clock className="w-4 h-4 text-[#B8780E]" />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full clay-btn-sunny font-jetbrains text-xs font-bold whitespace-nowrap shrink-0">
+            <Clock className="w-4 h-4 text-[#5C4726] shrink-0" />
             <span>
               Day {deal.verifiedDaysCount}/{deal.requiredLiveDays} · {deal.nextAuditIn}
             </span>
           </div>
         </div>
 
-        {/* 5-Stage Milestone Stepper */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-2">
+        {/* 5-Stage Toy Clay Milestone Stepper */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
           {MILESTONES.map((step, idx) => {
             const done = idx < currentStepIdx;
             const current = idx === currentStepIdx;
             return (
               <div
                 key={step}
-                className={`p-3 rounded-xl border-2 text-xs font-jetbrains transition-colors ${
+                className={`p-3.5 text-xs font-jetbrains transition-all ${
                   done
-                    ? "bg-[#E8F1EC] border-[#173020] text-[#173020]"
+                    ? "clay-card-mint text-white !rounded-[20px]"
                     : current
-                    ? "bg-[#1C1715] border-[#1C1715] text-[#FAF6EE]"
-                    : "bg-[#FAF6EE] border-[#1C1715]/20 text-[#766E6A]"
+                    ? "clay-btn-plum text-white !rounded-[20px]"
+                    : "clay-well text-[#756D67] !rounded-[20px]"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-bold text-[10px]">STEP 0{idx + 1}</span>
                   {done ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#173020]" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#EBF2EE]" />
                   ) : current ? (
-                    <Sparkles className="w-3.5 h-3.5 text-[#EAA023]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#DEC392]" />
                   ) : null}
                 </div>
                 <p className="font-spaceGrotesk font-bold text-xs">{step}</p>
@@ -248,16 +248,18 @@ export default function CreatorCollaborationStudioPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Left 2 Cols */}
-          <div className="lg:col-span-2 bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 sm:p-6 shadow-retro space-y-4">
+          <div className="lg:col-span-2 clay-card p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Film className="w-4 h-4 text-[#881A20]" />
-                <h4 className="font-bricolage font-bold text-lg text-[#1C1715]">
+                <span className="w-8 h-8 rounded-2xl clay-btn-coral flex items-center justify-center">
+                  <Film className="w-4 h-4 text-white" />
+                </span>
+                <h4 className="font-bricolage font-bold text-lg text-[#322C2A]">
                   Draft Preview · Version v{activeDraft.version}
                 </h4>
               </div>
 
-              <div className="flex items-center gap-1.5 bg-[#FAF6EE] p-1 rounded-xl border border-[#1C1715]/25 font-jetbrains text-[11px]">
+              <div className="flex items-center gap-1.5 clay-well p-1.5 rounded-full font-jetbrains text-[11px]">
                 {drafts.map((ver) => (
                   <button
                     key={ver.version}
@@ -266,10 +268,10 @@ export default function CreatorCollaborationStudioPage() {
                       setActiveVersion(ver.version);
                       setCurrentSec(0);
                     }}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-colors ${
+                    className={`px-3 py-1 rounded-full font-bold transition-all ${
                       activeVersion === ver.version
-                        ? "bg-[#EAA023] text-[#1C1715] border border-[#1C1715]"
-                        : "text-[#766E6A] hover:text-[#1C1715]"
+                        ? "clay-btn-sunny text-[#322C2A]"
+                        : "text-[#756D67] hover:text-[#322C2A]"
                     }`}
                   >
                     v{ver.version}
@@ -278,24 +280,24 @@ export default function CreatorCollaborationStudioPage() {
               </div>
             </div>
 
-            {/* Video Canvas */}
-            <div className="relative aspect-video bg-[#1C1715] rounded-xl border-2 border-[#1C1715] overflow-hidden flex flex-col items-center justify-center text-[#FAF6EE] p-6">
-              <div className="text-center space-y-2">
-                <span className="px-3 py-1 rounded-full bg-[#2B2523] border border-[#EAA023]/40 font-jetbrains text-[11px] text-[#EAA023]">
-                  [DRAFT_V{activeDraft.version} · {activeDraft.fps} FPS · {activeDraft.status}]
+            {/* Video Canvas (Soft Matte Charcoal Clay Monitor) */}
+            <div className="relative aspect-video rounded-[24px] bg-gradient-to-br from-[#443D39] to-[#302B28] shadow-[inset_0_4px_10px_rgba(255,255,255,0.10),0_12px_22px_-6px_rgba(44,39,36,0.28)] overflow-hidden flex flex-col items-center justify-center text-[#FAF8F4] p-6">
+              <div className="text-center space-y-2.5">
+                <span className="inline-block px-3.5 py-1 rounded-full bg-white/15 font-jetbrains text-[11px] text-[#EFE1C4]">
+                  DRAFT V{activeDraft.version} · {activeDraft.fps} FPS · {activeDraft.status}
                 </span>
-                <p className="font-bricolage font-bold text-xl sm:text-2xl text-[#FAF6EE]">
+                <p className="font-bricolage font-bold text-xl sm:text-2xl text-white">
                   {deal.campaignTitle} (Preview Cut)
                 </p>
-                <p className="font-jetbrains text-xs text-[#FAF6EE]/75">
-                  Frame Timecode: <strong className="text-[#FAF6EE]">{formatTimecode(currentSec, activeDraft.fps)}</strong> /{" "}
+                <p className="font-jetbrains text-xs text-white/75">
+                  Frame Timecode: <strong className="text-white">{formatTimecode(currentSec, activeDraft.fps)}</strong> /{" "}
                   {formatTimecode(activeDraft.durationSec, activeDraft.fps)}
                 </p>
               </div>
             </div>
 
             {/* Custom Timeline Bar with Pinned Feedback Markers */}
-            <div className="bg-[#FAF6EE] p-4 rounded-xl border border-[#1C1715]/20 space-y-3">
+            <div className="clay-well p-4 space-y-3">
               <div className="relative h-6 flex items-center">
                 <input
                   type="range"
@@ -305,7 +307,7 @@ export default function CreatorCollaborationStudioPage() {
                   step={0.1}
                   value={currentSec}
                   onChange={(e) => setCurrentSec(Number(e.target.value))}
-                  className="w-full accent-[#173020] cursor-pointer"
+                  className="w-full accent-[#5D7E6D] cursor-pointer"
                 />
                 {activeDraft.comments.map((pin) => {
                   const leftPct = Math.min(96, Math.max(4, (pin.timestampSec / activeDraft.durationSec) * 100));
@@ -316,7 +318,7 @@ export default function CreatorCollaborationStudioPage() {
                       title={`@${pin.timecode}: ${pin.text}`}
                       onClick={() => setCurrentSec(pin.timestampSec)}
                       style={{ left: `${leftPct}%` }}
-                      className="absolute -top-1 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-[#881A20] border-2 border-[#FAF6EE] shadow hover:scale-125 transition-transform"
+                      className="absolute -top-1 -translate-x-1/2 w-4 h-4 rounded-full clay-btn-coral shadow hover:scale-125 transition-transform"
                     />
                   );
                 })}
@@ -327,15 +329,15 @@ export default function CreatorCollaborationStudioPage() {
                   <button
                     type="button"
                     onClick={() => stepFrame(-1)}
-                    className="p-2 rounded-lg bg-[#FFFDF9] border border-[#1C1715]/30 hover:border-[#1C1715]"
+                    className="clay-btn clay-btn-white p-2.5"
                     title="Previous Frame"
                   >
-                    <SkipBack className="w-3.5 h-3.5 text-[#1C1715]" />
+                    <SkipBack className="w-3.5 h-3.5 text-[#322C2A]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsPlaying((p) => !p)}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#173020] text-[#FAF6EE] font-jetbrains font-bold text-xs border border-[#1C1715] flex items-center gap-1.5"
+                    className="clay-btn clay-btn-mint font-jetbrains font-bold text-xs px-4 py-2 flex items-center gap-1.5"
                   >
                     {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     <span>{isPlaying ? "Pause" : "Play"}</span>
@@ -343,30 +345,30 @@ export default function CreatorCollaborationStudioPage() {
                   <button
                     type="button"
                     onClick={() => stepFrame(1)}
-                    className="p-2 rounded-lg bg-[#FFFDF9] border border-[#1C1715]/30 hover:border-[#1C1715]"
+                    className="clay-btn clay-btn-white p-2.5"
                     title="Next Frame"
                   >
-                    <SkipForward className="w-3.5 h-3.5 text-[#1C1715]" />
+                    <SkipForward className="w-3.5 h-3.5 text-[#322C2A]" />
                   </button>
                 </div>
 
-                <span className="font-jetbrains text-[11px] text-[#766E6A]">
-                  Click a crimson timeline dot or note to seek exact frame
+                <span className="font-jetbrains text-[11px] text-[#756D67]">
+                  Click a coral timeline dot or note to seek exact frame
                 </span>
               </div>
             </div>
 
             {/* Drag & Drop MP4 Presigned Upload */}
-            <div className="border-2 border-dashed border-[#173020] bg-[#E8F1EC]/50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="clay-well p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#173020] text-[#FAF6EE] flex items-center justify-center shrink-0">
-                  <UploadCloud className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-2xl clay-btn-mint flex items-center justify-center shrink-0">
+                  <UploadCloud className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <p className="font-spaceGrotesk font-bold text-xs text-[#1C1715]">
+                  <p className="font-spaceGrotesk font-bold text-xs text-[#322C2A]">
                     Upload Revised Cut (.mp4 via direct R2 presigned URL)
                   </p>
-                  <p className="font-jetbrains text-[10px] text-[#766E6A]">
+                  <p className="font-jetbrains text-[10px] text-[#756D67]">
                     {uploadProgress !== null
                       ? `Uploading ${uploadFileName} · ${uploadProgress}%`
                       : "Drag & drop or upload Draft v" + (drafts.length + 1)}
@@ -374,7 +376,7 @@ export default function CreatorCollaborationStudioPage() {
                 </div>
               </div>
 
-              <label className="cursor-pointer retro-btn bg-[#173020] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-4 py-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#0F2217] shrink-0 text-center">
+              <label className="cursor-pointer clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-4 py-2.5 shrink-0 text-center">
                 <span>Upload Draft v{drafts.length + 1}</span>
                 <input
                   type="file"
@@ -389,9 +391,9 @@ export default function CreatorCollaborationStudioPage() {
             </div>
 
             {uploadProgress !== null && (
-              <div className="w-full h-2.5 bg-[#FAF6EE] border border-[#1C1715] rounded-full overflow-hidden">
+              <div className="w-full h-3.5 clay-progress-track overflow-hidden p-0.5">
                 <div
-                  className="h-full bg-[#173020] transition-all duration-200"
+                  className="h-full clay-progress-fill-mint transition-all duration-200"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -399,18 +401,18 @@ export default function CreatorCollaborationStudioPage() {
           </div>
 
           {/* Right 1 Col */}
-          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro space-y-3">
-            <div className="flex items-center justify-between border-b border-[#1C1715]/15 pb-2.5">
-              <h4 className="font-bricolage font-bold text-lg text-[#1C1715]">
+          <div className="clay-card p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-[#E4DFD6] pb-2.5">
+              <h4 className="font-bricolage font-bold text-lg text-[#322C2A]">
                 Timeline Notes (v{activeDraft.version})
               </h4>
-              <span className="font-jetbrains text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F9ECEC] text-[#881A20] border border-[#881A20]/30">
+              <span className="font-jetbrains text-[10px] font-bold px-2.5 py-0.5 rounded-full clay-pill bg-[#F1E2E0] text-[#9B4A42]">
                 {activeDraft.comments.length} pins
               </span>
             </div>
 
             {activeDraft.comments.length === 0 ? (
-              <p className="text-xs font-jetbrains text-[#766E6A] py-4 text-center">
+              <p className="text-xs font-jetbrains text-[#756D67] py-4 text-center">
                 No revision pins on v{activeDraft.version}. Brand review pending.
               </p>
             ) : (
@@ -420,18 +422,18 @@ export default function CreatorCollaborationStudioPage() {
                     key={pin.id}
                     type="button"
                     onClick={() => setCurrentSec(pin.timestampSec)}
-                    className="w-full text-left p-3 rounded-xl bg-[#FAF6EE] border border-[#1C1715]/20 hover:border-[#881A20] transition-colors space-y-1.5"
+                    className="w-full text-left p-3.5 clay-well hover:scale-[1.01] transition-transform space-y-1.5"
                   >
                     <div className="flex items-center justify-between font-jetbrains text-[10px]">
-                      <span className="px-2 py-0.5 rounded bg-[#1C1715] text-[#EAA023] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full clay-btn-sunny font-bold">
                         @{pin.timecode}
                       </span>
-                      <span className={pin.resolved ? "text-[#173020] font-bold" : "text-[#881A20] font-bold"}>
+                      <span className={pin.resolved ? "text-[#446656] font-bold" : "text-[#A8544C] font-bold"}>
                         {pin.resolved ? "RESOLVED ✓" : "ACTION DUE"}
                       </span>
                     </div>
-                    <p className="text-xs font-sans font-semibold text-[#1C1715]">{pin.text}</p>
-                    <p className="text-[10px] font-jetbrains text-[#766E6A]">
+                    <p className="text-xs font-sans font-semibold text-[#322C2A]">{pin.text}</p>
+                    <p className="text-[10px] font-jetbrains text-[#756D67]">
                       {pin.author} · {pin.role}
                     </p>
                   </button>
@@ -448,11 +450,13 @@ export default function CreatorCollaborationStudioPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* Tracking Link Generator */}
-          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
+          <div className="clay-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-[#173020]" />
-                <h4 className="font-bricolage font-bold text-xl text-[#1C1715]">
+                <span className="w-8 h-8 rounded-2xl clay-btn-mint flex items-center justify-center">
+                  <Link2 className="w-4 h-4 text-white" />
+                </span>
+                <h4 className="font-bricolage font-bold text-xl text-[#322C2A]">
                   Attribution Tracking Link
                 </h4>
               </div>
@@ -460,18 +464,18 @@ export default function CreatorCollaborationStudioPage() {
                 <button
                   type="button"
                   onClick={() => setTrackingGenerated(true)}
-                  className="retro-btn bg-[#173020] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-3.5 py-1.5 rounded-xl border-2 border-[#1C1715]"
+                  className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-4 py-2"
                 >
                   Generate Link
                 </button>
               )}
             </div>
 
-            <div className="space-y-3 bg-[#FAF6EE] p-4 rounded-xl border border-[#1C1715]/20">
+            <div className="space-y-3 clay-well p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-jetbrains uppercase text-[#766E6A]">Short URL</span>
-                  <p className="font-jetbrains text-xs font-bold text-[#1C1715] truncate">
+                  <span className="text-[10px] font-jetbrains uppercase text-[#756D67]">Short URL</span>
+                  <p className="font-jetbrains text-xs font-bold text-[#322C2A] truncate">
                     {trackingGenerated ? trackingUrl : "Click Generate Link to create short URL"}
                   </p>
                 </div>
@@ -479,25 +483,25 @@ export default function CreatorCollaborationStudioPage() {
                   <button
                     type="button"
                     onClick={() => handleCopy(trackingUrl, "short")}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#FFFDF9] border border-[#1C1715]/30 font-jetbrains text-[10px] font-bold flex items-center gap-1 shrink-0"
+                    className="clay-btn clay-btn-white px-3 py-1.5 font-jetbrains text-[10px] font-bold flex items-center gap-1 shrink-0"
                   >
-                    {copiedUrlType === "short" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                    {copiedUrlType === "short" ? <Check className="w-3 h-3 text-[#5D7E6D]" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedUrlType === "short" ? "Copied" : "Copy"}</span>
                   </button>
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#1C1715]/15">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#DCD6CC]">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-jetbrains uppercase text-[#766E6A]">Full UTM Destination</span>
-                  <p className="font-jetbrains text-[11px] text-[#766E6A] truncate">{utmUrl}</p>
+                  <span className="text-[10px] font-jetbrains uppercase text-[#756D67]">Full UTM Destination</span>
+                  <p className="font-jetbrains text-[11px] text-[#756D67] truncate">{utmUrl}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopy(utmUrl, "utm")}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#FFFDF9] border border-[#1C1715]/30 font-jetbrains text-[10px] font-bold flex items-center gap-1 shrink-0"
+                  className="clay-btn clay-btn-white px-3 py-1.5 font-jetbrains text-[10px] font-bold flex items-center gap-1 shrink-0"
                 >
-                    {copiedUrlType === "utm" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                  {copiedUrlType === "utm" ? <Check className="w-3 h-3 text-[#5D7E6D]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedUrlType === "utm" ? "Copied" : "UTM"}</span>
                 </button>
               </div>
@@ -505,10 +509,12 @@ export default function CreatorCollaborationStudioPage() {
           </div>
 
           {/* Live Post URL & Monitoring Log */}
-          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4">
+          <div className="clay-card p-6 space-y-4">
             <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[#EAA023]" />
-              <h4 className="font-bricolage font-bold text-xl text-[#1C1715]">
+              <span className="w-8 h-8 rounded-2xl clay-btn-sunny flex items-center justify-center">
+                <Globe className="w-4 h-4 text-[#5C4726]" />
+              </span>
+              <h4 className="font-bricolage font-bold text-xl text-[#322C2A]">
                 Live Post URL &amp; Compliance Log
               </h4>
             </div>
@@ -525,19 +531,19 @@ export default function CreatorCollaborationStudioPage() {
                       ? "https://youtube.com/shorts/..."
                       : "Unlocks when draft reaches APPROVED_TO_POST"
                   }
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] text-xs font-jetbrains text-[#1C1715] disabled:opacity-60"
+                  className="clay-input flex-1 px-3.5 py-2.5 text-xs font-jetbrains text-[#322C2A] disabled:opacity-60"
                 />
                 <button
                   type="submit"
                   disabled={deal.status !== "APPROVED_TO_POST"}
-                  className="retro-btn bg-[#881A20] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-4 py-2 rounded-xl border-2 border-[#1C1715] disabled:opacity-50"
+                  className="clay-btn clay-btn-coral font-spaceGrotesk font-bold text-xs px-4 py-2.5 disabled:opacity-50"
                 >
                   Submit Live Post
                 </button>
               </div>
 
               {livePostError && (
-                <div className="flex items-center gap-1.5 text-[11px] font-jetbrains text-[#881A20] font-bold">
+                <div className="flex items-center gap-1.5 text-[11px] font-jetbrains text-[#A8544C] font-bold">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   <span>{livePostError}</span>
                 </div>
@@ -545,32 +551,32 @@ export default function CreatorCollaborationStudioPage() {
             </form>
 
             {/* Watchdog Audit Log */}
-            <div className="space-y-2 pt-2 border-t border-[#1C1715]/15">
+            <div className="space-y-2.5 pt-2 border-t border-[#E4DFD6]">
               {auditLogs.length === 0 ? (
-                <p className="text-xs font-jetbrains text-[#766E6A]">
+                <p className="text-xs font-jetbrains text-[#756D67]">
                   Daily compliance watchdog pings appear here once your live URL is submitted.
                 </p>
               ) : (
                 auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="bg-[#FAF6EE] p-3 rounded-xl border border-[#1C1715]/20 space-y-1"
+                    className="clay-well p-3.5 space-y-1.5"
                   >
                     <div className="flex items-center justify-between font-jetbrains text-[11px]">
-                      <span className="font-bold text-[#173020] flex items-center gap-1">
+                      <span className="font-bold text-[#446656] flex items-center gap-1">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         {log.dayLabel}
                       </span>
-                      <span className="text-[#766E6A]">{log.timestamp}</span>
+                      <span className="text-[#756D67]">{log.timestamp}</span>
                     </div>
-                    <p className="text-[11px] font-jetbrains text-[#1C1715] font-bold">
+                    <p className="text-[11px] font-jetbrains text-[#322C2A] font-bold">
                       {log.httpStatus}
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
                       {log.checksPassed.map((chk) => (
                         <span
                           key={chk}
-                          className="text-[10px] font-jetbrains px-2 py-0.5 rounded bg-[#E8F1EC] text-[#173020] border border-[#173020]/30"
+                          className="text-[10px] font-jetbrains px-2.5 py-0.5 rounded-full clay-pill bg-[#E5ECE8] text-[#446656]"
                         >
                           ✓ {chk}
                         </span>

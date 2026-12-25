@@ -91,24 +91,24 @@ export default function CreatorEarningsPage() {
   return (
     <div className="space-y-7 max-w-7xl mx-auto">
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#1C1715] text-[#FAF6EE] border-2 border-[#EAA023] shadow-retro-lg px-4 py-3 rounded-xl flex items-center gap-2 font-jetbrains text-xs">
-          <Sparkles className="w-4 h-4 text-[#EAA023]" />
+        <div className="fixed bottom-6 right-6 z-50 clay-btn-plum text-white px-5 py-3.5 rounded-full flex items-center gap-2 font-jetbrains text-xs">
+          <Sparkles className="w-4 h-4 text-[#DEC392]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Totals Banner + Quick Settle */}
-      <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 sm:p-8 shadow-retro-lg space-y-5">
+      <div className="clay-card p-6 sm:p-8 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#E8F1EC] border border-[#173020]/30 font-jetbrains text-[11px] font-bold text-[#173020]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full clay-pill bg-[#E5ECE8] font-jetbrains text-[11px] font-bold text-[#446656]">
               <FileCheck2 className="w-3.5 h-3.5" />
-              <span>[SEC_194J · AUTOMATED ESCROW LEDGER]</span>
+              <span>SEC 194J · AUTOMATED ESCROW LEDGER</span>
             </div>
-            <h2 className="font-bricolage font-extrabold text-2xl sm:text-[30px] text-[#1C1715] tracking-tight">
+            <h2 className="font-bricolage font-extrabold text-2xl sm:text-[30px] text-[#322C2A] tracking-tight">
               Creator Earnings &amp; Tax Deductions
             </h2>
-            <p className="text-xs sm:text-sm font-sans text-[#453E3B] max-w-2xl">
+            <p className="text-xs sm:text-sm font-sans text-[#615A55] max-w-2xl">
               Track locked reserves, projected CPC bonuses, and download 10% TDS certificates per campaign.
             </p>
           </div>
@@ -116,43 +116,43 @@ export default function CreatorEarningsPage() {
           <button
             type="button"
             onClick={handleWithdrawUnlocked}
-            className="retro-btn bg-[#173020] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-5 py-3 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#0F2217] flex items-center gap-2 shrink-0"
+            className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-5 py-3 flex items-center gap-2 shrink-0"
           >
-            <Banknote className="w-4 h-4 text-emerald-400" />
+            <Banknote className="w-4 h-4 text-[#E5ECE8]" />
             <span>{unlockedTotal > 0 ? `Withdraw ${formatINR(unlockedTotal)} →` : "All Unlocked Settled ✓"}</span>
           </button>
         </div>
 
         {/* 3 Totals Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-          <div className="bg-[#FAF6EE] border-2 border-[#1C1715] rounded-xl p-4 shadow-retro-sm">
-            <span className="font-jetbrains text-[10px] font-bold text-[#766E6A]">
-              [ESCROW_LOCKED (NET)]
+          <div className="clay-well p-4">
+            <span className="font-jetbrains text-[10px] font-bold text-[#756D67]">
+              ESCROW LOCKED (NET)
             </span>
-            <p className="font-syne font-black text-2xl text-[#1C1715] tabular-nums mt-1">
+            <p className="font-syne font-black text-2xl text-[#322C2A] tabular-nums mt-1">
               {formatINR(lockedTotal)}
             </p>
-            <p className="text-[11px] font-sans text-[#766E6A]">Pending audit completion</p>
+            <p className="text-[11px] font-sans text-[#756D67]">Pending audit completion</p>
           </div>
 
-          <div className="bg-[#173020] text-[#FAF6EE] border-2 border-[#1C1715] rounded-xl p-4 shadow-retro-sm">
-            <span className="font-jetbrains text-[10px] font-bold text-emerald-300">
-              [UNLOCKED_READY]
+          <div className="clay-card-mint text-white p-4">
+            <span className="font-jetbrains text-[10px] font-bold text-[#EBF2EE]">
+              UNLOCKED READY
             </span>
             <p className="font-syne font-black text-2xl tabular-nums mt-1">
               {formatINR(unlockedTotal)}
             </p>
-            <p className="text-[11px] font-sans text-[#FAF6EE]/80">Available for instant UPI payout</p>
+            <p className="text-[11px] font-sans text-white/90">Available for instant UPI payout</p>
           </div>
 
-          <div className="bg-[#FFF4DD] border-2 border-[#1C1715] rounded-xl p-4 shadow-retro-sm">
-            <span className="font-jetbrains text-[10px] font-bold text-[#B8780E]">
-              [PAID_TO_BANK/UPI]
+          <div className="clay-card-sunny text-[#322C2A] p-4">
+            <span className="font-jetbrains text-[10px] font-bold text-[#5C4726]">
+              PAID TO BANK / UPI
             </span>
-            <p className="font-syne font-black text-2xl text-[#1C1715] tabular-nums mt-1">
+            <p className="font-syne font-black text-2xl text-[#322C2A] tabular-nums mt-1">
               {formatINR(paidTotal)}
             </p>
-            <p className="text-[11px] font-sans text-[#453E3B]">Credited post 10% TDS</p>
+            <p className="text-[11px] font-sans text-[#4C3812]">Credited post 10% TDS</p>
           </div>
         </div>
       </div>
@@ -173,30 +173,30 @@ export default function CreatorEarningsPage() {
             return (
               <div
                 key={deal.id}
-                className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro space-y-4"
+                className="clay-card p-6 space-y-4"
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[10px] mb-1">
-                      <span className="px-2 py-0.5 rounded bg-[#1C1715] text-[#FAF6EE] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full clay-btn-plum font-bold">
                         {deal.brandName}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#FAF6EE] border border-[#1C1715]/25 font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full clay-pill bg-[#F4EEFC] font-bold text-[#322C2A]">
                         {deal.invoiceNumber}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full font-bold border ${
+                        className={`px-2.5 py-0.5 rounded-full clay-pill font-bold ${
                           payRecord.state === "PAID"
-                            ? "bg-[#173020] text-[#FAF6EE] border-[#173020]"
+                            ? "clay-btn-mint text-white"
                             : payRecord.state === "UNLOCKED"
-                            ? "bg-[#E8F1EC] text-[#173020] border-[#173020]/30"
-                            : "bg-[#FFF4DD] text-[#B8780E] border-[#EAA023]"
+                            ? "bg-[#E5ECE8] text-[#446656]"
+                            : "bg-[#EFE1C4] text-[#6B542D]"
                         }`}
                       >
-                        [{payRecord.state}]
+                        {payRecord.state.replace(/_/g, " ")}
                       </span>
                     </div>
-                    <h4 className="font-bricolage font-bold text-xl text-[#1C1715]">
+                    <h4 className="font-bricolage font-bold text-xl text-[#322C2A]">
                       {deal.campaignTitle}
                     </h4>
                   </div>
@@ -205,14 +205,14 @@ export default function CreatorEarningsPage() {
                     <button
                       type="button"
                       onClick={() => setReceiptModal(payRecord)}
-                      className="px-3 py-2 rounded-xl bg-[#FAF6EE] border-2 border-[#1C1715] font-spaceGrotesk font-bold text-xs text-[#1C1715] hover:bg-[#EFE8DA]"
+                      className="clay-btn clay-btn-white px-4 py-2 font-spaceGrotesk font-bold text-xs text-[#322C2A]"
                     >
                       Inspect Invoice
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDownloadPdfSummary(payRecord)}
-                      className="retro-btn bg-[#881A20] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-3.5 py-2 rounded-xl border-2 border-[#1C1715] shadow-retro-sm hover:bg-[#6E1318] flex items-center gap-1.5"
+                      className="clay-btn clay-btn-coral font-spaceGrotesk font-bold text-xs px-4 py-2 flex items-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download TDS Receipt</span>
@@ -221,16 +221,16 @@ export default function CreatorEarningsPage() {
                 </div>
 
                 {/* Milestone Stepper */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {EARNINGS_STEPS.map((label, idx) => {
                     const reached = idx <= activeStep;
                     return (
                       <div
                         key={label}
-                        className={`px-3 py-2 rounded-xl border font-jetbrains text-[11px] flex items-center justify-between ${
+                        className={`px-3.5 py-2.5 rounded-[16px] font-jetbrains text-[11px] flex items-center justify-between ${
                           reached
-                            ? "bg-[#E8F1EC] border-[#173020] text-[#173020] font-bold"
-                            : "bg-[#FAF6EE] border-[#1C1715]/20 text-[#766E6A]"
+                            ? "clay-pill bg-[#E5ECE8] text-[#446656] font-bold"
+                            : "clay-well text-[#756D67]"
                         }`}
                       >
                         <span>{label}</span>
@@ -241,38 +241,38 @@ export default function CreatorEarningsPage() {
                 </div>
 
                 {/* Projected CPC Bonus + Net Payout Strip */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#FAF6EE] p-4 rounded-xl border border-[#1C1715]/20 text-xs font-jetbrains">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 clay-well p-4 text-xs font-jetbrains">
                   <div>
-                    <span className="text-[10px] text-[#766E6A]">GROSS + 10% TDS</span>
-                    <p className="font-bold text-[#1C1715]">
+                    <span className="text-[10px] text-[#756D67]">GROSS + 10% TDS</span>
+                    <p className="font-bold text-[#322C2A]">
                       {formatINR(payRecord.grossPaise)} (-{formatINR(payRecord.tdsPaise)} TDS)
                     </p>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#766E6A]">NET PAYOUT</span>
-                    <p className="font-syne font-black text-base text-[#173020] tabular-nums">
+                    <span className="text-[10px] text-[#756D67]">NET PAYOUT</span>
+                    <p className="font-syne font-black text-base text-[#446656] tabular-nums">
                       {formatINR(payRecord.netPaise)}
                     </p>
                   </div>
                   <div>
                     {deal.cpcRatePaise > 0 ? (
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
                         <div className="flex justify-between text-[10px]">
-                          <span className="text-[#173020] font-bold flex items-center gap-1">
+                          <span className="text-[#446656] font-bold flex items-center gap-1">
                             <TrendingUp className="w-3 h-3" /> CPC Bonus ({deal.uniqueClicks} clicks)
                           </span>
                           <span>{cpcPct}% of cap</span>
                         </div>
-                        <div className="w-full h-2 bg-[#FFFDF9] rounded-full border border-[#1C1715]/40 overflow-hidden">
-                          <div className="h-full bg-[#EAA023]" style={{ width: `${cpcPct}%` }} />
+                        <div className="w-full h-3 clay-progress-track overflow-hidden p-0.5">
+                          <div className="h-full clay-progress-fill-sunny" style={{ width: `${cpcPct}%` }} />
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between h-full">
-                        <span className="text-[#766E6A] text-[11px]">{payRecord.etaLabel}</span>
+                      <div className="flex items-center justify-between gap-3 h-full">
+                        <span className="text-[#756D67] text-[11px]">{payRecord.etaLabel}</span>
                         <Link
                           href={`/creator/collaborations/${deal.collabId}`}
-                          className="text-[#881A20] font-bold hover:underline"
+                          className="text-[#A8544C] font-bold hover:underline whitespace-nowrap shrink-0"
                         >
                           Studio →
                         </Link>
@@ -288,14 +288,14 @@ export default function CreatorEarningsPage() {
 
       {/* Receipt Preview Modal */}
       {receiptModal && (
-        <div className="fixed inset-0 z-50 bg-[#1C1715]/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-6 shadow-retro-xl max-w-md w-full space-y-4">
-            <div className="flex items-start justify-between border-b-2 border-[#1C1715] pb-3">
+        <div className="fixed inset-0 z-50 bg-[#322C2A]/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="clay-card p-6 max-w-md w-full space-y-4">
+            <div className="flex items-start justify-between border-b border-[#E4DFD6] pb-3">
               <div>
-                <span className="text-[10px] font-jetbrains font-bold text-[#173020]">
+                <span className="text-[10px] font-jetbrains font-bold text-[#446656]">
                   SEC 194J · STATUTORY TDS RECEIPT
                 </span>
-                <h4 className="font-bricolage font-extrabold text-2xl text-[#1C1715]">
+                <h4 className="font-bricolage font-extrabold text-2xl text-[#322C2A]">
                   {receiptModal.invoiceNumber}
                 </h4>
               </div>
@@ -303,40 +303,40 @@ export default function CreatorEarningsPage() {
                 type="button"
                 onClick={() => setReceiptModal(null)}
                 aria-label="Close modal"
-                className="p-1.5 rounded-lg border border-[#1C1715]/20 hover:border-[#1C1715]"
+                className="clay-btn clay-btn-white p-2"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-2 text-xs font-jetbrains bg-[#FAF6EE] p-4 rounded-xl border border-[#1C1715]/15">
+            <div className="space-y-2 text-xs font-jetbrains clay-well p-4">
               <div className="flex justify-between">
-                <span className="text-[#766E6A]">Brand:</span>
-                <span className="font-bold">{receiptModal.brandName}</span>
+                <span className="text-[#756D67]">Brand:</span>
+                <span className="font-bold text-[#322C2A]">{receiptModal.brandName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#766E6A]">Gross Fee:</span>
+                <span className="text-[#756D67]">Gross Fee:</span>
                 <span>{formatINR(receiptModal.grossPaise)}</span>
               </div>
-              <div className="flex justify-between text-[#881A20]">
+              <div className="flex justify-between text-[#A8544C]">
                 <span>10% TDS Deducted:</span>
                 <span>-{formatINR(receiptModal.tdsPaise)}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#1C1715]/15 font-bold text-sm text-[#173020]">
+              <div className="flex justify-between pt-2 border-t border-[#DCD6CC] font-bold text-sm text-[#446656]">
                 <span>Net Payable:</span>
                 <span>{formatINR(receiptModal.netPaise)}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <span className="inline-flex items-center gap-1 text-[10px] font-jetbrains text-[#766E6A]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#173020]" />
+              <span className="inline-flex items-center gap-1 text-[10px] font-jetbrains text-[#756D67]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#5D7E6D]" />
                 {receiptModal.payoutChannel}
               </span>
               <button
                 type="button"
                 onClick={() => handleDownloadPdfSummary(receiptModal)}
-                className="retro-btn bg-[#173020] text-[#FAF6EE] font-spaceGrotesk font-bold text-xs px-4 py-2 rounded-xl border-2 border-[#1C1715]"
+                className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-5 py-2.5"
               >
                 Download Receipt
               </button>
