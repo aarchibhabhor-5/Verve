@@ -45,8 +45,8 @@ export default function CreatorLoginForm() {
   return (
     <div className="clay-card-coral text-white p-6 sm:p-8 space-y-6">
       <div className="space-y-2.5">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full clay-btn-sunny text-[11px] font-jetbrains font-bold text-[#322C2A]">
-          <Sparkles className="w-3.5 h-3.5 text-[#5C4726]" />
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full clay-btn-sunny text-[11px] font-jetbrains font-bold text-[#1C1715]">
+          <Sparkles className="w-3.5 h-3.5 text-[#7A4900]" />
           <span>CREATOR AUTH · CREATOR STUDIO</span>
         </div>
 
@@ -66,7 +66,7 @@ export default function CreatorLoginForm() {
           onClick={() => setAuthMode("signin")}
           className={`py-2.5 px-3 rounded-full font-bold flex items-center justify-center gap-1.5 transition-all ${
             authMode === "signin"
-              ? "clay-btn-sunny text-[#322C2A]"
+              ? "clay-btn-sunny text-[#1C1715]"
               : "text-white/85 hover:text-white"
           }`}
         >
@@ -77,7 +77,7 @@ export default function CreatorLoginForm() {
           onClick={() => setAuthMode("signup")}
           className={`py-2.5 px-3 rounded-full font-bold flex items-center justify-center gap-1.5 transition-all ${
             authMode === "signup"
-              ? "clay-btn-sunny text-[#322C2A]"
+              ? "clay-btn-sunny text-[#1C1715]"
               : "text-white/85 hover:text-white"
           }`}
         >
@@ -96,7 +96,7 @@ export default function CreatorLoginForm() {
               Creator Email
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#7C746E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="creator-login-email"
                 type="email"
@@ -104,7 +104,7 @@ export default function CreatorLoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@creators.in"
-                className="clay-input w-full pl-10 pr-4 py-3 font-jetbrains text-xs text-[#322C2A] placeholder:text-[#8E84A6]"
+                className="clay-input w-full pl-10 pr-4 py-3 font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A]"
               />
             </div>
           </div>
@@ -120,7 +120,7 @@ export default function CreatorLoginForm() {
               <span className="text-white/80">Demo pre-filled</span>
             </div>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#7C746E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="creator-login-password"
                 type={showPassword ? "text" : "password"}
@@ -128,13 +128,13 @@ export default function CreatorLoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="clay-input w-full pl-10 pr-10 py-3 font-jetbrains text-xs text-[#322C2A] placeholder:text-[#8E84A6]"
+                className="clay-input w-full pl-10 pr-10 py-3 font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="p-1 text-[#7C746E] hover:text-[#322C2A] absolute right-3 top-1/2 -translate-y-1/2"
+                className="p-1 text-[#766E6A] hover:text-[#1C1715] absolute right-3 top-1/2 -translate-y-1/2"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -147,7 +147,7 @@ export default function CreatorLoginForm() {
             className="clay-btn clay-btn-sunny w-full py-3.5 px-5 font-spaceGrotesk font-bold text-xs uppercase flex items-center justify-center gap-2"
           >
             <span>{submitting ? "Entering Studio..." : "Login to Creator Dashboard"}</span>
-            <ArrowRight className="w-4 h-4 text-[#961622]" />
+            <ArrowRight className="w-4 h-4 text-[#881A20]" />
           </button>
         </form>
       ) : (
@@ -162,7 +162,7 @@ export default function CreatorLoginForm() {
                 Your Full Name
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-[#7C746E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="creator-signup-name"
                   type="text"
@@ -170,7 +170,7 @@ export default function CreatorLoginForm() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Aarchi Bhabhor"
-                  className="clay-input w-full pl-9 pr-3 py-2.5 font-sans text-xs text-[#322C2A] placeholder:text-[#8E84A6]"
+                  className="clay-input w-full pl-9 pr-3 py-2.5 font-sans text-xs text-[#1C1715] placeholder:text-[#766E6A]"
                 />
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function CreatorLoginForm() {
                 Creator Handle
               </label>
               <div className="relative">
-                <AtSign className="w-4 h-4 text-[#7C746E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <AtSign className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="creator-signup-handle"
                   type="text"
@@ -191,7 +191,7 @@ export default function CreatorLoginForm() {
                   value={handle}
                   onChange={(e) => setHandle(e.target.value)}
                   placeholder="@aarchicreates"
-                  className="clay-input w-full pl-9 pr-3 py-2.5 font-jetbrains text-xs text-[#322C2A] placeholder:text-[#8E84A6]"
+                  className="clay-input w-full pl-9 pr-3 py-2.5 font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A]"
                 />
               </div>
             </div>
@@ -207,7 +207,7 @@ export default function CreatorLoginForm() {
                 Creator Email
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#7C746E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="creator-signup-email"
                   type="email"
@@ -215,7 +215,7 @@ export default function CreatorLoginForm() {
                   value={signupEmail}
                   onChange={(e) => setSignupEmail(e.target.value)}
                   placeholder="you@creators.in"
-                  className="clay-input w-full pl-9 pr-3 py-2.5 font-jetbrains text-xs text-[#322C2A] placeholder:text-[#8E84A6]"
+                  className="clay-input w-full pl-9 pr-3 py-2.5 font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A]"
                 />
               </div>
             </div>
@@ -231,7 +231,7 @@ export default function CreatorLoginForm() {
                 id="creator-signup-niche"
                 value={primaryNiche}
                 onChange={(e) => setPrimaryNiche(e.target.value)}
-                className="clay-input w-full px-3 py-2.5 font-jetbrains text-xs font-bold text-[#322C2A]"
+                className="clay-input w-full px-3 py-2.5 font-jetbrains text-xs font-bold text-[#1C1715]"
               >
                 <option>Skincare</option>
                 <option>Lifestyle</option>
@@ -251,7 +251,7 @@ export default function CreatorLoginForm() {
               Create Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#7C746E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="creator-signup-password"
                 type={showSignupPassword ? "text" : "password"}
@@ -260,13 +260,13 @@ export default function CreatorLoginForm() {
                 value={signupPassword}
                 onChange={(e) => setSignupPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="clay-input w-full pl-10 pr-10 py-2.5 font-jetbrains text-xs text-[#322C2A] placeholder:text-[#8E84A6]"
+                className="clay-input w-full pl-10 pr-10 py-2.5 font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A]"
               />
               <button
                 type="button"
                 onClick={() => setShowSignupPassword((prev) => !prev)}
                 aria-label={showSignupPassword ? "Hide password" : "Show password"}
-                className="p-1 text-[#7C746E] hover:text-[#322C2A] absolute right-3 top-1/2 -translate-y-1/2"
+                className="p-1 text-[#766E6A] hover:text-[#1C1715] absolute right-3 top-1/2 -translate-y-1/2"
               >
                 {showSignupPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -279,14 +279,14 @@ export default function CreatorLoginForm() {
             className="clay-btn clay-btn-mint w-full py-3.5 px-5 font-spaceGrotesk font-bold text-xs uppercase flex items-center justify-center gap-2"
           >
             <span>{submitting ? "Creating Studio..." : "Create Creator Account"}</span>
-            <ArrowRight className="w-4 h-4 text-[#EFE1C4]" />
+            <ArrowRight className="w-4 h-4 text-[#F7BE54]" />
           </button>
         </form>
       )}
 
       <div className="pt-3 border-t border-white/25 flex items-center justify-between text-[11px] font-jetbrains text-white/85">
         <span>Frontend preview · No backend needed</span>
-        <Link href="/creator/dashboard" className="font-bold text-[#EFE1C4] hover:underline">
+        <Link href="/creator/dashboard" className="font-bold text-[#F7BE54] hover:underline">
           Direct Dashboard →
         </Link>
       </div>

@@ -64,7 +64,7 @@ export default function CreatorProfilePage() {
     <div className="space-y-7 max-w-6xl mx-auto">
       {savedToast && (
         <div className="fixed bottom-6 right-6 z-50 clay-btn-plum text-white px-5 py-3.5 rounded-full flex items-center gap-2 font-jetbrains text-xs">
-          <Sparkles className="w-4 h-4 text-[#DEC392]" />
+          <Sparkles className="w-4 h-4 text-[#EAA023]" />
           <span>{savedToast}</span>
         </div>
       )}
@@ -73,21 +73,21 @@ export default function CreatorProfilePage() {
       <div className="clay-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            <div className="w-20 h-20 rounded-full clay-btn-sunny flex items-center justify-center font-bricolage font-extrabold text-2xl text-[#322C2A] shrink-0">
+            <div className="w-20 h-20 rounded-full clay-btn-sunny flex items-center justify-center font-bricolage font-extrabold text-2xl text-[#1C1715] shrink-0">
               AB
             </div>
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="font-bricolage font-extrabold text-2xl sm:text-3xl text-[#322C2A] tracking-tight">
+                <h2 className="font-bricolage font-extrabold text-2xl sm:text-3xl text-[#1C1715] tracking-tight">
                   {profile.displayName}
                 </h2>
-                <span className="px-3 py-1 rounded-full clay-pill bg-[#EFE1C4] text-[#6B542D] font-jetbrains font-bold text-[10px]">
+                <span className="px-3 py-1 rounded-full clay-pill bg-[#FFF4DD] text-[#7A4900] font-jetbrains font-bold text-[10px]">
                   {profile.tierLabel}
                 </span>
               </div>
 
-              <p className="font-sans italic text-xs sm:text-sm text-[#615A55]">
+              <p className="font-sans italic text-xs sm:text-sm text-[#453E3B]">
                 {profile.tagline}
               </p>
 
@@ -95,7 +95,7 @@ export default function CreatorProfilePage() {
                 {profile.niches.map((niche) => (
                   <span
                     key={niche}
-                    className="px-3.5 py-1 rounded-full clay-pill bg-[#E5ECE8] text-[#446656] font-spaceGrotesk font-bold text-xs"
+                    className="px-3.5 py-1 rounded-full clay-pill bg-[#E8F1EC] text-[#173020] font-spaceGrotesk font-bold text-xs"
                   >
                     {niche}
                   </span>
@@ -108,7 +108,7 @@ export default function CreatorProfilePage() {
           <div className="clay-card-lavender text-white p-5 min-w-[230px] space-y-2">
             <div className="flex items-center justify-between font-jetbrains text-[10px] font-bold text-[#EAE7F2]">
               <span>RELIABILITY SCORE</span>
-              <Award className="w-4 h-4 text-[#EFE1C4]" />
+              <Award className="w-4 h-4 text-[#F7BE54]" />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="font-syne font-black text-3xl text-white tabular-nums">
@@ -118,7 +118,7 @@ export default function CreatorProfilePage() {
             </div>
             <div className="flex items-center gap-3 font-jetbrains text-[10px] font-bold pt-2 border-t border-white/20">
               <span className="text-[#DAE8E0]">{profile.stats.onTimeRate} On-Time</span>
-              <span className="text-[#EFE1C4]">{profile.stats.complianceRate} Compliance</span>
+              <span className="text-[#F7BE54]">{profile.stats.complianceRate} Compliance</span>
             </div>
           </div>
         </div>
@@ -133,43 +133,43 @@ export default function CreatorProfilePage() {
           <div className="lg:col-span-2 clay-card p-6 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]">
+                <label className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]">
                   Display Name
                 </label>
                 <input
                   type="text"
                   value={profile.displayName}
                   onChange={(e) => setProfile({ ...profile, displayName: e.target.value })}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#322C2A]"
+                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]">
+                <label className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]">
                   Tagline
                 </label>
                 <input
                   type="text"
                   value={profile.tagline}
                   onChange={(e) => setProfile({ ...profile, tagline: e.target.value })}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans text-[#322C2A]"
+                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans text-[#1C1715]"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]">
+              <label className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]">
                 Creator Bio (Shown in Brand Applicant Drawer)
               </label>
               <textarea
                 rows={3}
                 value={profile.bio}
                 onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                className="clay-input w-full p-3.5 text-xs font-sans text-[#322C2A] leading-relaxed"
+                className="clay-input w-full p-3.5 text-xs font-sans text-[#1C1715] leading-relaxed"
               />
             </div>
 
             <div className="space-y-2">
-              <span className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]">
+              <span className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]">
                 Select Creator Niches
               </span>
               <div className="flex flex-wrap gap-2">
@@ -181,7 +181,7 @@ export default function CreatorProfilePage() {
                       type="button"
                       onClick={() => toggleNiche(niche)}
                       className={`clay-btn px-3.5 py-1.5 font-spaceGrotesk text-xs font-bold ${
-                        selected ? "clay-btn-sunny" : "clay-btn-white text-[#756D67]"
+                        selected ? "clay-btn-sunny" : "clay-btn-white text-[#766E6A]"
                       }`}
                     >
                       {selected ? "✓ " : "+ "}
@@ -194,20 +194,20 @@ export default function CreatorProfilePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <div className="clay-well p-3.5">
-                <span className="font-jetbrains text-[10px] font-bold text-[#756D67]">TOP CITIES</span>
-                <p className="text-xs font-sans font-semibold text-[#322C2A] mt-1">
+                <span className="font-jetbrains text-[10px] font-bold text-[#766E6A]">TOP CITIES</span>
+                <p className="text-xs font-sans font-semibold text-[#1C1715] mt-1">
                   {profile.audience.topCities}
                 </p>
               </div>
               <div className="clay-well p-3.5">
-                <span className="font-jetbrains text-[10px] font-bold text-[#756D67]">AGE SPLIT</span>
-                <p className="text-xs font-sans font-semibold text-[#322C2A] mt-1">
+                <span className="font-jetbrains text-[10px] font-bold text-[#766E6A]">AGE SPLIT</span>
+                <p className="text-xs font-sans font-semibold text-[#1C1715] mt-1">
                   {profile.audience.ageSplit}
                 </p>
               </div>
               <div className="clay-card-blush p-3.5">
-                <span className="font-jetbrains text-[10px] font-bold text-[#9B4A42]">GENDER SPLIT</span>
-                <p className="text-xs font-sans font-semibold text-[#322C2A] mt-1">
+                <span className="font-jetbrains text-[10px] font-bold text-[#881A20]">GENDER SPLIT</span>
+                <p className="text-xs font-sans font-semibold text-[#1C1715] mt-1">
                   {profile.audience.genderSplit}
                 </p>
               </div>
@@ -217,7 +217,7 @@ export default function CreatorProfilePage() {
           {/* Right 1 Col */}
           <div className="space-y-5">
             <div className="clay-card p-5 space-y-3">
-              <h4 className="font-bricolage font-bold text-lg text-[#322C2A]">Connected Handles</h4>
+              <h4 className="font-bricolage font-bold text-lg text-[#1C1715]">Connected Handles</h4>
               <div className="space-y-2.5">
                 {profile.handles.map((h) => (
                   <div
@@ -225,12 +225,12 @@ export default function CreatorProfilePage() {
                     className="clay-well p-3.5 flex items-center justify-between gap-2"
                   >
                     <div>
-                      <div className="flex items-center gap-1.5 font-jetbrains text-[10px] font-bold text-[#446656]">
+                      <div className="flex items-center gap-1.5 font-jetbrains text-[10px] font-bold text-[#173020]">
                         <span>{h.platform}</span>
                         {h.verified && <CheckCircle2 className="w-3 h-3" />}
                       </div>
-                      <p className="font-spaceGrotesk font-bold text-xs text-[#322C2A]">{h.handle}</p>
-                      <p className="font-jetbrains text-[10px] text-[#756D67]">
+                      <p className="font-spaceGrotesk font-bold text-xs text-[#1C1715]">{h.handle}</p>
+                      <p className="font-jetbrains text-[10px] text-[#766E6A]">
                         {h.followers} · {h.engagementRate} ER
                       </p>
                     </div>
@@ -241,11 +241,11 @@ export default function CreatorProfilePage() {
 
             <div className="clay-card p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-bricolage font-bold text-lg text-[#322C2A] flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-[#5D7E6D]" />
+                <h4 className="font-bricolage font-bold text-lg text-[#1C1715] flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-[#173020]" />
                   <span>Payout Details</span>
                 </h4>
-                <span className="text-[10px] font-jetbrains font-bold px-2.5 py-0.5 rounded-full clay-pill bg-[#E5ECE8] text-[#446656]">
+                <span className="text-[10px] font-jetbrains font-bold px-2.5 py-0.5 rounded-full clay-pill bg-[#E8F1EC] text-[#173020]">
                   MASKED
                 </span>
               </div>
@@ -273,18 +273,18 @@ export default function CreatorProfilePage() {
               <div className="clay-well p-3.5 space-y-1.5 font-jetbrains text-[11px]">
                 {profile.payoutDetails.method === "UPI" ? (
                   <>
-                    <span className="text-[10px] text-[#756D67]">VERIFIED UPI VPA (MASKED)</span>
-                    <p className="font-bold text-[#322C2A]">{profile.payoutDetails.upiId}</p>
+                    <span className="text-[10px] text-[#766E6A]">VERIFIED UPI VPA (MASKED)</span>
+                    <p className="font-bold text-[#1C1715]">{profile.payoutDetails.upiId}</p>
                   </>
                 ) : (
                   <>
-                    <span className="text-[10px] text-[#756D67]">SETTLEMENT ACCOUNT</span>
-                    <p className="font-bold text-[#322C2A]">
+                    <span className="text-[10px] text-[#766E6A]">SETTLEMENT ACCOUNT</span>
+                    <p className="font-bold text-[#1C1715]">
                       A/C •••• {profile.payoutDetails.accountLast4} ({profile.payoutDetails.ifsc})
                     </p>
                   </>
                 )}
-                <p className="text-[10px] text-[#446656] flex items-center gap-1 pt-1">
+                <p className="text-[10px] text-[#173020] flex items-center gap-1 pt-1">
                   <ShieldCheck className="w-3 h-3" /> PAN {profile.payoutDetails.panMasked} · 10% TDS active
                 </p>
               </div>
@@ -308,20 +308,20 @@ export default function CreatorProfilePage() {
         <div className="clay-card p-6 space-y-4">
           <form
             onSubmit={handleAddPortfolioClip}
-            className="flex flex-col sm:flex-row gap-2.5 pb-4 border-b border-[#E4DFD6]"
+            className="flex flex-col sm:flex-row gap-2.5 pb-4 border-b border-[#E2D8C7]"
           >
             <input
               type="text"
               value={newClipTitle}
               onChange={(e) => setNewClipTitle(e.target.value)}
               placeholder="Add new featured reel/short title..."
-              className="clay-input flex-1 px-4 py-2.5 text-xs font-sans text-[#322C2A]"
+              className="clay-input flex-1 px-4 py-2.5 text-xs font-sans text-[#1C1715]"
             />
             <select
               aria-label="Portfolio clip platform"
               value={newClipPlatform}
               onChange={(e) => setNewClipPlatform(e.target.value as "YOUTUBE" | "INSTAGRAM")}
-              className="clay-input px-3.5 py-2.5 text-xs font-jetbrains font-bold text-[#322C2A]"
+              className="clay-input px-3.5 py-2.5 text-xs font-jetbrains font-bold text-[#1C1715]"
             >
               <option value="YOUTUBE">YOUTUBE</option>
               <option value="INSTAGRAM">INSTAGRAM</option>
@@ -345,13 +345,13 @@ export default function CreatorProfilePage() {
                   <span className="px-2.5 py-0.5 rounded-full clay-btn-plum font-bold">
                     {clip.platform}
                   </span>
-                  <span className="text-[#446656] font-bold">{clip.ctrLabel}</span>
+                  <span className="text-[#173020] font-bold">{clip.ctrLabel}</span>
                 </div>
                 <div className="flex items-start gap-2 pt-1">
-                  <Video className="w-4 h-4 text-[#A8544C] shrink-0 mt-0.5" />
-                  <p className="font-bricolage font-bold text-sm text-[#322C2A]">{clip.title}</p>
+                  <Video className="w-4 h-4 text-[#881A20] shrink-0 mt-0.5" />
+                  <p className="font-bricolage font-bold text-sm text-[#1C1715]">{clip.title}</p>
                 </div>
-                <p className="font-jetbrains text-[11px] text-[#756D67]">{clip.views}</p>
+                <p className="font-jetbrains text-[11px] text-[#766E6A]">{clip.views}</p>
               </div>
             ))}
           </div>

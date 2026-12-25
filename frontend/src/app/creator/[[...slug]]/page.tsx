@@ -23,13 +23,13 @@ export default function CreatorPortalCatchAllRouter() {
   if (match.type === "planned") {
     return (
       <div className="max-w-2xl mx-auto my-8 clay-card p-8 text-center space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full clay-pill bg-[#EFE1C4] text-xs font-jetbrains font-bold text-[#5C4726]">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full clay-pill bg-[#FFF4DD] text-xs font-jetbrains font-bold text-[#7A4900]">
           <Sparkles className="w-3.5 h-3.5" />
           <span>NEXT IN CREATOR PORTAL ROADMAP</span>
         </div>
-        <h2 className="font-bricolage font-extrabold text-3xl text-[#322C2A]">{match.pageTitle}</h2>
-        <p className="font-jetbrains text-xs text-[#756D67]">Route: {match.routePath}</p>
-        <p className="text-sm font-sans text-[#615A55]">
+        <h2 className="font-bricolage font-extrabold text-3xl text-[#1C1715]">{match.pageTitle}</h2>
+        <p className="font-jetbrains text-xs text-[#766E6A]">Route: {match.routePath}</p>
+        <p className="text-sm font-sans text-[#453E3B]">
           This Creator Portal page is queued next per Section 12.4 of the Verve PRD.
         </p>
         <div className="pt-2">

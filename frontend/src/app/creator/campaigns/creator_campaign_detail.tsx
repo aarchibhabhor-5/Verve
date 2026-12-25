@@ -116,13 +116,13 @@ export default function CreatorCampaignDetailPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/creator/marketplace"
-          className="clay-btn clay-btn-white inline-flex items-center gap-2 px-4 py-2 text-xs font-jetbrains font-bold text-[#322C2A]"
+          className="clay-btn clay-btn-white inline-flex items-center gap-2 px-4 py-2 text-xs font-jetbrains font-bold text-[#1C1715]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Campaign Marketplace</span>
         </Link>
-        <span className="clay-pill bg-white px-3 py-1 font-jetbrains text-[11px] text-[#756D67]">
-          Brief ID: <strong className="text-[#322C2A]">{campaign.code}</strong>
+        <span className="clay-pill bg-[#FFFDF9] px-3 py-1 font-jetbrains text-[11px] text-[#766E6A]">
+          Brief ID: <strong className="text-[#1C1715]">{campaign.code}</strong>
         </span>
       </div>
 
@@ -147,16 +147,16 @@ export default function CreatorCampaignDetailPage() {
                 <span className="px-3 py-0.5 rounded-full clay-btn-sunny font-bold">
                   {campaign.niche}
                 </span>
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full clay-pill bg-[#E5ECE8] text-[#446656] font-bold">
+                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full clay-pill bg-[#E8F1EC] text-[#173020] font-bold">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   ESCROW VERIFIED
                 </span>
               </div>
 
-              <h2 className="font-bricolage font-extrabold text-2xl sm:text-4xl text-[#322C2A] tracking-tight">
+              <h2 className="font-bricolage font-extrabold text-2xl sm:text-4xl text-[#1C1715] tracking-tight">
                 {campaign.title}
               </h2>
-              <p className="text-xs sm:text-sm font-sans text-[#615A55] max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm font-sans text-[#453E3B] max-w-2xl leading-relaxed">
                 {campaign.briefSections.overview}
               </p>
             </div>
@@ -174,11 +174,11 @@ export default function CreatorCampaignDetailPage() {
                 onClick={scrollToApply}
                 className="clay-btn clay-btn-coral font-spaceGrotesk font-bold text-xs px-6 py-3 flex items-center gap-2"
               >
-                <Sparkles className="w-4 h-4 text-[#EFE1C4]" />
+                <Sparkles className="w-4 h-4 text-[#F7BE54]" />
                 <span>Write Pitch &amp; Apply ↓</span>
               </button>
             )}
-            <span className="inline-flex items-center gap-1 text-[11px] font-jetbrains text-[#A8544C] font-bold">
+            <span className="inline-flex items-center gap-1 text-[11px] font-jetbrains text-[#881A20] font-bold">
               <Clock className="w-3.5 h-3.5" />
               {campaign.slotsTotal - campaign.slotsFilled} of {campaign.slotsTotal} slots remaining ·{" "}
               {campaign.deadlineLabel}
@@ -187,53 +187,53 @@ export default function CreatorCampaignDetailPage() {
         </div>
 
         {/* Terms Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-[#E4DFD6]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-[#E2D8C7]">
           <div className="clay-well p-4">
-            <span className="text-[10px] font-jetbrains uppercase text-[#756D67]">Base Payout</span>
-            <p className="font-syne font-black text-xl text-[#322C2A] tabular-nums">
+            <span className="text-[10px] font-jetbrains uppercase text-[#766E6A]">Base Payout</span>
+            <p className="font-syne font-black text-xl text-[#1C1715] tabular-nums">
               {formatINR(campaign.payoutPerCreatorPaise)}
             </p>
-            <span className="text-[10px] font-jetbrains font-bold text-[#446656]">
+            <span className="text-[10px] font-jetbrains font-bold text-[#173020]">
               Est. Net (10% TDS): {formatINR(estNetPostTds)}
             </span>
           </div>
 
           <div className="clay-well p-4">
-            <span className="text-[10px] font-jetbrains uppercase text-[#756D67]">
+            <span className="text-[10px] font-jetbrains uppercase text-[#766E6A]">
               Performance Bonus
             </span>
-            <p className="font-syne font-black text-xl text-[#446656] tabular-nums">
+            <p className="font-syne font-black text-xl text-[#173020] tabular-nums">
               {campaign.cpcRatePaise > 0
                 ? `₹${campaign.cpcRatePaise / 100}/click`
                 : campaign.barterSummary
                 ? "Hamper + Cash"
                 : "Fixed Fee"}
             </p>
-            <span className="text-[10px] font-jetbrains text-[#756D67]">
+            <span className="text-[10px] font-jetbrains text-[#766E6A]">
               Max Potential: {formatINR(estTotalGross)}
             </span>
           </div>
 
           <div className="clay-well p-4">
-            <span className="text-[10px] font-jetbrains uppercase text-[#756D67]">
+            <span className="text-[10px] font-jetbrains uppercase text-[#766E6A]">
               Live Audit Lock
             </span>
-            <p className="font-syne font-black text-xl text-[#322C2A]">
+            <p className="font-syne font-black text-xl text-[#1C1715]">
               {campaign.liveDurationDays} Days
             </p>
-            <span className="text-[10px] font-jetbrains text-[#756D67]">
+            <span className="text-[10px] font-jetbrains text-[#766E6A]">
               Daily public URL checks
             </span>
           </div>
 
           <div className="clay-card-blush p-4">
-            <span className="text-[10px] font-jetbrains uppercase text-[#9B4A42] font-bold">
+            <span className="text-[10px] font-jetbrains uppercase text-[#881A20] font-bold">
               Draft Turnaround
             </span>
-            <p className="font-syne font-black text-xl text-[#9B4A42]">
+            <p className="font-syne font-black text-xl text-[#881A20]">
               {campaign.draftTurnaroundDays} Days
             </p>
-            <span className="text-[10px] font-jetbrains text-[#6E4951]">
+            <span className="text-[10px] font-jetbrains text-[#453E3B]">
               From deal acceptance
             </span>
           </div>
@@ -248,14 +248,14 @@ export default function CreatorCampaignDetailPage() {
           {/* Left 2 Cols */}
           <div className="lg:col-span-2 clay-card p-6 space-y-6">
             <div className="space-y-3">
-              <h4 className="font-bricolage font-bold text-xl text-[#322C2A]">
+              <h4 className="font-bricolage font-bold text-xl text-[#1C1715]">
                 Creative Hook &amp; Talking Points
               </h4>
               <ul className="space-y-2.5">
                 {campaign.briefSections.hookRequirements.map((req, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2.5 clay-well p-3.5 text-xs sm:text-sm font-sans text-[#322C2A]"
+                    className="flex items-start gap-2.5 clay-well p-3.5 text-xs sm:text-sm font-sans text-[#1C1715]"
                   >
                     <span className="px-2.5 py-0.5 rounded-full clay-btn-mint font-jetbrains font-bold text-[10px] shrink-0">
                       0{idx + 1}
@@ -266,17 +266,17 @@ export default function CreatorCampaignDetailPage() {
               </ul>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-[#E4DFD6]">
-              <h4 className="font-bricolage font-bold text-xl text-[#A8544C]">
+            <div className="space-y-3 pt-4 border-t border-[#E2D8C7]">
+              <h4 className="font-bricolage font-bold text-xl text-[#881A20]">
                 Mandatory Compliance Rules
               </h4>
               <ul className="space-y-2">
                 {campaign.briefSections.complianceRules.map((rule, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm font-sans text-[#615A55]"
+                    className="flex items-start gap-2.5 text-xs sm:text-sm font-sans text-[#453E3B]"
                   >
-                    <ShieldCheck className="w-4 h-4 text-[#5D7E6D] shrink-0 mt-0.5" />
+                    <ShieldCheck className="w-4 h-4 text-[#173020] shrink-0 mt-0.5" />
                     <span>{rule}</span>
                   </li>
                 ))}
@@ -287,7 +287,7 @@ export default function CreatorCampaignDetailPage() {
           {/* Right 1 Col */}
           <div className="space-y-5">
             <div className="clay-card p-5 space-y-3">
-              <h4 className="font-bricolage font-bold text-lg text-[#322C2A]">Deliverables</h4>
+              <h4 className="font-bricolage font-bold text-lg text-[#1C1715]">Deliverables</h4>
               <div className="space-y-2">
                 {campaign.deliverables.map((d, idx) => (
                   <div
@@ -295,10 +295,10 @@ export default function CreatorCampaignDetailPage() {
                     className="clay-well p-3.5 flex items-center justify-between gap-2"
                   >
                     <div>
-                      <span className="font-jetbrains font-bold text-xs text-[#322C2A]">
+                      <span className="font-jetbrains font-bold text-xs text-[#1C1715]">
                         {d.count}x {d.type}
                       </span>
-                      <p className="text-[11px] font-sans text-[#756D67]">{d.durationNote}</p>
+                      <p className="text-[11px] font-sans text-[#766E6A]">{d.durationNote}</p>
                     </div>
                   </div>
                 ))}
@@ -306,7 +306,7 @@ export default function CreatorCampaignDetailPage() {
             </div>
 
             <div className="clay-card p-5 space-y-3">
-              <h4 className="font-bricolage font-bold text-lg text-[#322C2A]">
+              <h4 className="font-bricolage font-bold text-lg text-[#1C1715]">
                 Required Mentions &amp; Tags
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -315,13 +315,13 @@ export default function CreatorCampaignDetailPage() {
                     key={tag}
                     type="button"
                     onClick={() => handleCopy(tag)}
-                    className="clay-btn clay-btn-white inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-jetbrains font-bold text-[#322C2A]"
+                    className="clay-btn clay-btn-white inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-jetbrains font-bold text-[#1C1715]"
                   >
                     <span>{tag}</span>
                     {copiedTag === tag ? (
-                      <Check className="w-3 h-3 text-[#5D7E6D]" />
+                      <Check className="w-3 h-3 text-[#173020]" />
                     ) : (
-                      <Copy className="w-3 h-3 text-[#756D67]" />
+                      <Copy className="w-3 h-3 text-[#766E6A]" />
                     )}
                   </button>
                 ))}
@@ -330,7 +330,7 @@ export default function CreatorCampaignDetailPage() {
                 href={campaign.targetUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-[11px] font-jetbrains font-bold text-[#A8544C] hover:underline pt-1"
+                className="inline-flex items-center gap-1.5 text-[11px] font-jetbrains font-bold text-[#881A20] hover:underline pt-1"
               >
                 <span>Product Landing Page</span>
                 <ExternalLink className="w-3 h-3" />
@@ -347,7 +347,7 @@ export default function CreatorCampaignDetailPage() {
         {appliedState ? (
           <div className="clay-card-mint text-white p-6 sm:p-8 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2 font-jetbrains text-xs font-bold text-[#EBF2EE]">
+              <div className="flex items-center gap-2 font-jetbrains text-xs font-bold text-[#D1FAE5]">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>APPLICATION SUBMITTED · ESCROW RESERVED PENDING ACCEPTANCE</span>
               </div>
@@ -401,23 +401,23 @@ export default function CreatorCampaignDetailPage() {
             onSubmit={handleApplySubmit}
             className="clay-card p-6 sm:p-8 space-y-6"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E4DFD6]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E2D8C7]">
               <div>
-                <span className="inline-flex items-center gap-1.5 font-jetbrains text-[11px] font-bold text-[#A8544C]">
+                <span className="inline-flex items-center gap-1.5 font-jetbrains text-[11px] font-bold text-[#881A20]">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>CREATOR APPLICATION SPECS · {campaign.code}</span>
                 </span>
-                <h4 className="font-bricolage font-extrabold text-2xl text-[#322C2A] mt-0.5">
+                <h4 className="font-bricolage font-extrabold text-2xl text-[#1C1715] mt-0.5">
                   Application Details &amp; Pitch for {campaign.brandName}
                 </h4>
               </div>
-              <span className="font-jetbrains text-[11px] text-[#756D67]">
+              <span className="font-jetbrains text-[11px] text-[#766E6A]">
                 Brand reviews specifications + pitch before locking escrow
               </span>
             </div>
 
             {formError && (
-              <div className="clay-card-blush px-4 py-3 font-jetbrains text-xs font-bold text-[#9B4A42]">
+              <div className="clay-card-blush px-4 py-3 font-jetbrains text-xs font-bold text-[#881A20]">
                 {formError}
               </div>
             )}
@@ -427,7 +427,7 @@ export default function CreatorCampaignDetailPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="spec-platform"
-                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
                 >
                   Primary Channel &amp; Handle
                 </label>
@@ -435,7 +435,7 @@ export default function CreatorCampaignDetailPage() {
                   id="spec-platform"
                   value={selectedPlatform}
                   onChange={(e) => setSelectedPlatform(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#322C2A]"
+                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
                 >
                   {INITIAL_CREATOR_PROFILE.handles.map((h) => {
                     const label = `${h.platform} (${h.handle} · ${h.followers})`;
@@ -454,7 +454,7 @@ export default function CreatorCampaignDetailPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="spec-format"
-                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
                 >
                   Proposed Content Angle
                 </label>
@@ -462,7 +462,7 @@ export default function CreatorCampaignDetailPage() {
                   id="spec-format"
                   value={contentFormat}
                   onChange={(e) => setContentFormat(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#322C2A]"
+                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
                 >
                   {CONTENT_FORMATS.map((fmt) => (
                     <option key={fmt} value={fmt}>
@@ -475,7 +475,7 @@ export default function CreatorCampaignDetailPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="spec-turnaround"
-                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
                 >
                   Draft v1 Turnaround (Max {campaign.draftTurnaroundDays}d)
                 </label>
@@ -483,7 +483,7 @@ export default function CreatorCampaignDetailPage() {
                   id="spec-turnaround"
                   value={deliveryDays}
                   onChange={(e) => setDeliveryDays(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-jetbrains font-bold text-[#322C2A]"
+                  className="clay-input w-full px-3.5 py-2.5 text-xs font-jetbrains font-bold text-[#1C1715]"
                 >
                   {Array.from({ length: campaign.draftTurnaroundDays }, (_, i) => i + 1).map(
                     (d) => (
@@ -498,7 +498,7 @@ export default function CreatorCampaignDetailPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="spec-publish"
-                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
                 >
                   Estimated Publish Window
                 </label>
@@ -506,7 +506,7 @@ export default function CreatorCampaignDetailPage() {
                   id="spec-publish"
                   value={publishWindow}
                   onChange={(e) => setPublishWindow(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#322C2A]"
+                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
                 >
                   {PUBLISH_WINDOWS.map((win) => (
                     <option key={win} value={win}>
@@ -519,7 +519,7 @@ export default function CreatorCampaignDetailPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="spec-portfolio"
-                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]"
+                  className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
                 >
                   Featured Sample Clip
                 </label>
@@ -527,7 +527,7 @@ export default function CreatorCampaignDetailPage() {
                   id="spec-portfolio"
                   value={portfolioRef}
                   onChange={(e) => setPortfolioRef(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#322C2A]"
+                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
                 >
                   {INITIAL_CREATOR_PROFILE.portfolio.map((clip) => (
                     <option key={clip.id} value={clip.title}>
@@ -538,7 +538,7 @@ export default function CreatorCampaignDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <span className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]">
+                <span className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]">
                   Product Sample Logistics
                 </span>
                 <div className="grid grid-cols-2 gap-2 font-jetbrains text-[11px]">
@@ -567,7 +567,7 @@ export default function CreatorCampaignDetailPage() {
             {/* Compensation Quote + Attestations */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 clay-well p-4">
               <div className="space-y-2">
-                <span className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]">
+                <span className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]">
                   Compensation Preference
                 </span>
                 <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
@@ -602,13 +602,13 @@ export default function CreatorCampaignDetailPage() {
                 </div>
               </div>
 
-              <div className="space-y-2 text-xs font-sans text-[#322C2A]">
+              <div className="space-y-2 text-xs font-sans text-[#1C1715]">
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={usageRightsOk}
                     onChange={(e) => setUsageRightsOk(e.target.checked)}
-                    className="mt-0.5 accent-[#5D7E6D]"
+                    className="mt-0.5 accent-[#173020]"
                   />
                   <span>Include 30-day organic brand repost &amp; whitelisting permission</span>
                 </label>
@@ -617,7 +617,7 @@ export default function CreatorCampaignDetailPage() {
                     type="checkbox"
                     checked={complianceOk}
                     onChange={(e) => setComplianceOk(e.target.checked)}
-                    className="mt-0.5 accent-[#5D7E6D]"
+                    className="mt-0.5 accent-[#173020]"
                   />
                   <span>
                     Confirm mandatory <strong className="font-jetbrains">#ad</strong> disclosure &amp;{" "}
@@ -631,7 +631,7 @@ export default function CreatorCampaignDetailPage() {
             <div className="space-y-2 pt-2">
               <label
                 htmlFor="creator-pitch-input"
-                className="block font-jetbrains text-[11px] font-bold uppercase text-[#322C2A]"
+                className="block font-jetbrains text-[11px] font-bold uppercase text-[#1C1715]"
               >
                 Enter Your Pitch for {campaign.brandName}
               </label>
@@ -644,14 +644,14 @@ export default function CreatorCampaignDetailPage() {
                   value={pitchText}
                   onChange={(e) => setPitchText(e.target.value)}
                   placeholder={`Tell ${campaign.brandName} your creative hook, shooting style, and why your audience is a strong fit for ${campaign.title}...`}
-                  className="clay-input flex-1 p-4 text-xs sm:text-sm font-sans text-[#322C2A] placeholder:text-[#8E84A6]"
+                  className="clay-input flex-1 p-4 text-xs sm:text-sm font-sans text-[#1C1715] placeholder:text-[#766E6A]"
                 />
 
                 <button
                   type="submit"
                   className="clay-btn clay-btn-coral font-spaceGrotesk font-bold text-sm px-7 py-4 flex items-center justify-center gap-2 shrink-0 sm:min-w-[180px]"
                 >
-                  <Send className="w-4 h-4 text-[#EFE1C4]" />
+                  <Send className="w-4 h-4 text-[#F7BE54]" />
                   <span>Apply Now</span>
                 </button>
               </div>

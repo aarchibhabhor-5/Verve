@@ -10,6 +10,7 @@ import {
   CreatorPayoutRecord,
   formatINR
 } from "@/lib/creatorMockData";
+import { downloadTdsReceiptPdf } from "@/lib/tdsPdfGenerator";
 import { useCreatorNotifications } from "@/lib/creatorNotificationsContext";
 import {
   Sparkles,
@@ -19,7 +20,6 @@ import {
   Banknote,
   ShieldCheck,
   TrendingUp,
-  FileCheck2,
   RefreshCw,
   ArrowRight,
   Copy,
@@ -68,38 +68,6 @@ export default function CreatorDashboardPage() {
     setTimeout(() => setCopiedId(null), 1800);
   };
 
-  const handleWithdrawUnlocked = () => {
-    const unlockedIds = payouts.filter((p) => p.state === "UNLOCKED").map((p) => p.id);
-    if (unlockedIds.length === 0) {
-      showToast("All unlocked payouts have already been settled to UPI.");
-      return;
-    }
-
-    setPayouts((prev) =>
-      prev.map((p) =>
-        p.state === "UNLOCKED"
-          ? { ...p, state: "PAID", etaLabel: "Settled via UPI · UTR #VRV849201" }
-          : p
-      )
-    );
-    setDeals((prev) =>
-      prev.map((d) =>
-        d.status === "COMPLETED" ? { ...d, status: "RELEASED" } : d
-      )
-    );
-    addNotification({
-      id: `cn-${Date.now()}`,
-      type: "payout",
-      title: "UPI Payout Settled · ₹54,000",
-      detail: "Transferred to aarchi@okhdfcbank with Form 16A TDS receipt generated.",
-      time: "Just now",
-      read: false,
-      actionLabel: "View Earnings",
-      href: "/creator/earnings"
-    });
-    showToast("Dispatched ₹54,000 to linked UPI ID: aarchi@okhdfcbank");
-  };
-
   const handlePollCompliance = (dealId: string) => {
     setIsPolling(true);
     showToast("Checking YouTube Shorts compliance (URL 200 OK, #ad tag, tracking link)...");
@@ -141,81 +109,39 @@ export default function CreatorDashboardPage() {
     }, 1000);
   };
 
-  const unlockedPayout = payouts.find((p) => p.state === "UNLOCKED");
-
   return (
     <div className="space-y-7 max-w-7xl mx-auto">
       {/* Toast Feedback */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 clay-btn-plum text-white px-5 py-3.5 rounded-full flex items-center gap-3 font-jetbrains text-xs">
-          <Sparkles className="w-4 h-4 text-[#DEC392] shrink-0" />
+          <Sparkles className="w-4 h-4 text-[#EAA023] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* ========================================================
-          CREATOR WORKSPACE OVERVIEW BANNER (TOY CLAY HERO)
-          ======================================================== */}
-      <div className="clay-card p-6 sm:p-8 space-y-3">
-        <div className="inline-flex items-center gap-2 clay-pill bg-[#E5ECE8] text-[#446656] px-3.5 py-1 text-[11px] font-jetbrains font-bold">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>CREATOR STUDIO · ESCROW-PROTECTED WORKSPACE</span>
-        </div>
-
-        <h2 className="font-bricolage font-extrabold text-2xl sm:text-[28px] xl:text-[32px] text-[#322C2A] tracking-tight leading-tight lg:whitespace-nowrap">
-          Manage active deals &amp; verified payouts
-        </h2>
-
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pt-1">
-          <p className="text-xs sm:text-sm text-[#615A55] font-sans max-w-xl leading-relaxed">
-            Track pre-funded deals, resolve video revisions, and collect automated payouts.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleWithdrawUnlocked}
-              className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-5 py-3 flex items-center gap-2"
-            >
-              <Banknote className="w-4 h-4 text-[#E5ECE8]" />
-              <span>{unlockedPayout ? "Settle Unlocked Payout →" : "Payouts Settled ✓"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setReceiptModal(payouts[0])}
-              className="clay-btn clay-btn-white font-spaceGrotesk font-bold text-xs px-5 py-3 flex items-center gap-2"
-            >
-              <FileCheck2 className="w-4 h-4 text-[#A8544C]" />
-              <span>TDS Receipt (10%)</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ========================================================
-          4 CREATOR KPI SUMMARY CARDS (PASTEL TOY CLAY)
+          4 CREATOR KPI SUMMARY CARDS (TOY CLAY)
           ======================================================== */}
       <div className="space-y-3">
         <CreatorSectionHeading title="Highlights" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           <div className="clay-card p-5 min-w-0 overflow-hidden flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#756D67] mb-2">
+            <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#766E6A] mb-2">
               <span className="font-bold whitespace-nowrap">UPCOMING ESCROW</span>
-              <span className="w-8 h-8 rounded-2xl clay-pill bg-[#E5ECE8] text-[#446656] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-2xl clay-pill bg-[#E8F1EC] text-[#173020] flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </span>
             </div>
-            <div className="font-syne font-black text-2xl sm:text-xl xl:text-[26px] leading-tight tracking-tight text-[#322C2A] tabular-nums mb-1">
+            <div className="font-syne font-black text-2xl sm:text-xl xl:text-[26px] leading-tight tracking-tight text-[#1C1715] tabular-nums mb-1">
               {formatINR(upcomingEscrowGrossPaise)}
             </div>
-            <p className="text-xs text-[#756D67] font-spaceGrotesk">
+            <p className="text-xs text-[#766E6A] font-spaceGrotesk">
               Locked in brand vaults for active deals
             </p>
           </div>
 
           <div className="clay-card-mint text-white p-5 min-w-0 overflow-hidden flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#EBF2EE] mb-2">
+            <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#D1FAE5] mb-2">
               <span className="font-bold whitespace-nowrap">UNLOCKED NET</span>
               <span className="w-8 h-8 rounded-2xl bg-white/25 flex items-center justify-center shrink-0 shadow-[inset_0_2px_4px_rgba(255,255,255,0.5)]">
                 <Banknote className="w-4 h-4 text-white" />
@@ -230,16 +156,16 @@ export default function CreatorDashboardPage() {
           </div>
 
           <div className="clay-card-blush p-5 min-w-0 overflow-hidden flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#9B4A42] mb-2">
+            <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#881A20] mb-2">
               <span className="font-bold whitespace-nowrap">REVISION QUEUE</span>
               <span className="w-8 h-8 rounded-2xl clay-btn-coral flex items-center justify-center shrink-0">
                 <Video className="w-4 h-4 text-white" />
               </span>
             </div>
-            <div className="font-syne font-black text-2xl sm:text-xl xl:text-[26px] leading-tight tracking-tight text-[#9B4A42] whitespace-nowrap mb-1">
+            <div className="font-syne font-black text-2xl sm:text-xl xl:text-[26px] leading-tight tracking-tight text-[#881A20] whitespace-nowrap mb-1">
               {revisionDeals.length} Due
             </div>
-            <p className="text-xs text-[#6E4951] font-spaceGrotesk">
+            <p className="text-xs text-[#453E3B] font-spaceGrotesk">
               {revisionDeals[0]?.revisionDeadlineHours
                 ? `Submit Draft v3 within ${revisionDeals[0].revisionDeadlineHours}h`
                 : "All video drafts approved"}
@@ -247,18 +173,18 @@ export default function CreatorDashboardPage() {
           </div>
 
           <div className="clay-card p-5 min-w-0 overflow-hidden flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#756D67] mb-2">
+            <div className="flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-jetbrains text-[#766E6A] mb-2">
               <span className="font-bold whitespace-nowrap">LIVE AUDITS</span>
-              <span className="w-8 h-8 rounded-2xl clay-pill bg-[#EFE1C4] text-[#6B542D] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-2xl clay-pill bg-[#FFF4DD] text-[#7A4900] flex items-center justify-center shrink-0">
                 <TrendingUp className="w-4 h-4" />
               </span>
             </div>
-            <div className="font-syne font-black text-2xl sm:text-xl xl:text-[26px] leading-tight tracking-tight text-[#322C2A] tabular-nums whitespace-nowrap mb-1">
+            <div className="font-syne font-black text-2xl sm:text-xl xl:text-[26px] leading-tight tracking-tight text-[#1C1715] tabular-nums whitespace-nowrap mb-1">
               {activeComplianceDeals[0]
                 ? `Day ${activeComplianceDeals[0].verifiedDaysCount}/${activeComplianceDeals[0].requiredLiveDays}`
                 : "All Clear"}
             </div>
-            <p className="text-xs text-[#756D67] font-spaceGrotesk">
+            <p className="text-xs text-[#766E6A] font-spaceGrotesk">
               {totalClicks.toLocaleString("en-IN")} verified unique attribution clicks
             </p>
           </div>
@@ -279,14 +205,14 @@ export default function CreatorDashboardPage() {
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
-                    <span className="font-bold text-[#9B4A42] uppercase">
+                    <span className="font-bold text-[#881A20] uppercase">
                       Pending Revision Request · Draft v{revisionDeals[0].draftVersionCount}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full clay-btn-coral text-white font-bold text-[10px]">
                       {revisionDeals[0].revisionDeadlineHours}h SLA LEFT
                     </span>
                   </div>
-                  <h3 className="font-bricolage font-bold text-xl text-[#322C2A] mt-0.5">
+                  <h3 className="font-bricolage font-bold text-xl text-[#1C1715] mt-0.5">
                     {revisionDeals[0].campaignTitle} ({revisionDeals[0].brandName})
                   </h3>
                 </div>
@@ -311,8 +237,8 @@ export default function CreatorDashboardPage() {
                     @{pin.timecode}
                   </span>
                   <div className="text-xs">
-                    <p className="font-sans font-semibold text-[#322C2A]">{pin.note}</p>
-                    <p className="font-jetbrains text-[10px] text-[#756D67] mt-0.5">
+                    <p className="font-sans font-semibold text-[#1C1715]">{pin.note}</p>
+                    <p className="font-jetbrains text-[10px] text-[#766E6A] mt-0.5">
                       Pinned by {pin.author}
                     </p>
                   </div>
@@ -327,12 +253,12 @@ export default function CreatorDashboardPage() {
           ACTIVE DEALS & COMPLIANCE COUNTDOWNS
           ======================================================== */}
       <div className="clay-card p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E4DFD6]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2D8C7]">
           <div>
-            <p className="font-jetbrains text-[11px] font-bold text-[#A8544C]">
+            <p className="font-jetbrains text-[11px] font-bold text-[#881A20]">
               ACTIVE DEALS &amp; COMPLIANCE COUNTDOWNS
             </p>
-            <h3 className="font-bricolage font-extrabold text-2xl sm:text-3xl text-[#322C2A] tracking-tight">
+            <h3 className="font-bricolage font-extrabold text-2xl sm:text-3xl text-[#1C1715] tracking-tight">
               Collaborations &amp; Day X/N Audits
             </h3>
           </div>
@@ -354,7 +280,7 @@ export default function CreatorDashboardPage() {
                 className={`px-3 py-1.5 rounded-full font-bold transition-all ${
                   dealFilter === tab.key
                     ? "clay-btn-plum text-white"
-                    : "text-[#756D67] hover:text-[#322C2A]"
+                    : "text-[#766E6A] hover:text-[#1C1715]"
                 }`}
               >
                 {tab.label}
@@ -388,12 +314,12 @@ export default function CreatorDashboardPage() {
                       <span
                         className={`px-2.5 py-0.5 rounded-full clay-pill font-bold ${
                           deal.status === "CHANGES_REQUESTED"
-                            ? "bg-[#F1E2E0] text-[#9B4A42]"
+                            ? "bg-[#F9ECEC] text-[#881A20]"
                             : deal.status === "COMPLETED" || deal.status === "RELEASED"
-                              ? "bg-[#E5ECE8] text-[#446656]"
+                              ? "bg-[#E8F1EC] text-[#173020]"
                               : deal.status === "APPROVED_TO_POST"
-                                ? "bg-[#E8E4F0] text-[#5D5475]"
-                                : "bg-[#EFE1C4] text-[#6B542D]"
+                                ? "bg-[#E8F1EC] text-[#173020]"
+                                : "bg-[#FFF4DD] text-[#7A4900]"
                         }`}
                       >
                         {deal.status.replace(/_/g, " ")}
@@ -405,22 +331,22 @@ export default function CreatorDashboardPage() {
                       )}
                     </div>
 
-                    <h4 className="font-bricolage font-bold text-xl text-[#322C2A]">
+                    <h4 className="font-bricolage font-bold text-xl text-[#1C1715]">
                       {deal.campaignTitle}
                     </h4>
-                    <p className="text-xs text-[#756D67] font-sans mt-0.5">
+                    <p className="text-xs text-[#766E6A] font-sans mt-0.5">
                       {deal.deliverableSummary}
                     </p>
                   </div>
 
                   <div className="sm:text-right shrink-0">
-                    <p className="text-[11px] font-jetbrains text-[#756D67]">
+                    <p className="text-[11px] font-jetbrains text-[#766E6A]">
                       Gross Fee {deal.cpcRatePaise > 0 ? `+ ₹${deal.cpcRatePaise / 100}/click` : "Fixed"}
                     </p>
-                    <p className="font-syne font-black text-xl text-[#322C2A] tabular-nums">
+                    <p className="font-syne font-black text-xl text-[#1C1715] tabular-nums">
                       {formatINR(deal.basePayoutPaise + deal.earnedBonusPaise)}
                     </p>
-                    <p className="text-[10px] font-jetbrains font-bold text-[#446656]">
+                    <p className="text-[10px] font-jetbrains font-bold text-[#173020]">
                       Net post-10% TDS: {formatINR(deal.netPayoutPaise)}
                     </p>
                   </div>
@@ -429,7 +355,7 @@ export default function CreatorDashboardPage() {
                 {/* Compliance Countdown / Progress Bar */}
                 <div className="clay-card-sm p-4 space-y-2.5">
                   <div className="flex items-center justify-between text-xs font-spaceGrotesk font-bold">
-                    <span className="text-[#322C2A]">
+                    <span className="text-[#1C1715]">
                       {deal.status === "LIVE_MONITORING"
                         ? `Live Post Compliance Countdown: Day ${deal.verifiedDaysCount} of ${deal.requiredLiveDays}`
                         : deal.status === "CHANGES_REQUESTED"
@@ -438,7 +364,7 @@ export default function CreatorDashboardPage() {
                             ? "Draft Approved — Publish Live URL to Start 3-Day Watchdog"
                             : "3-Day Contract Audit Passed 100%"}
                     </span>
-                    <span className="font-jetbrains text-[11px] text-[#A8544C] font-bold">
+                    <span className="font-jetbrains text-[11px] text-[#881A20] font-bold">
                       {progressPct}%
                     </span>
                   </div>
@@ -456,13 +382,13 @@ export default function CreatorDashboardPage() {
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-jetbrains text-[#756D67]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-jetbrains text-[#766E6A]">
                     <span className="inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {deal.nextAuditIn}
                     </span>
                     {deal.uniqueClicks > 0 && (
-                      <span className="text-[#446656] font-bold">
+                      <span className="text-[#173020] font-bold">
                         {deal.uniqueClicks.toLocaleString("en-IN")} clicks (+
                         {formatINR(deal.earnedBonusPaise)})
                       </span>
@@ -476,17 +402,17 @@ export default function CreatorDashboardPage() {
                     <button
                       type="button"
                       onClick={() => handleCopyTracking(deal.id, deal.trackingShortUrl!)}
-                      className="clay-btn clay-btn-white inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-jetbrains font-bold text-[#322C2A]"
+                      className="clay-btn clay-btn-white inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-jetbrains font-bold text-[#1C1715]"
                     >
                       {copiedId === deal.id ? (
-                        <Check className="w-3 h-3 text-[#5D7E6D]" />
+                        <Check className="w-3 h-3 text-[#173020]" />
                       ) : (
-                        <Copy className="w-3 h-3 text-[#756D67]" />
+                        <Copy className="w-3 h-3 text-[#766E6A]" />
                       )}
                       <span>{deal.trackingShortUrl}</span>
                     </button>
                   ) : (
-                    <span className="text-[11px] font-jetbrains text-[#756D67]">
+                    <span className="text-[11px] font-jetbrains text-[#766E6A]">
                       Tracking link unlocks upon draft approval
                     </span>
                   )}
@@ -500,7 +426,7 @@ export default function CreatorDashboardPage() {
                         className="clay-btn clay-btn-sunny font-spaceGrotesk font-bold text-xs px-3.5 py-2 flex items-center gap-1.5 disabled:opacity-50"
                       >
                         <RefreshCw
-                          className={`w-3.5 h-3.5 text-[#5C4726] ${isPolling ? "animate-spin" : ""}`}
+                          className={`w-3.5 h-3.5 text-[#7A4900] ${isPolling ? "animate-spin" : ""}`}
                         />
                         <span>Simulate Day 3 Poll</span>
                       </button>
@@ -533,18 +459,18 @@ export default function CreatorDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Upcoming & Unlocked Payouts Table (2 Cols) */}
         <div className="lg:col-span-2 clay-card p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E4DFD6]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2D8C7]">
             <div>
-              <p className="font-jetbrains text-[11px] font-bold text-[#446656]">
+              <p className="font-jetbrains text-[11px] font-bold text-[#173020]">
                 PAYOUT SCHEDULE &amp; TDS BREAKDOWN
               </p>
-              <h3 className="font-bricolage font-extrabold text-2xl text-[#322C2A] tracking-tight">
+              <h3 className="font-bricolage font-extrabold text-2xl text-[#1C1715] tracking-tight">
                 Upcoming &amp; Unlocked Payouts
               </h3>
             </div>
             <Link
               href="/creator/earnings"
-              className="clay-btn clay-btn-white px-3.5 py-1.5 text-xs font-jetbrains font-bold text-[#A8544C]"
+              className="clay-btn clay-btn-white px-3.5 py-1.5 text-xs font-jetbrains font-bold text-[#881A20]"
             >
               Full Earnings Ledger →
             </Link>
@@ -553,7 +479,7 @@ export default function CreatorDashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#E4DFD6] font-jetbrains text-[10px] uppercase text-[#756D67]">
+                <tr className="border-b border-[#E2D8C7] font-jetbrains text-[10px] uppercase text-[#766E6A]">
                   <th className="py-2.5 pr-3">Invoice</th>
                   <th className="py-2.5 px-3">Deal</th>
                   <th className="py-2.5 px-3">Gross / 10% TDS</th>
@@ -562,23 +488,23 @@ export default function CreatorDashboardPage() {
                   <th className="py-2.5 pl-3 text-right">Receipt</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAE5DC]">
+              <tbody className="divide-y divide-[#E2D8C7]">
                 {payouts.map((pay) => (
-                  <tr key={pay.id} className="hover:bg-[#F7F3FC]/70">
-                    <td className="py-3 pr-3 font-jetbrains font-bold text-[#322C2A]">
+                  <tr key={pay.id} className="hover:bg-[#FFFDF9]/70">
+                    <td className="py-3 pr-3 font-jetbrains font-bold text-[#1C1715]">
                       {pay.invoiceNumber}
                     </td>
                     <td className="py-3 px-3">
-                      <p className="font-bold text-[#322C2A]">{pay.campaignTitle}</p>
-                      <p className="font-jetbrains text-[10px] text-[#756D67]">{pay.etaLabel}</p>
+                      <p className="font-bold text-[#1C1715]">{pay.campaignTitle}</p>
+                      <p className="font-jetbrains text-[10px] text-[#766E6A]">{pay.etaLabel}</p>
                     </td>
                     <td className="py-3 px-3 font-jetbrains">
-                      <span className="text-[#322C2A] font-bold">{formatINR(pay.grossPaise)}</span>
-                      <span className="block text-[10px] text-[#756D67]">
+                      <span className="text-[#1C1715] font-bold">{formatINR(pay.grossPaise)}</span>
+                      <span className="block text-[10px] text-[#766E6A]">
                         -{formatINR(pay.tdsPaise)} TDS
                       </span>
                     </td>
-                    <td className="py-3 px-3 font-syne font-black text-base text-[#446656] tabular-nums">
+                    <td className="py-3 px-3 font-syne font-black text-base text-[#173020] tabular-nums">
                       {formatINR(pay.netPaise)}
                     </td>
                     <td className="py-3 px-3 font-jetbrains">
@@ -587,8 +513,8 @@ export default function CreatorDashboardPage() {
                           pay.state === "PAID"
                             ? "clay-btn-mint text-white"
                             : pay.state === "UNLOCKED"
-                              ? "bg-[#E5ECE8] text-[#446656]"
-                              : "bg-[#EFE1C4] text-[#6B542D]"
+                              ? "bg-[#E8F1EC] text-[#173020]"
+                              : "bg-[#FFF4DD] text-[#7A4900]"
                         }`}
                       >
                         {pay.state.replace(/_/g, " ")}
@@ -629,7 +555,7 @@ export default function CreatorDashboardPage() {
             </div>
             <div className="bg-white/15 rounded-2xl p-3 shadow-[inset_0_2px_6px_rgba(255,255,255,0.28)]">
               <p className="text-white/75 text-[10px]">Compliance Streak</p>
-              <p className="font-bold text-[#EFE1C4] mt-0.5">14 Deals ✓</p>
+              <p className="font-bold text-[#F7BE54] mt-0.5">14 Deals ✓</p>
             </div>
           </div>
         </div>
@@ -639,14 +565,14 @@ export default function CreatorDashboardPage() {
           STATUTORY TDS INVOICE / PAYOUT RECEIPT MODAL
           ======================================================== */}
       {receiptModal && (
-        <div className="fixed inset-0 z-50 bg-[#322C2A]/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#1C1715]/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="clay-card p-6 max-w-md w-full space-y-4">
-            <div className="flex items-start justify-between border-b border-[#E4DFD6] pb-3">
+            <div className="flex items-start justify-between border-b border-[#E2D8C7] pb-3">
               <div>
-                <span className="text-[10px] font-jetbrains font-bold text-[#446656]">
+                <span className="text-[10px] font-jetbrains font-bold text-[#173020]">
                   SEC 194J · STATUTORY TDS RECEIPT
                 </span>
-                <h4 className="font-bricolage font-extrabold text-2xl text-[#322C2A] tracking-tight">
+                <h4 className="font-bricolage font-extrabold text-2xl text-[#1C1715] tracking-tight">
                   {receiptModal.invoiceNumber}
                 </h4>
               </div>
@@ -662,22 +588,22 @@ export default function CreatorDashboardPage() {
 
             <div className="space-y-2 text-xs font-jetbrains clay-well p-4">
               <div className="flex justify-between">
-                <span className="text-[#756D67]">Brand:</span>
-                <span className="font-bold text-[#322C2A]">{receiptModal.brandName}</span>
+                <span className="text-[#766E6A]">Brand:</span>
+                <span className="font-bold text-[#1C1715]">{receiptModal.brandName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#756D67]">Campaign:</span>
-                <span className="font-bold text-[#322C2A]">{receiptModal.campaignTitle}</span>
+                <span className="text-[#766E6A]">Campaign:</span>
+                <span className="font-bold text-[#1C1715]">{receiptModal.campaignTitle}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#756D67]">Gross Payout:</span>
+                <span className="text-[#766E6A]">Gross Payout:</span>
                 <span>{formatINR(receiptModal.grossPaise)}</span>
               </div>
-              <div className="flex justify-between text-[#A8544C]">
+              <div className="flex justify-between text-[#881A20]">
                 <span>Less 10% TDS:</span>
                 <span>-{formatINR(receiptModal.tdsPaise)}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#DCD6CC] font-bold text-sm text-[#446656]">
+              <div className="flex justify-between pt-2 border-t border-[#E2D8C7] font-bold text-sm text-[#173020]">
                 <span>Net Payable:</span>
                 <span>{formatINR(receiptModal.netPaise)}</span>
               </div>
@@ -687,7 +613,8 @@ export default function CreatorDashboardPage() {
               <button
                 type="button"
                 onClick={() => {
-                  showToast(`Downloaded ${receiptModal.invoiceNumber}.pdf (Simulated)`);
+                  const filename = downloadTdsReceiptPdf(receiptModal);
+                  showToast(`Downloaded ${filename}`);
                   setReceiptModal(null);
                 }}
                 className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-5 py-2.5"
