@@ -16,6 +16,13 @@ import {
 
 const ALL_NICHES = ["Skincare", "Lifestyle", "Streetwear", "Tech", "Fitness", "Food & Coffee"];
 
+function splitAudienceLines(value: string): string[] {
+  return value
+    .split(/,|·/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export default function CreatorProfilePage() {
   const [profile, setProfile] = useState<CreatorProfileData>(INITIAL_CREATOR_PROFILE);
   const [savedToast, setSavedToast] = useState<string | null>(null);
@@ -193,24 +200,29 @@ export default function CreatorProfilePage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <div className="clay-well p-3.5">
-                <span className="font-jetbrains text-[10px] font-bold text-[#766E6A]">TOP CITIES</span>
-                <p className="text-xs font-sans font-semibold text-[#1C1715] mt-1">
-                  {profile.audience.topCities}
-                </p>
-              </div>
-              <div className="clay-well p-3.5">
-                <span className="font-jetbrains text-[10px] font-bold text-[#766E6A]">AGE SPLIT</span>
-                <p className="text-xs font-sans font-semibold text-[#1C1715] mt-1">
-                  {profile.audience.ageSplit}
-                </p>
-              </div>
-              <div className="clay-card-blush p-3.5">
-                <span className="font-jetbrains text-[10px] font-bold text-[#881A20]">GENDER SPLIT</span>
-                <p className="text-xs font-sans font-semibold text-[#1C1715] mt-1">
-                  {profile.audience.genderSplit}
-                </p>
-              </div>
+              {[
+                { label: "TOP CITIES", raw: profile.audience.topCities, blush: false },
+                { label: "AGE SPLIT", raw: profile.audience.ageSplit, blush: false },
+                { label: "GENDER SPLIT", raw: profile.audience.genderSplit, blush: true }
+              ].map((card) => (
+                <div
+                  key={card.label}
+                  className={card.blush ? "clay-card-blush p-3.5" : "clay-well p-3.5"}
+                >
+                  <span
+                    className={`font-jetbrains text-[10px] font-bold ${
+                      card.blush ? "text-[#881A20]" : "text-[#766E6A]"
+                    }`}
+                  >
+                    {card.label}
+                  </span>
+                  <div className="mt-1.5 space-y-1 text-xs font-sans font-semibold text-[#1C1715]">
+                    {splitAudienceLines(card.raw).map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 

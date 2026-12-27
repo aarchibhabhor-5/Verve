@@ -1,0 +1,283 @@
+# Verve — Backend Product Requirements Document (BACKEND_PRD.md)
+
+Version 1.0 · December 2026  
+Derived Directly From: [`FRONTEND_PRD.md`](./FRONTEND_PRD.md) & [`Verve.md`](./Verve.md)  
+Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis + BullMQ, Socket.IO, Cloudflare R2, FFmpeg, PDFKit, Vitest
+
+---
+
+## 1. Live Backend Build Progress Tracker
+
+> [!IMPORTANT]
+> This tracker starts strictly at **0** before backend implementation begins and must be upgraded incrementally as each step passes its automated tests and verification gate.
+
+### Summary Counters
+- **Overall Progress**: **`0%`** (`[░░░░░░░░░░░░░░░░░░░░]`)
+- **Steps Completed**: **`0 / 39`**
+- **Phases Completed**: **`0 / 11`** (Phases `0` – `10`)
+- **Current Active Step**: `None started yet (Next: Step 0.1)`
+- **Tracker Last Updated**: `2026-12-28 (Initialized at 0)`
+
+### Phase-by-Phase Progress Table
+
+| Phase | Phase Name | Completed Steps | Progress % | Status |
+| :--- | :--- | :---: | :---: | :--- |
+| **Phase 0** | Monorepo Workspace & Infrastructure Bootstrapping | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 1** | Shared Domain Contracts & Mongoose Schemas | `0 / 4` | `0%` | `NOT_STARTED` |
+| **Phase 2** | Authentication, Sessions, Invites & Team RBAC | `0 / 4` | `0%` | `NOT_STARTED` |
+| **Phase 3** | Transactional Wallet, Escrow Ledger & Simulated Funding | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 4** | Campaign Creation, R2 Cover Assets & Marketplace Discovery | `0 / 4` | `0%` | `NOT_STARTED` |
+| **Phase 5** | Creator Applications, Screening & Collaboration State Machine | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 6** | Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio | `0 / 4` | `0%` | `NOT_STARTED` |
+| **Phase 7** | High-Speed Redirect, Redis Attribution & Click Flushing | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 8** | Live Post Verification, Settlement, PDFs & Deadline Watchdog | `0 / 4` | `0%` | `NOT_STARTED` |
+| **Phase 9** | Real-Time Notifications, Dashboards & Creator Profile APIs | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 10** | Seed Data, Frontend Wiring, Full Test Suite & Deployment | `0 / 4` | `0%` | `NOT_STARTED` |
+| **TOTAL** | **Full Verve Backend** | **`0 / 39`** | **`0%`** | **`NOT_STARTED`** |
+
+### How to Upgrade This Tracker (Rules)
+1. Work phases and steps **in order (`0.1` → `10.4`)** unless unblocked parallel work inside the same phase is complete.
+2. Mark a step `[x]` **only after** its implementation and listed Verification Gate (type-check + unit/integration tests) succeed without skipped assertions.
+3. Immediately after finishing a step:
+   - Change `- [ ] **Step X.Y ...**` → `- [x] **Step X.Y ...**` (`DONE` + date).
+   - Increment that row's `Completed Steps` and `Progress %` in the Phase Table (`IN_PROGRESS`, or `DONE` when all steps in the phase reach `[x]`).
+   - Recalculate **Overall Steps Completed (`N / 39`)**, **Phases Completed (`P / 11`)**, the percentage bar `round((N / 39) * 100)%`, and **Tracker Last Updated**.
+
+---
+
+## 2. Backend Architecture & Invariants (Aligned with `FRONTEND_PRD.md`)
+
+1. **Integer Currency Standard**: Every INR monetary value (budget, payout, CPC bonus, wallet balance, escrow lock, TDS deduction, invoice net) is stored, validated, and computed as **integer paise** (`1 INR = 100 paise`), matching frontend `formatINR()` inputs.
+2. **Single State Machine Owner**: Only `apps/api/src/modules/collaborations/collaboration.service.ts` may mutate `Collaboration.status`, using the transition table in `packages/shared`. Any invalid transition throws `InvalidTransitionError` (HTTP `409`).
+3. **Atomic Escrow Ledger**: Wallet deposits, escrow locks, excess returns, breach refunds, and settlement unlocks execute inside MongoDB transactions paired with immutable `WalletTransaction` records; balances can never drop below `0`.
+4. **Idempotent Workers**: Every BullMQ job (`verification`, `settlement`, `media`, `watchdog`, `notifications`) uses deterministic job IDs and pre-mutation state checks so duplicate deliveries or retries are safe no-ops.
+5. **Frontend Contract Alignment**: Every schema and response incorporates the exact extra fields captured in `FRONTEND_PRD.md` (e.g., 10-field creator pitch specs, `.jpeg/.jpg/.png` campaign cover uploads, tagline & multi-city demographic profile data, 30fps draft metadata, inline frosted alert feed, Sec 194J PDF archive).
+
+---
+
+## 3. Step-by-Step Build Phases (39 Atomic Steps)
+
+### Phase 0: Monorepo Workspace & Infrastructure Bootstrapping (`0 / 3` · `0%`)
+
+- [ ] **Step 0.1 — Workspace Layout & Strict Zod Env Configuration**
+  - **Goal**: Set up pnpm workspace layout (`packages/shared`, `apps/api`) alongside existing `frontend/`.
+  - **Tasks**: Create `pnpm-workspace.yaml`, shared `tsconfig.base.json`, `.env.example`, and `apps/api/src/config/env.ts` validating `NODE_ENV`, `PORT`, `WEB_ORIGIN`, `API_ORIGIN`, `SHORT_LINK_BASE_URL`, `JWT_SECRET`, `MONGODB_URI`, `REDIS_URL`, `R2_*`, `YOUTUBE_API_KEY`, `RESEND_API_KEY`, `ENABLE_INSTAGRAM`, `VERIFY_INTERVAL_MS`, `VERIFY_CONFIRM_DELAY_MS`, `WATCHDOG_INTERVAL_MS`, `TDS_RATE`, `DEMO_MODE`.
+  - **Verification**: Missing required env var exits cleanly with readable Zod error; valid env boots.
+- [ ] **Step 0.2 — Docker Compose, Redis AOF & DB Connections**
+  - **Goal**: Provision local Redis (AOF persistence), Caddyfile proxy template, and resilient Mongoose + ioredis connection singletons.
+  - **Tasks**: Add `docker-compose.yml`, `apps/api/src/db/mongo.ts`, `apps/api/src/db/redis.ts` with reconnect & graceful shutdown hooks.
+  - **Verification**: `docker compose up -d redis` connects locally and Mongoose connects cleanly in test mode.
+- [ ] **Step 0.3 — Express Core, Middleware Pipeline & `/health`**
+  - **Goal**: Stand up the base Express app and worker entry point (`apps/api/src/server.ts`, `app.ts`, `worker.ts`).
+  - **Tasks**: Configure `helmet`, `cors` locked to `WEB_ORIGIN`, `cookie-parser`, `pino-http` structured logs with correlation IDs, central error handler (`{ error: { code, message, details? } }`), and `GET /health` checking Mongo & Redis latency.
+  - **Verification**: `GET /health` returns HTTP `200` JSON with `{ ok: true, mongo: "up", redis: "up" }`.
+
+---
+
+### Phase 1: Shared Domain Contracts & Mongoose Schemas (`0 / 4` · `0%`)
+
+- [ ] **Step 1.1 — `packages/shared` Enums, Transitions & Zod Schemas**
+  - **Goal**: Export single-source TypeScript types, enums, and Zod schemas shared by `apps/api` and `frontend/`.
+  - **Tasks**: Define enums (`AccountType`, `OrgRole`, `CampaignStatus`, `CompensationType`, `DeliverableType`, `FollowerTier`, `CollaborationStatus`, `InvoiceStatus`, `WalletTxType`), `ALLOWED_TRANSITIONS` map, and request schemas including `RegisterBrandSchema`, `RegisterCreatorSchema`, `CreateCampaignSchema`, and `ApplyCampaignSchema` (including `pitch`, `selectedPlatform`, `contentFormat`, `proposedTurnaroundDays`, `publishWindow`, `featuredClipId`, `shippingPreference`, `ratePreference`, `counterQuotePaise`, `usageRightsAccepted`, `complianceConfirmed`).
+  - **Verification**: Unit tests pass for schema edge cases and `ALLOWED_TRANSITIONS` completeness.
+- [ ] **Step 1.2 — User, CreatorProfile, Organization & Invite Schemas**
+  - **Goal**: Persist multi-tenant accounts and creator media kits matching `/creator/profile` and `/invite/[token]`.
+  - **Tasks**: Implement Mongoose models with indexes: `User` (`email` unique lowercase), `CreatorProfile` (`displayName`, `tagline`, `bio`, `niches[]`, `handles[]`, `audience` `{ topCities[], ageSplit[], genderSplit[] }`, `portfolio[]`, `reliabilityScore`, `stats`, `payoutDetails`), `Organization` (`slug` unique, `walletBalance`, `lockedBalance`, `members[]`), `Invite` (`tokenHash`, `expiresAt`, `acceptedAt`).
+  - **Verification**: Unique index conflict & payout-mask serialization tests pass on `mongodb-memory-server`.
+- [ ] **Step 1.3 — Campaign, Collaboration & Invoice Schemas**
+  - **Goal**: Persist campaign briefs (`coverImage`, `code`), 10-stage collaborations, and statutory Sec 194J invoices.
+  - **Tasks**: Implement `Campaign`, `Collaboration` (storing applicant specs, `drafts[]`, `comments[]`, `trackingSlug` unique sparse, `verificationLogs[]`, `breach`), and `Invoice` (`CF-YYYY-XXXX` numbering, `baseAmount`, `clickBonusAmount`, `totalAmount`, `tdsRate`, `tdsAmount`, `netAmount`, `pdfKey`, `auditLog[]`) + compound indexes `(campaignId, creatorId)`, `(orgId, status)`, `nextCheckAt`.
+  - **Verification**: Duplicate `(campaignId, creatorId)` application rejected cleanly at schema level.
+- [ ] **Step 1.4 — WalletTransaction, ClickEvent, Notification & ConversionEvent Schemas**
+  - **Goal**: Persist financial audit trails, click analytics, notifications, and optional P2 order conversions.
+  - **Tasks**: Implement `WalletTransaction`, `ClickEvent` (with 90-day TTL index on `ts`), `Notification` (`userId`, `type` `revision | verify | payout | accepted | breach | draft | settle`, `title`, `body`, `actionLabel`, `link`, `readAt`), and `ConversionEvent`.
+  - **Verification**: TTL index creation verified in test run.
+
+---
+
+### Phase 2: Authentication, Sessions, Invites & Team RBAC (`0 / 4` · `0%`)
+
+- [ ] **Step 2.1 — Auth Register, Login, Logout, Me & Socket Token**
+  - **Goal**: Power `/login`, `/brand/login`, and `/creator/login` Sign In and Sign Up tabs.
+  - **Tasks**: Implement `bcrypt` hashing, 7-day HS256 JWT `httpOnly` + `SameSite=Lax` cookie, `POST /api/v1/auth/register` (creating `User` + atomic `Organization` for brands or initial `CreatorProfile` handle/niche for creators), `POST /login`, `POST /logout`, `GET /me`, and short-lived `GET /auth/socket-token`.
+  - **Verification**: Integration tests verify cookies, invalid credential 401s, duplicate email 409s, and first-login brand intro flag support.
+- [ ] **Step 2.2 — RBAC Guards, Rate Limiters & Next.js Middleware Wiring**
+  - **Goal**: Enforce strict role and tenant boundaries on every API route and frontend workspace route.
+  - **Tasks**: Implement `requireAuth`, `requireBrandOrg`, `requireOrgRole(...)`, `requireCreator` middleware + `express-rate-limit` on auth/write routes + configure Next.js `rewrites` (`/api/*` proxy) and `frontend/src/middleware.ts` (`jose` JWT verification gating `/brand/*` vs `/creator/*`).
+  - **Verification**: `CAMPAIGN_MANAGER` blocked (`403`) on `/wallet` & `/team`; `FINANCE_REVIEWER` blocked on draft/campaign edits; `CREATOR` isolated to own collaborations.
+- [ ] **Step 2.3 — Invite Token Validation & Acceptance Flow**
+  - **Goal**: Power `/invite/[token]` across `VALID`, `EXPIRED`, and `USED` states.
+  - **Tasks**: Implement SHA-256 `tokenHash` lookup, 7-day expiry check, `GET /api/v1/invites/:token` (returning status, org, role, inviter, masked email), `POST /api/v1/invites/:token/accept` (new user password signup OR existing user account linking), and Resend email dispatch (console fallback in dev).
+  - **Verification**: Tests cover valid accept, expired token (`410`), and already-accepted token (`409`).
+- [ ] **Step 2.4 — Organization Profile & Team Member Endpoints**
+  - **Goal**: Power `/brand/settings/team`.
+  - **Tasks**: Implement `GET/PATCH /api/v1/orgs/:orgId`, `GET /orgs/:orgId/members`, `POST /orgs/:orgId/invites`, `PATCH /orgs/:orgId/members/:userId`, `DELETE /orgs/:orgId/members/:userId` enforcing that an org always retains at least 1 active `OWNER`.
+  - **Verification**: Attempting to demote or remove the last active `OWNER` returns HTTP `400/409`.
+
+---
+
+### Phase 3: Transactional Wallet, Escrow Ledger & Simulated Funding (`0 / 3` · `0%`)
+
+- [ ] **Step 3.1 — Atomic `wallet.service.ts` Engine**
+  - **Goal**: Centralize all money movements in atomic Mongo transactions.
+  - **Tasks**: Build `depositFunds`, `lockEscrow`, `releaseSettlementEscrow`, `refundEscrow`, and `recordPayoutTransaction` writing paired `Organization` balance updates and `WalletTransaction` ledger records with non-negative balance assertions.
+  - **Verification**: Unit tests assert `walletBalance >= 0`, `lockedBalance >= 0`, and atomic rollback on error.
+- [ ] **Step 3.2 — Brand Wallet, Deposit & Ledger Endpoints**
+  - **Goal**: Power `/brand/wallet` Reserve Cards, `Deposit Funds (Simulated)`, and Transaction History.
+  - **Tasks**: Implement `GET /api/v1/orgs/:orgId/wallet`, `POST /api/v1/orgs/:orgId/wallet/deposit`, `GET /api/v1/orgs/:orgId/wallet/transactions` (paginated, newest first), restricted to `OWNER` & `FINANCE_REVIEWER`.
+  - **Verification**: Deposit updates available balance and returns updated reserve metrics; unauthorized roles get `403`.
+- [ ] **Step 3.3 — Invoice Registry & Mark-Paid Endpoint**
+  - **Goal**: Power the Invoices table and `Mark Paid` workflow on `/brand/wallet`.
+  - **Tasks**: Implement `GET /api/v1/orgs/:orgId/invoices?status=`, `GET /api/v1/invoices/:id`, `POST /api/v1/invoices/:id/mark-paid` (`UNLOCKED -> PAID`, writes `PAYOUT` transaction, emits notification to creator).
+  - **Verification**: Only `UNLOCKED` invoices transition to `PAID`; locked/void invoices return `409`.
+
+---
+
+### Phase 4: Campaign Creation, R2 Cover Assets & Marketplace Discovery (`0 / 4` · `0%`)
+
+- [ ] **Step 4.1 — Cloudflare R2 S3 Client & Cover Upload Presigner**
+  - **Goal**: Replace client DataURL uploads in `/brand/campaigns/new` with R2 storage while preserving preset category image URLs.
+  - **Tasks**: Create `apps/api/src/integrations/r2.ts` (`@aws-sdk/client-s3`, presigned PUT/GET), `POST /api/v1/campaigns/cover-upload-url` validating MIME `image/jpeg | image/png` and `.jpeg/.jpg/.png` filename only (`<= 5 MB`), returning `{ uploadUrl, key, publicUrl }`.
+  - **Verification**: `.gif`/`.webp`/oversized cover requests fail with HTTP `400`.
+- [ ] **Step 4.2 — Brand Campaign CRUD, Publish & Close Endpoints**
+  - **Goal**: Power `/brand/campaigns` and the 4-step `/brand/campaigns/new` wizard (`Draft` & `Publish`).
+  - **Tasks**: Implement `POST /api/v1/campaigns`, `GET /api/v1/campaigns?status=&q=`, `GET /api/v1/campaigns/:id`, `PATCH /api/v1/campaigns/:id` (full edits in `DRAFT`, safe limited edits in `OPEN`), `POST /campaigns/:id/publish` (`DRAFT -> OPEN`), `POST /campaigns/:id/close` (`OPEN -> ACTIVE`).
+  - **Verification**: Creating with `?edit=`, publishing to `OPEN`, and budget/slot commitment math tests pass.
+- [ ] **Step 4.3 — Creator Marketplace Filtering & Brief Endpoint**
+  - **Goal**: Power `/creator/marketplace` (search, niche, compensation, deadline filters) and `/creator/campaigns/[campaignId]`.
+  - **Tasks**: Implement `GET /api/v1/marketplace/campaigns?q=&niche=&compensationType=&deadlineBefore=&page=&limit=` returning slots left, cover image, payout/bonus summary, and whether current creator already applied (`appliedByMe`); implement `GET /api/v1/marketplace/campaigns/:id`.
+  - **Verification**: Search, niche, and payout filters return accurate subsets; draft campaigns remain hidden (`404`).
+- [ ] **Step 4.4 — Brand Campaign Analytics & Timeseries Endpoints**
+  - **Goal**: Power the `Analytics & ROI` tab in `/brand/campaigns/[campaignId]`.
+  - **Tasks**: Implement `GET /api/v1/campaigns/:id/analytics` (per-creator clicks, conversions, blended CPC, ROI summary) and `GET /api/v1/campaigns/:id/analytics/timeseries?interval=day` aggregating `ClickEvent`.
+  - **Verification**: Aggregations accurately combine unique non-bot clicks and committed escrow figures.
+
+---
+
+### Phase 5: Creator Applications, Screening & Collaboration State Machine (`0 / 3` · `0%`)
+
+- [ ] **Step 5.1 — `collaboration.service.ts` State Machine Engine**
+  - **Goal**: Enforce strict state transitions across the entire lifecycle.
+  - **Tasks**: Implement `transitionCollaboration(collabId, toStatus, actor, meta)` validating `ALLOWED_TRANSITIONS`, appending audit events, saving atomically, and emitting Socket.IO/notification events. Disallowed transitions throw `InvalidTransitionError` (HTTP `409`).
+  - **Verification**: Unit test matrix covering every valid & invalid pair across all 10 `CollaborationStatus` values passes.
+- [ ] **Step 5.2 — Creator Application Submission & Collaboration Listing**
+  - **Goal**: Persist the rich 8-spec Creator application form from `/creator/campaigns/[campaignId]` and list active deals.
+  - **Tasks**: Implement `POST /api/v1/campaigns/:id/apply` validating all specification fields + custom quote (ensuring `status === OPEN`, slots open, unique creator+campaign), plus `GET /api/v1/creator/collaborations` and role-scoped `GET /api/v1/collaborations/:id`.
+  - **Verification**: Duplicate apply returns `409`; counter-quote stored cleanly in paise; full spec visible to brand applicant drawer.
+- [ ] **Step 5.3 — Brand Applicant Screening, Accept (Escrow Lock) & Reject**
+  - **Goal**: Power the Applicants tab, Slide-Over Media Kit Drawer, and Collaborations tab on `/brand/campaigns/[campaignId]`.
+  - **Tasks**: Implement `GET /api/v1/campaigns/:id/applicants` (filtering `followerTier`, `status`, `minReliability`, `sort`), `GET /api/v1/creators/:id/public-profile`, `POST /api/v1/collaborations/:id/accept` (locks `payoutPerCreator + maxBonusPerCreator`, creates `LOCKED` `Invoice`, sets `acceptedAt` & `draftDueAt`, rejects if slots full or wallet insufficient), and `POST /api/v1/collaborations/:id/reject`.
+  - **Verification**: Insufficient wallet returns `400`; slots increment atomically; concurrent accepts cannot oversell campaign slots.
+
+---
+
+### Phase 6: Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio (`0 / 4` · `0%`)
+
+- [ ] **Step 6.1 — Draft MP4 Presigner & Upload Completion Endpoint**
+  - **Goal**: Power `.mp4` uploads in `/creator/collaborations/[collabId]`.
+  - **Tasks**: Implement `POST /api/v1/collaborations/:id/drafts/upload-url` (`video/mp4`, size `<= MAX_UPLOAD_MB`, allowed in `ACCEPTED` & `CHANGES_REQUESTED`), creating `PENDING` draft version `N`; and `POST /api/v1/collaborations/:id/drafts/:version/complete` verifying R2 `HeadObject` and queuing BullMQ `media` job.
+  - **Verification**: Non-MP4 or oversized uploads rejected; missing R2 object fails `complete` cleanly.
+- [ ] **Step 6.2 — BullMQ `media` Transcoding & Thumbnail Worker**
+  - **Goal**: Generate 720p H.264 `+faststart` preview video & thumbnail for `/brand/collaborations/[collabId]/review`.
+  - **Tasks**: Implement `media` worker downloading raw R2 upload, probing `durationSec` & `fps` with `ffprobe`, transcoding 720p MP4 + extracting 1s JPEG thumbnail via `fluent-ffmpeg`, uploading processed keys, marking `READY`, deleting raw R2 object, transitioning `ACCEPTED/CHANGES_REQUESTED -> DRAFT_SUBMITTED`, and emitting `draft.processed`.
+  - **Verification**: Worker test with a tiny fixture `.mp4` generates playable preview, thumbnail, valid fps/duration, and cleans raw key.
+- [ ] **Step 6.3 — Signed Draft Playback & Timestamped Timeline Comments**
+  - **Goal**: Power the 30fps Video Review Studio (`brand_collab_review.tsx`) and read-only Creator Timeline Notes (`creator_collaboration_studio.tsx`).
+  - **Tasks**: Implement `GET /api/v1/collaborations/:id/drafts/:version` (short-lived signed R2 GET URL + metadata + comments), `POST .../comments` (`timestampSec`, `text`), `PATCH .../comments/:commentId` (edit / toggle `resolved`), `DELETE .../comments/:commentId` (Brand roles only).
+  - **Verification**: Creator cannot write/resolve comments (`403`); brand comments sort cleanly by `timestampSec`.
+- [ ] **Step 6.4 — Request Changes & Approve to Post Actions**
+  - **Goal**: Power Brand review decisions on latest draft versions only.
+  - **Tasks**: Implement `POST /api/v1/collaborations/:id/drafts/:version/request-changes` (rejects with `400` if version has `0` comments) and `.../approve` (`APPROVED_TO_POST`), returning `409` if targeting an older non-latest draft version.
+  - **Verification**: Older `v1` locked read-only after `v2` upload; approval notifies creator via Socket.IO & notification store.
+
+---
+
+### Phase 7: High-Speed Redirect, Redis Attribution & Click Flushing (`0 / 3` · `0%`)
+
+- [ ] **Step 7.1 — Idempotent Attribution Link Generator**
+  - **Goal**: Power the one-click `Generate Link` panel in `/creator/collaborations/[collabId]`.
+  - **Tasks**: Implement `POST /api/v1/collaborations/:id/tracking-link` (allowed from `ACCEPTED` onward), idempotently creating unique 8-char `trackingSlug`, caching `{ collaborationId, campaignId, targetUrl }` in Redis, returning `{ slug, shortUrl, utmUrl }`.
+  - **Verification**: Repeated calls return identical slug without creating duplicates.
+- [ ] **Step 7.2 — Sub-25ms Public Redirect `GET /r/:slug` (and `/c/:slug`)**
+  - **Goal**: Redirect tracked links cleanly with bot detection & Redis-down resilience.
+  - **Tasks**: Mount `GET /r/:slug` before auth/heavy middleware; read Redis slug cache (1h TTL fallback to Mongo); append `utm_source=verve&utm_medium=influencer&utm_campaign={campaignId}&utm_content={slug}`; return HTTP `302` immediately; enqueue raw click payload to Redis list (`HINCRBY clicks:{collabId}`, `SET NX uniq:{collabId}:{visitorHash}` 24h TTL). Unknown slug returns `404`.
+  - **Verification**: Integration tests check UTM redirect, unique vs duplicate clicks, bot filtering, `404` unknown slug, and Redis-down Mongo fallback.
+- [ ] **Step 7.3 — Async Click Batch Flusher & Benchmark Script**
+  - **Goal**: Persist click events to MongoDB without slowing redirects.
+  - **Tasks**: Build repeatable BullMQ/interval flusher draining Redis list in chunks into `ClickEvent` (`insertMany`) and syncing non-bot unique counts to `Collaboration.verifiedClicks`; add `k6`/`autocannon` benchmark script targeting `/r/:slug`.
+  - **Verification**: Verified click sync accuracy & benchmark p95 < 25ms on cached local benchmark.
+
+---
+
+### Phase 8: Live Post Verification, Settlement, PDFs & Deadline Watchdog (`0 / 4` · `0%`)
+
+- [ ] **Step 8.1 — Verification Providers & Live Post Submission APIs**
+  - **Goal**: Power live URL submission in Creator Studio and live demo simulation triggers.
+  - **Tasks**: Implement `PostProvider` adapter interface (`YouTubeProvider` Data API v3 with 30s result cache & Shorts ID normalization, `DemoProvider` querying `/demo-post/:id`, feature-flagged `InstagramProvider`); implement `POST /api/v1/collaborations/:id/live-post` (sync initial check keeping `APPROVED_TO_POST` on fail, or queuing `verify:{collabId}:1` on pass); implement `POST /verify-now` and `DEMO_MODE` endpoints (`POST /demo/posts`, `POST /demo/posts/:id/delete`, public `GET /demo-post/:id`).
+  - **Verification**: Missing `#ad` or private video returns explicit error reasons and keeps status `APPROVED_TO_POST`.
+- [ ] **Step 8.2 — Idempotent BullMQ `verification` Worker & Breach Handling**
+  - **Goal**: Run Day `1..N` audits (`VERIFY_INTERVAL_MS`), detect deletions/non-compliance with confirmation delay, and freeze payouts on breach.
+  - **Tasks**: Process `verify:{collabId}:{day}` jobs checking `day === daysVerified + 1` & `status === LIVE_MONITORING`. Transient 5xx/429 retry via backoff; `DELETED`/`PRIVATE`/`NON_COMPLIANT` schedule 60s confirm re-check before setting `BREACHED` (freeze invoice, cancel pending jobs, penalize creator `reliabilityScore`, alert brand); happy path reaches `contractedDays` -> enqueue `settle:{collabId}`; implement `POST /collaborations/:id/resolve-breach` (`REFUND` vs `RELEASE`).
+  - **Verification**: Vitest suite with fake timers proves 5-day, 10-day, 30-day happy paths, breach freeze on day 3, false-alarm recovery, transient error safety, and duplicate-job idempotency.
+- [ ] **Step 8.3 — Settlement Worker, Server-Side `pdfkit` Sec 194J PDF & Creator Payout**
+  - **Goal**: Unlock escrow, archive Sec 194J PDF receipts in R2, and support `/creator/earnings` withdrawals & `/brand/wallet` invoice PDFs.
+  - **Tasks**: Implement `settlement` worker (`COMPLETED`, compute capped click bonus, 10% `TDS_RATE` split, transactional `releaseSettlementEscrow`, invoice `UNLOCKED`, creator stats update, async retryable `pdfkit` Sec 194J + campaign audit log PDF upload to R2); implement `GET /api/v1/invoices/:id/pdf` signed URL redirect & `POST /api/v1/creator/payouts/:invoiceId/withdraw`.
+  - **Verification**: Settlement is idempotent; click bonus caps cleanly at `maxBonusPerCreator`; generated PDF stream is non-empty valid `%PDF-1.4`.
+- [ ] **Step 8.4 — Stalled-Workflow & Deadline Watchdog Worker**
+  - **Goal**: Automate creator draft reminders, unsubmitted slot recovery, and slow brand review escalations.
+  - **Tasks**: Implement repeatable `watchdog` job (`WATCHDOG_INTERVAL_MS`): send reminder at `draftDueAt - 48h` (once via `draftReminderSentAt`), transition overdue (`>= draftDueAt + 72h`) `ACCEPTED` collaborations to `RELEASED` (refund escrow, reopen slot), and nudge slow brand reviewers after 72h (`lastBrandNudgeAt`).
+  - **Verification**: Fake-clock tests assert single reminder, exact 72h escrow release, and zero duplicate spam.
+
+---
+
+### Phase 9: Real-Time Notifications, Dashboards & Creator Profile APIs (`0 / 3` · `0%`)
+
+- [ ] **Step 9.1 — Socket.IO Gateway, Notifications API & Resend Emailer**
+  - **Goal**: Power live events (`notification.created`, `collaboration.updated`, `verification.checked`, `breach.detected`, `draft.processed`), Brand Header Bell, and Creator Frosted Notification Dropdown.
+  - **Tasks**: Attach Socket.IO authenticated via `socket-token`, joining `user:{id}` & `org:{id}`; implement `GET /api/v1/notifications` (latest 20 + unread count), `POST /notifications/:id/read`, `POST /notifications/read-all`; wire Resend transactional emails (invites, breaches, nudges, unlocks) with dev console fallback.
+  - **Verification**: Emitting a breach/approval pushes real-time payload to room clients and persists compact title/detail cards.
+- [ ] **Step 9.2 — Aggregated Brand Dashboard, Creator Dashboard & Creator Earnings APIs**
+  - **Goal**: Supply single-call hydrated payloads for `/brand/dashboard`, `/creator/dashboard`, and `/creator/earnings`.
+  - **Tasks**: Implement `GET /api/v1/brand/dashboard` (KPIs + alert stream + campaign tabs summary), `GET /api/v1/creator/dashboard` (upcoming/unlocked totals, urgent revision pins, active deals, payout table, reliability summary), and `GET /api/v1/creator/earnings`.
+  - **Verification**: Aggregated endpoints use indexed queries and match exact frontend KPI totals.
+- [ ] **Step 9.3 — Creator Profile, Structured Audience Splits & Portfolio APIs (+ P2 Conversions)**
+  - **Goal**: Power `/creator/profile` Media Kit updates (`displayName`, `tagline`, `bio`, `niches`, `topCities`/`ageSplit`/`genderSplit` lines, masked UPI/Bank) and Brand Applicant Drawer sync.
+  - **Tasks**: Implement `GET/PUT /api/v1/creators/me/profile` (always returning masked payout fields), `POST /api/v1/creators/me/portfolio/upload-url`, and optional P2 `POST /api/v1/conversions` (authenticated by `conversionKey` + `slug`, deduping `orderId`).
+  - **Verification**: Updating Creator Profile reflects immediately in Brand `GET /creators/:id/public-profile`; payout secrets remain masked.
+
+---
+
+### Phase 10: Seed Data, Frontend Wiring, Full Test Suite & Deployment (`0 / 4` · `0%`)
+
+- [ ] **Step 10.1 — Idempotent Seed Script (`pnpm seed`)**
+  - **Goal**: Populate demo accounts and domain data aligned with current Verve UI showcase entities.
+  - **Tasks**: Seed 2 orgs (`SkinCare Co.` Owner `owner@demo.com` / `arun@skincare.co`, Manager, Finance Reviewer with `Demo@1234`), 20 creators (`Aarchi Bhabhor` / `creator@demo.com` / `aarchi@creators.in`, `Pooja Sharma`, etc.), 10 market campaigns, active collaborations in every state, historical 14-day `ClickEvent` analytics, sample transcoded draft videos + comments, funded wallet, and sample invoices.
+  - **Verification**: Running `pnpm seed` twice stays idempotent without duplicate key errors.
+- [ ] **Step 10.2 — Wire Frontend Components & Clean Legacy Mock Files**
+  - **Goal**: Replace mock arrays and `localStorage` bridges in `frontend/src/` with typed API client + real `fetch`/Socket.IO integration (retaining optional `DEMO_MODE` action buttons).
+  - **Tasks**: Add `frontend/src/lib/apiClient.ts` & `socketClient.ts`, wire Login/Register/Invites, Brand Dashboard/Campaigns/New Wizard/Command Center/Review Studio/Wallet/Team, and Creator Dashboard/Marketplace/Brief Apply/Studio/Earnings/Profile; delete unused legacy `frontend/src/app/creator/notifications/creator_notifications.tsx`.
+  - **Verification**: Full click-through in Chrome against running API + Redis + Mongo completes end-to-end without console errors.
+- [ ] **Step 10.3 — CI Test Suite (Vitest, Supertest, E2E Happy Path) & Load Report**
+  - **Goal**: Guarantee automated backend quality on every commit.
+  - **Tasks**: Add GitHub Actions CI running lint, `tsc --noEmit`, Vitest suite (with Redis service container + `mongodb-memory-server`) including full E2E API test (register -> org -> deposit -> publish -> apply -> accept -> draft R2 -> approve -> tracking click -> verify days -> settle PDF) and execute `/r/:slug` load test documenting RPS & p95 in `README.md`.
+  - **Verification**: All CI checks pass with zero skipped assertions.
+- [ ] **Step 10.4 — Production Free-Tier Deployment & Demo Verification**
+  - **Goal**: Deploy complete stack (`Vercel` frontend + `Oracle Cloud` / `Render` Docker Compose API + Worker + Redis + `MongoDB Atlas M0` + `Cloudflare R2`).
+  - **Tasks**: Finalize deploy SSH workflow, verify CORS/JWT cookies across domains, validate `DEMO_MODE=true` 5-minute happy-path + live post-deletion breach demo flow.
+  - **Verification**: Deployed URLs pass `/health`, login, redirect, verification countdown, breach freeze, and PDF invoice download.
+
+---
+
+## 4. Mapping Summary: Backend Phases → `FRONTEND_PRD.md` Screens
+
+| Backend Phase(s) | Frontend Route(s) Unlocked |
+| :--- | :--- |
+| **Phase 2** (`Auth, Invites, RBAC`) | `/login`, `/brand/login`, `/creator/login`, `/brand/opening`, `/invite/[token]`, `/brand/settings/team` |
+| **Phase 3** (`Wallet, Ledger, Invoices`) | `/brand/wallet`, `/`, Escrow Summary card on `/brand/campaigns/new` |
+| **Phase 4** (`Campaigns, R2 Covers, Marketplace`) | `/brand/campaigns`, `/brand/campaigns/new`, `/creator/marketplace`, `/brand/campaigns/[id]` Analytics |
+| **Phase 5** (`Applications & State Machine`) | `/creator/campaigns/[id]`, `/brand/campaigns/[id]` Applicants & Collaborations tabs |
+| **Phase 6** (`Video Uploads, FFmpeg, Review`) | `/brand/collaborations/[collabId]/review`, `/creator/collaborations/[collabId]` Video/Notes panels |
+| **Phase 7** (`Tracking Link & Redirect`) | `/creator/collaborations/[collabId]` Tracking Link, `/brand/campaigns/[id]` Clicks & ROI |
+| **Phase 8** (`Verification, Settlement, PDF, Watchdog`) | `/creator/collaborations/[collabId]` Live Watchdog, `/creator/earnings` TDS PDFs, `/brand/wallet` Breach Resolution |
+| **Phase 9** (`Socket.IO, Dashboards, Profile`) | `/brand/dashboard`, `/creator/dashboard`, `/creator/profile`, Brand Bell & Creator Frosted Notification Dropdown |
+| **Phase 10** (`Seed, Wiring, Tests, Deploy`) | Complete end-to-end production website (`frontend/` + `apps/api` + `apps/worker` + `packages/shared`) |

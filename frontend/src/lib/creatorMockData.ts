@@ -241,18 +241,18 @@ export const INITIAL_CREATOR_NOTIFICATIONS: CreatorNotificationItem[] = [
   {
     id: "cn-1",
     type: "revision",
-    title: "2 Frame Pins Added · Tranca Hoodie",
-    detail: "Brand requested tweaks at @00:14.02 and @00:26.15. Upload v3 within 18h.",
+    title: "2 Frame Pins · Tranca Hoodie",
+    detail: "Upload Draft v3 within 18h.",
     time: "14m ago",
     read: false,
-    actionLabel: "Open Revision Studio",
+    actionLabel: "Open Studio",
     href: "/creator/collaborations/collab-2"
   },
   {
     id: "cn-2",
     type: "verify",
-    title: "Day 02 Audit Passed 200 OK",
-    detail: "Glow Hydration Serum YouTube Short verified public with #ad intact. 24h left.",
+    title: "Day 02 Audit Passed · Glow Serum",
+    detail: "Short public & #ad verified · 24h left.",
     time: "1h ago",
     read: false,
     actionLabel: "View Deal",
@@ -261,21 +261,21 @@ export const INITIAL_CREATOR_NOTIFICATIONS: CreatorNotificationItem[] = [
   {
     id: "cn-3",
     type: "payout",
-    title: "₹54,000 Payout Unlocked!",
-    detail: "HyperVolt 3-day contract verified. 10% TDS (₹6,000) recorded under Sec 194J.",
+    title: "₹54,000 Payout Unlocked",
+    detail: "HyperVolt verified · 10% TDS filed.",
     time: "3h ago",
     read: false,
-    actionLabel: "View Earnings",
+    actionLabel: "Earnings",
     href: "/creator/earnings"
   },
   {
     id: "cn-4",
     type: "accepted",
-    title: "Approved to Post Live · Dewy Mist",
-    detail: "Draft v1 approved! Copy your tracking link and submit the live Short URL.",
+    title: "Approved to Post · Dewy Mist",
+    detail: "Draft v1 approved · Submit live URL.",
     time: "1d ago",
     read: true,
-    actionLabel: "Post Live URL",
+    actionLabel: "Post URL",
     href: "/creator/collaborations/collab-4"
   }
 ];

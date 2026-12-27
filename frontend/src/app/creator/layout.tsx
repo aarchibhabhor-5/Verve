@@ -239,32 +239,26 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 mt-3 w-80 sm:w-96 clay-card z-50 overflow-hidden">
-                  <div className="px-4 py-3.5 bg-gradient-to-r from-[#A4222A] to-[#881A20] text-[#FAF6EE] flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Bell className="w-4 h-4 text-[#F7BE54]" />
-                      <span className="font-jetbrains text-xs font-bold uppercase tracking-wider">
-                        Live Alerts · {unreadCount} Unread
-                      </span>
-                    </div>
-                    {unreadCount > 0 && (
+                <div className="absolute right-0 mt-3 w-80 sm:w-96 z-50 rounded-[28px] overflow-hidden bg-[#FAF6EE]/55 backdrop-blur-xl border border-white/60 shadow-[0_22px_48px_-12px_rgba(28,23,21,0.3)]">
+                  {unreadCount > 0 && (
+                    <div className="px-4 pt-3 flex items-center justify-end">
                       <button
                         type="button"
                         onClick={markAllRead}
-                        className="inline-flex items-center gap-1 text-[11px] font-jetbrains font-bold text-[#F7BE54] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-jetbrains font-bold text-[#881A20] hover:underline"
                       >
                         <CheckCheck className="w-3.5 h-3.5" />
                         <span>Mark all read</span>
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
-                  <div className="max-h-80 overflow-y-auto divide-y divide-[#E2D8C7]">
+                  <div className="max-h-80 overflow-y-auto p-3 space-y-2.5 bg-transparent">
                     {notifications.map((item) => (
                       <div
                         key={item.id}
-                        className={`p-3.5 transition-colors space-y-1.5 ${
-                          item.read ? "bg-[#FAF6EE]/65" : "bg-[#FFFDF9]"
+                        className={`clay-card-sm p-3 transition-all space-y-1 ${
+                          item.read ? "!bg-[#FAF6EE]/95 opacity-85" : "!bg-[#FFFDF9]"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 font-jetbrains text-[10px]">
@@ -292,14 +286,14 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
                           <span className="text-[#766E6A]">{item.time}</span>
                         </div>
 
-                        <p className="font-bricolage font-bold text-sm text-[#1C1715]">
+                        <p className="font-bricolage font-bold text-sm text-[#1C1715] truncate">
                           {item.title}
                         </p>
-                        <p className="text-xs font-sans text-[#453E3B] leading-snug">
+                        <p className="text-[11px] font-sans text-[#453E3B] truncate">
                           {item.detail}
                         </p>
 
-                        <div className="flex items-center justify-between pt-1">
+                        <div className="flex items-center justify-between pt-0.5">
                           {!item.read ? (
                             <button
                               type="button"
@@ -330,8 +324,8 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
                     ))}
                   </div>
 
-                  <div className="px-4 py-2.5 bg-[#EFE8DA]/75 border-t border-[#E2D8C7] flex items-center justify-between text-[11px] font-jetbrains">
-                    <span className="text-[#766E6A]">
+                  <div className="px-4 py-2.5 bg-[#FAF6EE]/45 backdrop-blur-md border-t border-white/50 flex items-center justify-between text-[11px] font-jetbrains">
+                    <span className="text-[#453E3B] font-semibold">
                       {notifications.length} total alerts
                     </span>
                     <button

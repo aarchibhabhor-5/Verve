@@ -1,6 +1,9 @@
 # Verve&#32;
 
-Version 1.0 · November 2026 · Audience: AI coding agent and human reviewer
+Version 1.1 · December 2026 · Master Specification (`FRONTEND_PRD.md` + `BACKEND_PRD.md`)
+
+> [!NOTE]
+> The Frontend specification has been updated to match the implemented Next.js 14 codebase in [`FRONTEND_PRD.md`](./FRONTEND_PRD.md), and the step-by-step Backend build plan + 0-indexed implementation tracker live in [`BACKEND_PRD.md`](./BACKEND_PRD.md).
 
 ## 1. How to use this document
 
@@ -175,7 +178,7 @@ Base path `/api/v1`. JSON in and out. Errors use `{ error: { code, message, deta
 ### 8.4 Marketplace and collaboration (creator)
 
 - `GET /marketplace/campaigns?q=&niche=&compensationType=&deadlineBefore=&page=`, `GET /marketplace/campaigns/:id`.
-- `POST /campaigns/:id/apply` (body: `pitch`). One application per creator per campaign.
+- `POST /campaigns/:id/apply` (body: `pitch`, `selectedPlatform`, `contentFormat`, `proposedTurnaroundDays`, `publishWindow`, `featuredClipId`, `shippingPreference`, `ratePreference`, `counterQuotePaise?`, `usageRightsAccepted`, `complianceConfirmed`). One application per creator per campaign.
 - `GET /creator/collaborations`, `GET /collaborations/:id` (role-scoped view).
 
 ### 8.5 Drafts and review
@@ -262,51 +265,41 @@ Queues: `verification`, `settlement`, `watchdog`, `media`, `notifications`. Defa
 - Events: `notification.created`, `collaboration.updated`, `verification.checked`, `breach.detected`, `draft.processed`.
 - The notification bell in the shared layout shows an unread badge, a dropdown of the latest 20, mark-all-read, and links to the relevant page. Breach, review nudge, draft approved, changes requested, payout unlocked, and slot released all produce notifications. Critical ones also send email.
 
-## 12. Frontend specification
+## 12. Frontend specification (Summary — Full Spec in [`FRONTEND_PRD.md`](./FRONTEND_PRD.md))
 
 ### 12.1 General
 
-- Desktop-first, responsive. Creator pages must work well on a phone. Light theme is required.
-- Every data view needs loading skeletons, empty states, and error states. Forms use react-hook-form with the shared zod schemas and show inline errors. Mutations show toasts.
-- Status badges use consistent colors. Creator-facing milestone labels map as: APPLIED → Applied; ACCEPTED, DRAFT\_SUBMITTED, CHANGES\_REQUESTED → Draft in review; APPROVED\_TO\_POST → Approved to post; LIVE\_MONITORING → Live verification active (Day X/N); COMPLETED → Payout unlocked.
-- Shared components: `AppShell` (sidebar, header, notification bell), `DataTable`, `StatusBadge`, `MilestoneStepper`, `DaysProgress`, `EmptyState`, `ConfirmDialog`, `VideoReviewPlayer`, `ApplicantDrawer`, `CampaignForm`, `MoneyText` (formats paise as INR).
-- Quality priority: the video review page, creator collaboration studio, campaign command center, and analytics tab get the most polish. Other pages stay clean and simple.
+- **Framework & Design Systems**: Next.js 14.2.18 (App Router), React 18, TypeScript, Tailwind CSS 3.4.1, Lenis, GSAP, `@use-gesture/react`, Lucide icons, and client Sec 194J PDF generator (`tdsPdfGenerator.ts`). Uses a **Retro Editorial Brutalist** design system (`#FAF6EE`, `#5E1015`, `#173020`, `#EAA023`, `2px` `#1C1715` ink borders) across `/`, Auth, and `/brand/*`, and a **Verve Palette Toy Claymorphism** system (`.creator-clay-bg`, `.clay-card*`, `.clay-well`, `.clay-btn*`) across `/creator/login` and `/creator/*`.
+- **Catch-All Portal Registries**: Brand pages are registered in `frontend/src/app/brand/brand_pages.ts` and Creator pages in `frontend/src/app/creator/creator_pages.ts`.
+- **Backend Form & Loading Upgrade**: While migrating mock data (`brandMockData.ts` / `creatorMockData.ts`) to live APIs, add loading skeletons, empty/error states, and `react-hook-form` + `zod` schema validation from `packages/shared`.
 
-### 12.2 Public and auth pages (3)
+### 12.2 Public and auth pages (5 Routes)
 
-- `/` Landing: hero with the value proposition (escrow plus verified payouts), a three-step how-it-works, and two CTAs (I'm a brand, I'm a creator) linking to `/brand/login` and `/creator/login`. Static, no API calls.
-- `/login` (and portal auth `/brand/login`, `/creator/login`): email and password Sign In / Login plus integrated Sign Up (Brand organization setup or Creator handle & niche onboarding). After auth, redirect by account type to `/brand/opening` → `/brand/dashboard` or `/creator/dashboard`.
-- `/invite/[token]`: shows organization and role. New users set name and password, existing users log in, then accept and land on the brand dashboard. Handle expired or already-used tokens.
+- `/` Landing: Animated preloader curtain (`000%`–`100%` + 6 retro stickers), `VERVE ESCROW` marquee hero with cutout `/creator.png`, `"Let's Talk"` Brand/Creator popover, `"I'm a Brand"` (`/brand/login`) and `"I'm a Creator"` (`/creator/login`) CTAs, Section 02 Forest Showcase (3 live escrow preview cards), and Section 03 Interactive Escrow Calculator & 3-Day Verification Watchdog Simulator.
+- `/login`: Unified role switcher (`Brand Portal` / `Creator Portal`) routing to `/brand/opening` or `/creator/dashboard`.
+- `/brand/login` & `/creator/login`: Dedicated Brand & Creator auth pages featuring **Sign In / Login** and **Sign Up** tabs (Brand organization creation vs Creator handle & niche onboarding).
+- `/invite/[token]`: Token status (`VALID`, `EXPIRED`, `USED`), organization & role badges, New User password creation vs Existing User acceptance flow.
 
-### 12.3 Brand workspace (7)
+### 12.3 Brand workspace (9 Routes)
 
-- `/brand/dashboard`: KPI cards (active campaigns, locked escrow, pending draft reviews, total verified clicks) and a live feed of compliance and breach alerts driven by Socket.IO. Links to the relevant campaign or review.
-- `/brand/campaigns`: table of campaigns with status filter tabs (DRAFT, OPEN, ACTIVE, COMPLETED), budget utilization bar, applicant and collaboration counts, and quick actions.
-- `/brand/campaigns/new` (also used for editing a draft): sectioned form — basics (title, category, audience, niches), markdown brief with preview, deliverables, required mentions and hashtags, compensation (type, payout, CPC rate, max bonus), live duration days, draft turnaround, application deadline, slots, target URL, budget. Shows an escrow requirement summary and a wallet check. Save as draft or publish.
-- `/brand/campaigns/[campaignId]` (command center, tabs):
-  - Brief: campaign details, edit link, publish and close actions.
-  - Applicants: filterable table (niche, follower tier, engagement rate, reliability score) with accept and reject. Clicking a row opens the applicant drawer with media kit, handles, audience, portfolio, reliability breakdown, and pitch.
-  - Collaborations: every creator with status badge, days verified progress, next action, and link to the review page when a draft awaits review.
-  - Analytics: per-creator table of verified unique clicks, conversions, cost per click (committed payout plus bonus divided by clicks), daily compliance status, and charts (clicks over time, clicks by creator). Includes a total ROI summary.
-- `/brand/collaborations/[collabId]/review`: the video review page (section 12.5).
-- `/brand/wallet`: balance, locked, and available cards; deposit dialog (simulated); transaction history; invoices table with status filter, PDF download, TDS breakdown, mark-as-paid, and breach resolution actions. Visible to Owner and Finance Reviewer only.
-- `/brand/settings/team` (minimal): organization name and plan, invite by email with role, change role, remove member. Owner only.
+- `/brand/opening`: One-time post-login animation (`BrandOpeningOverlay`: interactive `TextPressure` dissolving into `RandomBoxesGallery`) gated by `brandSession.ts`.
+- `/brand/dashboard`: Command center header (`Verify Live Posts Now`, `Simulate Breach`), scroll-driven 3D `CircularCarousel`, 4 KPI cards, filterable alert feed (`ALL`, `BREACH`, `VERIFY`, `DRAFT`), and campaign overview tabs.
+- `/brand/campaigns`: Searchable Campaign Portfolio with status filters (`ALL`, `DRAFT`, `OPEN`, `ACTIVE`, `COMPLETED`), cover thumbnails, budget & slot progress bars, and quick Publish/Close actions.
+- `/brand/campaigns/new` (and `?edit=<id>`): **4-Step Wizard** (`1. Basics`, `2. Creative Brief`, `3. Deliverables`, `4. Compensation`) with unboxed Previous/Next and Draft/Publish actions, `.jpeg/.jpg/.png` upload or 5 studio category presets, and sticky right **Escrow Summary** & wallet sufficiency check.
+- `/brand/campaigns/[campaignId]`: Command center tabs — `Brief`, `Applicants` (tier/status/reliability filters, accept/reject with escrow lock, slide-over Applicant Media Kit Drawer), `Collaborations`, and `Analytics & ROI`.
+- `/brand/collaborations/[collabId]/review`: Frame-accurate 30fps Video Review Studio (`Space`, `←/→`, scrubber timeline marker pinning, `v1/v2` switcher, resolve toggles, `Request Changes` requiring >= 1 comment, `Approve to Post`).
+- `/brand/wallet`: Balance cards (`TOTAL_RESERVE`, `LOCKED_IN_ESCROW`, `AVAILABLE_WALLET`), `DepositButtonArtwork` & `LedgerBridgeArtwork`, `Deposit Funds (Simulated)` modal, filterable Creator Invoices table with 10% TDS, `Mark Paid`, breach resolution (`Refund Escrow` / `Release`), and Ledger Transactions.
+- `/brand/settings/team`: Organization profile editor (`PRO` plan), invite form (`OWNER`, `CAMPAIGN_MANAGER`, `FINANCE_REVIEWER`, 7-day expiry), and member role/removal controls enforcing min 1 Owner.
 
-### 12.4 Creator portal (6)
+### 12.4 Creator portal (7 Active Routes + Frosted In-Page Notifications)
 
-- `/creator/dashboard`: active deals, pending revision requests, compliance countdowns (Day X/N), upcoming and unlocked payouts, and a notification feed.
-- `/creator/marketplace`: search and filters (niche, compensation type, deadline), campaign cards showing payout, deliverables, slots left, and deadline.
-- `/creator/campaigns/[campaignId]`: full brief rendered from markdown, deliverables, required mentions and hashtags, payout terms, live duration, and an Apply dialog with a pitch. Shows the application state afterward.
-- `/creator/collaborations/[collabId]` (submission and tracking studio): a single workspace with these panels.
-  - Milestone stepper and days-verified progress.
-  - Draft upload: drag and drop `.mp4`, direct presigned upload to R2 with a progress bar, processing status, version list.
-  - Review: read-only player with pinned feedback markers and a comment list; clicking a comment seeks the video.
-  - Tracking link: one-click generate, copy button, shows the short URL and UTM URL.
-  - Live post: URL input enabled only in APPROVED\_TO\_POST, shows initial-check errors, then the live monitoring log after submission.
-- `/creator/earnings`: for each collaboration, the milestone stepper, projected click bonus, invoice status, and PDF download. Totals for locked, unlocked, and paid.
-- `/creator/profile`: media kit editor (portfolio, handles, demographics), payout details (masked), and the reliability score with a breakdown of on-time rate and compliance rate.
-
-### 12.5 Video review player
+- **Shared Chrome (`creator/layout.tsx`)**: Sidebar navigation (`Dashboard`, `Find Campaigns`, `Submission & Tracking`, `Earnings & TDS`, `Media Kit & Profile`) + header notification bell opening an **in-page frosted/blurred dropdown box** (`bg-[#FAF6EE]/55 backdrop-blur-xl`) with separate brief alert `clay-card-sm` cards, `Mark read`, and `Mark all read`. (Deprecated `notifications/creator_notifications.tsx` file removed from routing.)
+- `/creator/dashboard`: Highlights KPI cards, urgent Review alert panel with `@timecode` pins, `Collaborations & Day X/N Audits` (`ALL`, `REVISIONS`, `COUNTDOWN`, `POST LIVE`, `UNLOCKED`) with `Simulate Day 3 Poll`, Payout Schedule & TDS table (`.pdf` download), and Reliability Score card (`98/100`).
+- `/creator/marketplace`: Elongated search bar, payout/deadline dropdowns, 6 visual image niche buttons, and Open Briefs grid featuring **10 seeded market campaigns** plus Brand-published briefs.
+- `/creator/campaigns/[campaignId]`: Brief details, compliance checklist, copyable mentions/hashtags, and the **8-field Creator Specification + Pitch Form** (`Primary Channel`, `Content Angle`, `Turnaround`, `Publish Window`, `Sample Clip`, `Product Logistics`, `Accept Listed / Custom Quote`, Usage & `#ad` checkboxes, Pitch) persisted via `markCampaignApplied()`.
+- `/creator/collaborations` & `/creator/collaborations/[collabId]`: Submission & Tracking Studio with active deal dropdown switcher, 5-step milestone stepper, 30fps preview & timeline pins, `.mp4` draft upload progress, Attribution Tracking Link generator & UTM copier, Live Post URL submission, and Watchdog audit log.
+- `/creator/earnings`: Totals cards (`Escrow Locked`, `Unlocked Ready`, `Paid`), `Withdraw` action, deal milestone cards with capped CPC bonus bars, and Sec 194J table with real `.pdf` downloads (`tdsPdfGenerator.ts`).
+- `/creator/profile`: Reliability breakdown (`98/100`), Media Kit editor (Display Name, Tagline, Bio, Niches), single-item-per-line `TOP CITIES` / `AGE SPLIT` / `GENDER SPLIT` cards, verified handles, masked UPI/Bank payout settings, and Portfolio Highlights.
 
 - Custom component around a native HTML5 `<video>` using the preview URL. Custom timeline bar with a scrubber, buffered range, and comment markers positioned by `timestampSec / duration`.
 - Clicking the timeline seeks to that time and opens a comment composer pre-filled with the timestamp (shown as mm:ss.ff). Saving pins a marker. Hovering a marker shows the text.
