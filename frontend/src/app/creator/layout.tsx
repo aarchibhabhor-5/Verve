@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CREATOR_PORTAL_PAGES, getCreatorHeaderMeta } from "./creator_pages";
@@ -11,6 +11,7 @@ import {
 import {
   LayoutDashboard,
   ShoppingBag,
+  Film,
   Banknote,
   UserCheck,
   Bell,
@@ -18,13 +19,39 @@ import {
   X,
   Zap,
   ChevronRight,
-  LogOut
+  LogOut,
+  CheckCheck,
+  ArrowRight
 } from "lucide-react";
 
 function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { unreadCount } = useCreatorNotifications();
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationsRef = useRef<HTMLDivElement | null>(null);
+  const { notifications, unreadCount, markAsRead, markAllRead } = useCreatorNotifications();
+
+  useEffect(() => {
+    setNotificationsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (notificationsRef.current && !notificationsRef.current.contains(e.target as Node)) {
+        setNotificationsOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNotificationsOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [notificationsOpen]);
 
   if (pathname === "/creator/login") {
     return <>{children}</>;
@@ -33,6 +60,7 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
   const navIcons: Record<string, typeof LayoutDashboard> = {
     dashboard: LayoutDashboard,
     marketplace: ShoppingBag,
+    collaboration: Film,
     earnings: Banknote,
     profile: UserCheck
   };
@@ -184,15 +212,6 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-jetbrains uppercase text-[#766E6A]">
-                  Creator Studio
-                </span>
-                <span className="text-[11px] font-jetbrains text-[#766E6A]">/</span>
-                <span className="text-[11px] font-jetbrains font-bold text-[#881A20] uppercase truncate">
-                  {headerMeta.crumb}
-                </span>
-              </div>
               <h1 className="font-bricolage font-extrabold text-xl sm:text-2xl lg:text-[26px] text-[#1C1715] leading-tight tracking-tight truncate">
                 {headerMeta.title}
               </h1>
@@ -200,25 +219,132 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <div className="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-full clay-pill bg-[#E8F1EC] text-[#173020] font-jetbrains text-[11px] font-bold whitespace-nowrap">
-              <span className="text-[#173020]">✦</span>
-              <span>RELIABILITY · 98/100</span>
-            </div>
-
-            <Link
-              href="/creator/notifications"
-              aria-label="Open notifications feed"
-              title="Notifications"
-              className={`relative clay-btn p-2.5 transition-all ${pathname === "/creator/notifications" ? "clay-btn-sunny" : "clay-btn-white"
+            <div ref={notificationsRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setNotificationsOpen((prev) => !prev)}
+                aria-label="Toggle notifications list"
+                aria-expanded={notificationsOpen}
+                title="Notifications"
+                className={`relative clay-btn p-2.5 transition-all ${
+                  notificationsOpen ? "clay-btn-sunny" : "clay-btn-white"
                 }`}
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 clay-btn-coral text-white text-[10px] font-jetbrains font-bold min-w-[19px] h-[19px] px-1 rounded-full flex items-center justify-center">
-                  {unreadCount}
-                </span>
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 clay-btn-coral text-white text-[10px] font-jetbrains font-bold min-w-[19px] h-[19px] px-1 rounded-full flex items-center justify-center">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div className="absolute right-0 mt-3 w-80 sm:w-96 clay-card z-50 overflow-hidden">
+                  <div className="px-4 py-3.5 bg-gradient-to-r from-[#A4222A] to-[#881A20] text-[#FAF6EE] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Bell className="w-4 h-4 text-[#F7BE54]" />
+                      <span className="font-jetbrains text-xs font-bold uppercase tracking-wider">
+                        Live Alerts · {unreadCount} Unread
+                      </span>
+                    </div>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllRead}
+                        className="inline-flex items-center gap-1 text-[11px] font-jetbrains font-bold text-[#F7BE54] hover:underline"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        <span>Mark all read</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#E2D8C7]">
+                    {notifications.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`p-3.5 transition-colors space-y-1.5 ${
+                          item.read ? "bg-[#FAF6EE]/65" : "bg-[#FFFDF9]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 font-jetbrains text-[10px]">
+                          <div className="flex items-center gap-1.5">
+                            {!item.read && (
+                              <span
+                                className="w-2 h-2 rounded-full clay-btn-coral shrink-0"
+                                aria-label="Unread"
+                              />
+                            )}
+                            <span
+                              className={`font-bold px-2 py-0.5 rounded-full clay-pill ${
+                                item.type === "revision"
+                                  ? "bg-[#F9ECEC] text-[#881A20]"
+                                  : item.type === "verify"
+                                  ? "bg-[#E8F1EC] text-[#173020]"
+                                  : item.type === "payout"
+                                  ? "bg-[#FFF4DD] text-[#7A4900]"
+                                  : "bg-[#E8F1EC] text-[#173020]"
+                              }`}
+                            >
+                              {item.type.toUpperCase()}
+                            </span>
+                          </div>
+                          <span className="text-[#766E6A]">{item.time}</span>
+                        </div>
+
+                        <p className="font-bricolage font-bold text-sm text-[#1C1715]">
+                          {item.title}
+                        </p>
+                        <p className="text-xs font-sans text-[#453E3B] leading-snug">
+                          {item.detail}
+                        </p>
+
+                        <div className="flex items-center justify-between pt-1">
+                          {!item.read ? (
+                            <button
+                              type="button"
+                              onClick={() => markAsRead(item.id)}
+                              className="text-[10px] font-jetbrains font-bold text-[#766E6A] hover:text-[#1C1715]"
+                            >
+                              Mark read
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-jetbrains text-[#766E6A]">
+                              Read ✓
+                            </span>
+                          )}
+
+                          <Link
+                            href={item.href}
+                            onClick={() => {
+                              markAsRead(item.id);
+                              setNotificationsOpen(false);
+                            }}
+                            className="inline-flex items-center gap-1 text-[11px] font-spaceGrotesk font-bold text-[#881A20] hover:underline"
+                          >
+                            <span>{item.actionLabel}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="px-4 py-2.5 bg-[#EFE8DA]/75 border-t border-[#E2D8C7] flex items-center justify-between text-[11px] font-jetbrains">
+                    <span className="text-[#766E6A]">
+                      {notifications.length} total alerts
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setNotificationsOpen(false)}
+                      className="font-bold text-[#881A20] hover:underline"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
               )}
-            </Link>
+            </div>
           </div>
         </header>
 

@@ -3,7 +3,6 @@
  */
 import CreatorDashboardPage from "./dashboard/creator_dashboard";
 import CreatorLoginPage from "./login/creator_login";
-import CreatorNotificationsPage from "./notifications/creator_notifications";
 import CreatorMarketplacePage from "./marketplace/creator_marketplace";
 import CreatorCampaignDetailPage from "./campaigns/creator_campaign_detail";
 import CreatorCollaborationStudioPage from "./collaborations/creator_collaboration_studio";
@@ -13,7 +12,6 @@ import CreatorProfilePage from "./profile/creator_profile";
 export {
   CreatorDashboardPage,
   CreatorLoginPage,
-  CreatorNotificationsPage,
   CreatorMarketplacePage,
   CreatorCampaignDetailPage,
   CreatorCollaborationStudioPage,
@@ -25,7 +23,6 @@ export interface CreatorPageDefinition {
   key:
     | "dashboard"
     | "login"
-    | "notifications"
     | "marketplace"
     | "campaign_detail"
     | "collaboration"
@@ -56,6 +53,14 @@ export const CREATOR_PORTAL_PAGES: CreatorPageDefinition[] = [
     showInSidebar: true
   },
   {
+    key: "collaboration",
+    label: "Submission & Tracking",
+    href: "/creator/collaborations",
+    title: "Draft Upload & Live Tracking",
+    crumb: "Studio",
+    showInSidebar: true
+  },
+  {
     key: "earnings",
     label: "Earnings & TDS",
     href: "/creator/earnings",
@@ -78,22 +83,6 @@ export const CREATOR_PORTAL_PAGES: CreatorPageDefinition[] = [
     title: "Campaign Brief & Apply",
     crumb: "Brief",
     showInSidebar: false
-  },
-  {
-    key: "collaboration",
-    label: "Submission Studio",
-    href: "/creator/collaborations/[collabId]",
-    title: "Draft Upload & Live Tracking",
-    crumb: "Studio",
-    showInSidebar: false
-  },
-  {
-    key: "notifications",
-    label: "Notification Feed",
-    href: "/creator/notifications",
-    title: "Notification Feed",
-    crumb: "Notifications",
-    showInSidebar: false
   }
 ];
 
@@ -103,7 +92,6 @@ export type CreatorRouteMatch =
       Component:
         | typeof CreatorDashboardPage
         | typeof CreatorLoginPage
-        | typeof CreatorNotificationsPage
         | typeof CreatorMarketplacePage
         | typeof CreatorCampaignDetailPage
         | typeof CreatorCollaborationStudioPage
@@ -121,9 +109,6 @@ export function resolveCreatorRoute(slug?: string[]): CreatorRouteMatch | null {
   if (parts.length === 1 && parts[0] === "login") {
     return { type: "component", Component: CreatorLoginPage };
   }
-  if (parts.length === 1 && parts[0] === "notifications") {
-    return { type: "component", Component: CreatorNotificationsPage };
-  }
   if (parts.length === 1 && parts[0] === "marketplace") {
     return { type: "component", Component: CreatorMarketplacePage };
   }
@@ -136,7 +121,7 @@ export function resolveCreatorRoute(slug?: string[]): CreatorRouteMatch | null {
   if (parts.length === 2 && parts[0] === "campaigns") {
     return { type: "component", Component: CreatorCampaignDetailPage };
   }
-  if (parts.length === 2 && parts[0] === "collaborations") {
+  if ((parts.length === 1 || parts.length === 2) && parts[0] === "collaborations") {
     return { type: "component", Component: CreatorCollaborationStudioPage };
   }
 
@@ -153,14 +138,11 @@ export function getCreatorHeaderMeta(path: string | null): { title: string; crum
   if (path.startsWith("/creator/campaigns/")) {
     return { title: "Campaign Brief & Apply", crumb: "Campaign Brief" };
   }
-  if (path.startsWith("/creator/collaborations/")) {
+  if (path.startsWith("/creator/collaborations")) {
     return { title: "Submission & Tracking Studio", crumb: "Collaboration Studio" };
   }
   if (path.startsWith("/creator/earnings")) {
     return { title: "Earnings & 10% TDS Receipts", crumb: "Earnings" };
-  }
-  if (path.startsWith("/creator/notifications")) {
-    return { title: "Notification Feed", crumb: "Notifications" };
   }
   if (path.startsWith("/creator/profile")) {
     return { title: "Media Kit & Reliability", crumb: "Profile" };

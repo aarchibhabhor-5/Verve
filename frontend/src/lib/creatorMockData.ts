@@ -505,8 +505,216 @@ export const MARKETPLACE_CAMPAIGNS: MarketplaceCampaignRecord[] = [
         "Mandatory #ad disclosure in caption and on-screen badge."
       ]
     }
+  },
+  {
+    id: "cmp-2026-011",
+    code: "AUR-BOT-11",
+    brandName: "Aurelia Botanics",
+    title: "Vitamin C + Ceramide Barrier Gel-Cream",
+    niche: "Skincare",
+    coverImage: "/images/campaigns/skincare-cover.jpg",
+    compensationType: "FIXED",
+    payoutPerCreatorPaise: 2200000,
+    cpcRatePaise: 0,
+    maxBonusPerCreatorPaise: 0,
+    deliverables: [
+      { type: "REEL", count: 1, durationNote: "AM barrier-repair texture routine" },
+      { type: "STORY", count: 1, durationNote: "7-day glass-skin check-in" }
+    ],
+    slotsTotal: 6,
+    slotsFilled: 2,
+    deadlineLabel: "Ends in 8 days",
+    deadlineDays: 8,
+    liveDurationDays: 5,
+    draftTurnaroundDays: 3,
+    escrowVerified: true,
+    targetUrl: "https://aureliabotanics.in/ceramide-gel",
+    requiredMentions: ["@aureliabotanics"],
+    requiredHashtags: ["#ad", "#BarrierRepair", "#AureliaGlow"],
+    briefSections: {
+      overview:
+        "Show lightweight gel-cream absorption over damp skin in natural morning light with zero white cast under sunscreen.",
+      hookRequirements: [
+        "Swab texture across back of hand & cheek in natural window light.",
+        "Call out 5-ceramide + stable ethyl ascorbic acid blend."
+      ],
+      complianceRules: [
+        "Keep post public for 5 full days.",
+        "Include #ad and @aureliabotanics tag in caption."
+      ]
+    }
+  },
+  {
+    id: "cmp-2026-012",
+    code: "VBR-MTC-12",
+    brandName: "VerveBrew Matcha",
+    title: "Ceremonial First-Harvest Uji Matcha Tin",
+    niche: "Lifestyle",
+    coverImage: "/images/campaigns/lifestyle-cover.jpg",
+    compensationType: "BARTER_CASH",
+    payoutPerCreatorPaise: 1400000,
+    cpcRatePaise: 0,
+    maxBonusPerCreatorPaise: 0,
+    barterSummary: "Bamboo chasen whisk kit worth ₹3,200 + ₹14,000 escrow cash",
+    deliverables: [
+      { type: "SHORT", count: 1, durationNote: "60s bamboo whisk + oat latte pour" }
+    ],
+    slotsTotal: 5,
+    slotsFilled: 1,
+    deadlineLabel: "Ends in 10 days",
+    deadlineDays: 10,
+    liveDurationDays: 4,
+    draftTurnaroundDays: 4,
+    escrowVerified: true,
+    targetUrl: "https://vervebrew.in/uji-matcha",
+    requiredMentions: ["@vervebrew"],
+    requiredHashtags: ["#ad", "#MatchaRitual", "#CalmEnergy"],
+    briefSections: {
+      overview:
+        "Film an aesthetic morning whisking ritual replacing afternoon coffee jitters with calm L-theanine focus.",
+      hookRequirements: [
+        "Overhead macro shot of vibrant jade froth over ice & oat milk.",
+        "Share honest zero-bitterness taste reaction."
+      ],
+      complianceRules: [
+        "4-day live post lock after publish.",
+        "Display #ad visibly above the fold."
+      ]
+    }
+  },
+  {
+    id: "cmp-2026-013",
+    code: "KIN-UTL-13",
+    brandName: "Kinetix Wear",
+    title: "Ripstop Modular Cargo & Tech Shell",
+    niche: "Streetwear",
+    coverImage: "/images/campaigns/streetwear-cover.jpg",
+    compensationType: "AFFILIATE_CPC",
+    payoutPerCreatorPaise: 1800000,
+    cpcRatePaise: 350,
+    maxBonusPerCreatorPaise: 700000,
+    deliverables: [
+      { type: "REEL", count: 1, durationNote: "Water-repellent pocket utility lookbook" },
+      { type: "STORY", count: 1, durationNote: "Swipe link to capsule drop" }
+    ],
+    slotsTotal: 7,
+    slotsFilled: 3,
+    deadlineLabel: "Ends in 11 days",
+    deadlineDays: 11,
+    liveDurationDays: 5,
+    draftTurnaroundDays: 4,
+    escrowVerified: true,
+    targetUrl: "https://kinetixwear.in/ripstop-drop",
+    requiredMentions: ["@kinetixwear"],
+    requiredHashtags: ["#ad", "#GorpcoreIndia", "#KinetixDrop"],
+    briefSections: {
+      overview:
+        "Highlight water-repellent ripstop fabric and convertible ankle toggles through a city commute outfit check.",
+      hookRequirements: [
+        "Start with water-droplet bead test on jacket sleeve.",
+        "Tag fit sizing details cleanly in caption."
+      ],
+      complianceRules: [
+        "5-day public post lock.",
+        "Mandatory #ad disclosure in caption."
+      ]
+    }
+  },
+  {
+    id: "cmp-2026-014",
+    code: "VLT-GAN-14",
+    brandName: "VoltCharge Labs",
+    title: "MagSafe 65W Pocket GaN Creator Brick",
+    niche: "Tech",
+    coverImage: "/images/campaigns/tech-cover.jpg",
+    compensationType: "FIXED",
+    payoutPerCreatorPaise: 2600000,
+    cpcRatePaise: 0,
+    maxBonusPerCreatorPaise: 0,
+    deliverables: [
+      { type: "SHORT", count: 1, durationNote: "What's in my shoot bag power test" }
+    ],
+    slotsTotal: 4,
+    slotsFilled: 1,
+    deadlineLabel: "Ends in 7 days",
+    deadlineDays: 7,
+    liveDurationDays: 5,
+    draftTurnaroundDays: 3,
+    escrowVerified: true,
+    targetUrl: "https://voltchargelabs.in/gan65",
+    requiredMentions: ["@voltchargelabs"],
+    requiredHashtags: ["#ad", "#CreatorCarry", "#GaN65W"],
+    briefSections: {
+      overview:
+        "Show charging a mirrorless camera, MacBook Air, and phone simultaneously from a single pocket-sized GaN brick.",
+      hookRequirements: [
+        "Size comparison next to AirPods case on desk mat.",
+        "Show simultaneous 3-port fast-charge readout."
+      ],
+      complianceRules: [
+        "5-day live verification lock.",
+        "Mandatory #ad disclosure."
+      ]
+    }
+  },
+  {
+    id: "cmp-2026-015",
+    code: "PEK-HYD-15",
+    brandName: "PeakPulse Hydration",
+    title: "Zero-Sugar Electrolyte Recovery Tubes",
+    niche: "Fitness",
+    coverImage: "/images/campaigns/fitness-cover.jpg",
+    compensationType: "AFFILIATE_CPC",
+    payoutPerCreatorPaise: 1600000,
+    cpcRatePaise: 300,
+    maxBonusPerCreatorPaise: 600000,
+    deliverables: [
+      { type: "SHORT", count: 1, durationNote: "Post-run recovery hydration routine" }
+    ],
+    slotsTotal: 8,
+    slotsFilled: 2,
+    deadlineLabel: "Ends in 9 days",
+    deadlineDays: 9,
+    liveDurationDays: 4,
+    draftTurnaroundDays: 3,
+    escrowVerified: true,
+    targetUrl: "https://peakpulse.in/electrolytes",
+    requiredMentions: ["@peakpulse.in"],
+    requiredHashtags: ["#ad", "#PeakHydration", "#RunClubIndia"],
+    briefSections: {
+      overview:
+        "Capture a real morning run or pilates cool-down dropping a citrus fizz tablet into cold water.",
+      hookRequirements: [
+        "Fizz dissolve shot inside clear bottle right after workout.",
+        "Call out zero added sugar and 5 essential electrolytes."
+      ],
+      complianceRules: [
+        "4-day public post lock.",
+        "Mandatory #ad tag in caption and verbal disclosure."
+      ]
+    }
   }
 ];
+
+const APPLIED_CAMPAIGNS_KEY = "verve_creator_applied_campaigns_v1";
+
+export function getAppliedCampaignIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(APPLIED_CAMPAIGNS_KEY);
+    return raw ? (JSON.parse(raw) as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function markCampaignApplied(campaignId: string): void {
+  if (typeof window === "undefined") return;
+  const current = getAppliedCampaignIds();
+  if (!current.includes(campaignId)) {
+    localStorage.setItem(APPLIED_CAMPAIGNS_KEY, JSON.stringify([...current, campaignId]));
+  }
+}
 
 function mapCategoryToNiche(category: string): MarketplaceCampaignRecord["niche"] {
   const lower = category.toLowerCase();

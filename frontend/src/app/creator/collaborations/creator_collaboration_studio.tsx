@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
 import {
   INITIAL_CREATOR_DEALS,
@@ -54,6 +54,7 @@ function formatTimecode(sec: number, fps = 30): string {
 
 export default function CreatorCollaborationStudioPage() {
   const params = useParams();
+  const router = useRouter();
   const rawSlug = params?.slug;
   const collabId = Array.isArray(rawSlug) ? rawSlug[1] : undefined;
 
@@ -62,13 +63,13 @@ export default function CreatorCollaborationStudioPage() {
 
   const [deal, setDeal] = useState(baseDeal);
   const [drafts, setDrafts] = useState<StudioDraftVersion[]>(
-    INITIAL_STUDIO_DRAFTS[deal.collabId] || [
+    INITIAL_STUDIO_DRAFTS[baseDeal.collabId] || [
       {
         version: 1,
         uploadedAt: "2 days ago",
         durationSec: 40,
         fps: 30,
-        status: deal.status === "CHANGES_REQUESTED" ? "CHANGES_REQUESTED" : "APPROVED",
+        status: baseDeal.status === "CHANGES_REQUESTED" ? "CHANGES_REQUESTED" : "APPROVED",
         comments: []
       }
     ]
@@ -82,15 +83,40 @@ export default function CreatorCollaborationStudioPage() {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [uploadFileName, setUploadFileName] = useState<string | null>(null);
 
-  const [trackingUrl] = useState(
-    deal.trackingShortUrl || `https://vrv.io/go/aarchi-${deal.collabId}`
+  const [trackingUrl, setTrackingUrl] = useState(
+    baseDeal.trackingShortUrl || `https://vrv.io/go/aarchi-${baseDeal.collabId}`
   );
-  const [trackingGenerated, setTrackingGenerated] = useState(Boolean(deal.trackingShortUrl));
+  const [trackingGenerated, setTrackingGenerated] = useState(Boolean(baseDeal.trackingShortUrl));
   const [copiedUrlType, setCopiedUrlType] = useState<"short" | "utm" | null>(null);
 
-  const [livePostInput, setLivePostInput] = useState(deal.livePostUrl || "");
+  const [livePostInput, setLivePostInput] = useState(baseDeal.livePostUrl || "");
   const [livePostError, setLivePostError] = useState<string | null>(null);
-  const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS[deal.collabId] || []);
+  const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS[baseDeal.collabId] || []);
+
+  useEffect(() => {
+    const matched =
+      INITIAL_CREATOR_DEALS.find((d) => d.collabId === collabId) || INITIAL_CREATOR_DEALS[0];
+    const nextDrafts: StudioDraftVersion[] = INITIAL_STUDIO_DRAFTS[matched.collabId] || [
+      {
+        version: 1,
+        uploadedAt: "2 days ago",
+        durationSec: 40,
+        fps: 30,
+        status: matched.status === "CHANGES_REQUESTED" ? "CHANGES_REQUESTED" : "APPROVED",
+        comments: []
+      }
+    ];
+    setDeal(matched);
+    setDrafts(nextDrafts);
+    setActiveVersion(nextDrafts[nextDrafts.length - 1]?.version || 1);
+    setCurrentSec(0);
+    setIsPlaying(false);
+    setTrackingUrl(matched.trackingShortUrl || `https://vrv.io/go/aarchi-${matched.collabId}`);
+    setTrackingGenerated(Boolean(matched.trackingShortUrl));
+    setLivePostInput(matched.livePostUrl || "");
+    setLivePostError(null);
+    setAuditLogs(INITIAL_AUDIT_LOGS[matched.collabId] || []);
+  }, [collabId]);
 
   const utmUrl = `https://brand.verve.in/p/${deal.campaignId}?utm_source=verve&utm_medium=creator&utm_campaign=${deal.collabId}`;
   const currentStepIdx = getActiveStepIndex(deal.status);
@@ -181,10 +207,19 @@ export default function CreatorCollaborationStudioPage() {
           <span>Back to Command Center</span>
         </Link>
 
-        <div className="flex items-center gap-2 font-jetbrains text-[11px]">
-          <span className="px-3 py-1 rounded-full clay-pill bg-[#FFFDF9] text-[#453E3B]">
-            {deal.brandName} · {deal.collabId}
-          </span>
+        <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
+          <select
+            aria-label="Select active collaboration"
+            value={deal.collabId}
+            onChange={(e) => router.push(`/creator/collaborations/${e.target.value}`)}
+            className="clay-input px-3.5 py-1.5 text-[#1C1715] font-bold"
+          >
+            {INITIAL_CREATOR_DEALS.map((d) => (
+              <option key={d.collabId} value={d.collabId}>
+                {d.brandName} · {d.collabId}
+              </option>
+            ))}
+          </select>
           <span className="px-3.5 py-1 rounded-full clay-btn-mint font-bold">
             {formatINR(deal.basePayoutPaise + deal.earnedBonusPaise)} Escrow
           </span>

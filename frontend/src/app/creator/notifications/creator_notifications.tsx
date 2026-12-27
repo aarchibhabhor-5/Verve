@@ -32,16 +32,16 @@ export default function CreatorNotificationsPage() {
       {/* Header Banner Card */}
       <div className="clay-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full clay-pill bg-[#F9ECEC] font-jetbrains text-[11px] font-bold text-[#881A20]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full clay-pill bg-[#FFE3E5] font-jetbrains text-[11px] font-bold text-[#C73844]">
             <Bell className="w-3.5 h-3.5" />
             <span>LIVE ALERTS · {unreadCount} UNREAD</span>
           </div>
 
-          <h2 className="font-bricolage font-extrabold text-3xl sm:text-4xl text-[#1C1715] tracking-tight">
+          <h2 className="font-bricolage font-extrabold text-3xl sm:text-4xl text-[#2B233D] tracking-tight">
             Notification Feed
           </h2>
 
-          <p className="text-xs sm:text-sm font-sans text-[#453E3B] max-w-xl leading-relaxed">
+          <p className="text-xs sm:text-sm font-sans text-[#5D5470] max-w-xl leading-relaxed">
             Real-time brand timeline markers, daily compliance poll updates, and escrow payout unlock alerts.
           </p>
         </div>
@@ -53,7 +53,7 @@ export default function CreatorNotificationsPage() {
               onClick={markAllRead}
               className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-4 py-2.5 flex items-center gap-1.5"
             >
-              <CheckCheck className="w-4 h-4 text-[#6EE7B7]" />
+              <CheckCheck className="w-4 h-4 text-[#E3FAF2]" />
               <span>Mark all read</span>
             </button>
           )}
@@ -75,11 +75,10 @@ export default function CreatorNotificationsPage() {
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`px-3.5 py-1.5 rounded-full font-bold transition-all ${
-              filter === tab.key
-                ? "clay-btn-sunny text-[#1C1715]"
-                : "text-[#766E6A] hover:text-[#1C1715]"
-            }`}
+            className={`px-3.5 py-1.5 rounded-full font-bold transition-all ${filter === tab.key
+              ? "clay-btn-sunny text-[#2C2139]"
+              : "text-[#6D6384] hover:text-[#2B233D]"
+              }`}
           >
             {tab.label}
           </button>
@@ -90,9 +89,9 @@ export default function CreatorNotificationsPage() {
       <div className="space-y-4">
         {visibleNotifications.length === 0 ? (
           <div className="clay-card p-12 text-center space-y-3">
-            <Sparkles className="w-8 h-8 text-[#EAA023] mx-auto" />
-            <h3 className="font-bricolage font-bold text-xl text-[#1C1715]">No notifications here</h3>
-            <p className="font-jetbrains text-xs text-[#766E6A]">
+            <Sparkles className="w-8 h-8 text-[#FFB536] mx-auto" />
+            <h3 className="font-bricolage font-bold text-xl text-[#2B233D]">No notifications here</h3>
+            <p className="font-jetbrains text-xs text-[#6D6384]">
               You&apos;re all caught up for this filter.
             </p>
           </div>
@@ -100,9 +99,8 @@ export default function CreatorNotificationsPage() {
           visibleNotifications.map((item) => (
             <div
               key={item.id}
-              className={`p-5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                item.read ? "clay-well" : "clay-card"
-              }`}
+              className={`p-5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${item.read ? "clay-well" : "clay-card"
+                }`}
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
@@ -113,23 +111,22 @@ export default function CreatorNotificationsPage() {
                     />
                   )}
                   <span
-                    className={`font-bold px-2.5 py-0.5 rounded-full clay-pill ${
-                      item.type === "revision"
-                        ? "bg-[#F9ECEC] text-[#881A20]"
-                        : item.type === "verify"
-                        ? "bg-[#E8F1EC] text-[#173020]"
+                    className={`font-bold px-2.5 py-0.5 rounded-full clay-pill ${item.type === "revision"
+                      ? "bg-[#FFE3E5] text-[#C73844]"
+                      : item.type === "verify"
+                        ? "bg-[#DCF8EE] text-[#177E5C]"
                         : item.type === "payout"
-                        ? "bg-[#FFF4DD] text-[#7A4900]"
-                        : "bg-[#E8F1EC] text-[#173020]"
-                    }`}
+                          ? "bg-[#FFE8A3] text-[#804E00]"
+                          : "bg-[#E6E0FF] text-[#5B3FC4]"
+                      }`}
                   >
                     {item.type.toUpperCase()}
                   </span>
-                  <span className="text-[#766E6A]">{item.time}</span>
+                  <span className="text-[#6D6384]">{item.time}</span>
                 </div>
 
-                <h3 className="font-bricolage font-bold text-lg text-[#1C1715]">{item.title}</h3>
-                <p className="font-sans text-xs sm:text-sm text-[#453E3B] leading-relaxed">
+                <h3 className="font-bricolage font-bold text-lg text-[#2B233D]">{item.title}</h3>
+                <p className="font-sans text-xs sm:text-sm text-[#5D5470] leading-relaxed">
                   {item.detail}
                 </p>
               </div>
@@ -139,7 +136,7 @@ export default function CreatorNotificationsPage() {
                   <button
                     type="button"
                     onClick={() => markAsRead(item.id)}
-                    className="clay-btn clay-btn-white px-3.5 py-2 font-jetbrains text-[11px] font-bold text-[#1C1715]"
+                    className="clay-btn clay-btn-white px-3.5 py-2 font-jetbrains text-[11px] font-bold text-[#4D4463]"
                   >
                     Mark read
                   </button>

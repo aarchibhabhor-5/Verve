@@ -289,168 +289,166 @@ export default function CreatorDashboardPage() {
           </div>
         </div>
 
-        <div className="space-y-4">
-          {filteredDeals.map((deal) => {
-            const progressPct =
-              deal.status === "LIVE_MONITORING"
-                ? Math.round((deal.verifiedDaysCount / deal.requiredLiveDays) * 100)
-                : deal.status === "COMPLETED" || deal.status === "RELEASED"
-                  ? 100
-                  : deal.status === "APPROVED_TO_POST"
-                    ? 70
-                    : 35;
+          <div className="space-y-4">
+            {filteredDeals.map((deal) => {
+              const progressPct =
+                deal.status === "LIVE_MONITORING"
+                  ? Math.round((deal.verifiedDaysCount / deal.requiredLiveDays) * 100)
+                  : deal.status === "COMPLETED" || deal.status === "RELEASED"
+                    ? 100
+                    : deal.status === "APPROVED_TO_POST"
+                      ? 70
+                      : 35;
 
-            return (
-              <div
-                key={deal.id}
-                className="clay-well p-5 space-y-4 transition-all"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-1.5 font-jetbrains text-[10px]">
-                      <span className="px-2.5 py-0.5 rounded-full clay-btn-plum font-bold">
-                        {deal.brandName}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full clay-pill font-bold ${
-                          deal.status === "CHANGES_REQUESTED"
+              return (
+                <div
+                  key={deal.id}
+                  className="clay-well p-5 space-y-4 transition-all"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5 font-jetbrains text-[10px]">
+                        <span className="px-2.5 py-0.5 rounded-full clay-btn-plum font-bold">
+                          {deal.brandName}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full clay-pill font-bold ${deal.status === "CHANGES_REQUESTED"
                             ? "bg-[#F9ECEC] text-[#881A20]"
                             : deal.status === "COMPLETED" || deal.status === "RELEASED"
                               ? "bg-[#E8F1EC] text-[#173020]"
                               : deal.status === "APPROVED_TO_POST"
                                 ? "bg-[#E8F1EC] text-[#173020]"
                                 : "bg-[#FFF4DD] text-[#7A4900]"
-                        }`}
-                      >
-                        {deal.status.replace(/_/g, " ")}
-                      </span>
-                      {deal.status === "LIVE_MONITORING" && (
-                        <span className="px-2.5 py-0.5 rounded-full clay-btn-mint text-white font-bold">
-                          DAY {deal.verifiedDaysCount}/{deal.requiredLiveDays} VERIFIED
+                            }`}
+                        >
+                          {deal.status.replace(/_/g, " ")}
                         </span>
-                      )}
+                        {deal.status === "LIVE_MONITORING" && (
+                          <span className="px-2.5 py-0.5 rounded-full clay-btn-mint text-white font-bold">
+                            DAY {deal.verifiedDaysCount}/{deal.requiredLiveDays} VERIFIED
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 className="font-bricolage font-bold text-xl text-[#1C1715]">
+                        {deal.campaignTitle}
+                      </h4>
+                      <p className="text-xs text-[#766E6A] font-sans mt-0.5">
+                        {deal.deliverableSummary}
+                      </p>
                     </div>
 
-                    <h4 className="font-bricolage font-bold text-xl text-[#1C1715]">
-                      {deal.campaignTitle}
-                    </h4>
-                    <p className="text-xs text-[#766E6A] font-sans mt-0.5">
-                      {deal.deliverableSummary}
-                    </p>
+                    <div className="sm:text-right shrink-0">
+                      <p className="text-[11px] font-jetbrains text-[#766E6A]">
+                        Gross Fee {deal.cpcRatePaise > 0 ? `+ ₹${deal.cpcRatePaise / 100}/click` : "Fixed"}
+                      </p>
+                      <p className="font-syne font-black text-xl text-[#1C1715] tabular-nums">
+                        {formatINR(deal.basePayoutPaise + deal.earnedBonusPaise)}
+                      </p>
+                      <p className="text-[10px] font-jetbrains font-bold text-[#173020]">
+                        Net post-10% TDS: {formatINR(deal.netPayoutPaise)}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="sm:text-right shrink-0">
-                    <p className="text-[11px] font-jetbrains text-[#766E6A]">
-                      Gross Fee {deal.cpcRatePaise > 0 ? `+ ₹${deal.cpcRatePaise / 100}/click` : "Fixed"}
-                    </p>
-                    <p className="font-syne font-black text-xl text-[#1C1715] tabular-nums">
-                      {formatINR(deal.basePayoutPaise + deal.earnedBonusPaise)}
-                    </p>
-                    <p className="text-[10px] font-jetbrains font-bold text-[#173020]">
-                      Net post-10% TDS: {formatINR(deal.netPayoutPaise)}
-                    </p>
-                  </div>
-                </div>
+                  {/* Compliance Countdown / Progress Bar */}
+                  <div className="clay-card-sm p-4 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs font-spaceGrotesk font-bold">
+                      <span className="text-[#1C1715]">
+                        {deal.status === "LIVE_MONITORING"
+                          ? `Live Post Compliance Countdown: Day ${deal.verifiedDaysCount} of ${deal.requiredLiveDays}`
+                          : deal.status === "CHANGES_REQUESTED"
+                            ? `Revision Requested (${deal.revisionPins.length} timeline pins · Draft v${deal.draftVersionCount})`
+                            : deal.status === "APPROVED_TO_POST"
+                              ? "Draft Approved — Publish Live URL to Start 3-Day Watchdog"
+                              : "3-Day Contract Audit Passed 100%"}
+                      </span>
+                      <span className="font-jetbrains text-[11px] text-[#881A20] font-bold">
+                        {progressPct}%
+                      </span>
+                    </div>
 
-                {/* Compliance Countdown / Progress Bar */}
-                <div className="clay-card-sm p-4 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-spaceGrotesk font-bold">
-                    <span className="text-[#1C1715]">
-                      {deal.status === "LIVE_MONITORING"
-                        ? `Live Post Compliance Countdown: Day ${deal.verifiedDaysCount} of ${deal.requiredLiveDays}`
-                        : deal.status === "CHANGES_REQUESTED"
-                          ? `Revision Requested (${deal.revisionPins.length} timeline pins · Draft v${deal.draftVersionCount})`
-                          : deal.status === "APPROVED_TO_POST"
-                            ? "Draft Approved — Publish Live URL to Start 3-Day Watchdog"
-                            : "3-Day Contract Audit Passed 100%"}
-                    </span>
-                    <span className="font-jetbrains text-[11px] text-[#881A20] font-bold">
-                      {progressPct}%
-                    </span>
-                  </div>
-
-                  <div className="w-full h-3.5 clay-progress-track overflow-hidden p-0.5">
-                    <div
-                      className={`h-full transition-all duration-500 ${
-                        deal.status === "CHANGES_REQUESTED"
+                    <div className="w-full h-3.5 clay-progress-track overflow-hidden p-0.5">
+                      <div
+                        className={`h-full transition-all duration-500 ${deal.status === "CHANGES_REQUESTED"
                           ? "clay-progress-fill-coral"
                           : deal.status === "COMPLETED" || deal.status === "RELEASED"
                             ? "clay-progress-fill-mint"
                             : "clay-progress-fill-sunny"
-                      }`}
-                      style={{ width: `${progressPct}%` }}
-                    />
-                  </div>
+                          }`}
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-jetbrains text-[#766E6A]">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {deal.nextAuditIn}
-                    </span>
-                    {deal.uniqueClicks > 0 && (
-                      <span className="text-[#173020] font-bold">
-                        {deal.uniqueClicks.toLocaleString("en-IN")} clicks (+
-                        {formatINR(deal.earnedBonusPaise)})
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-jetbrains text-[#766E6A]">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {deal.nextAuditIn}
                       </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Footer Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  {deal.trackingShortUrl ? (
-                    <button
-                      type="button"
-                      onClick={() => handleCopyTracking(deal.id, deal.trackingShortUrl!)}
-                      className="clay-btn clay-btn-white inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-jetbrains font-bold text-[#1C1715]"
-                    >
-                      {copiedId === deal.id ? (
-                        <Check className="w-3 h-3 text-[#173020]" />
-                      ) : (
-                        <Copy className="w-3 h-3 text-[#766E6A]" />
+                      {deal.uniqueClicks > 0 && (
+                        <span className="text-[#173020] font-bold">
+                          {deal.uniqueClicks.toLocaleString("en-IN")} clicks (+
+                          {formatINR(deal.earnedBonusPaise)})
+                        </span>
                       )}
-                      <span>{deal.trackingShortUrl}</span>
-                    </button>
-                  ) : (
-                    <span className="text-[11px] font-jetbrains text-[#766E6A]">
-                      Tracking link unlocks upon draft approval
-                    </span>
-                  )}
+                    </div>
+                  </div>
 
-                  <div className="flex items-center gap-2">
-                    {deal.status === "LIVE_MONITORING" && (
+                  {/* Footer Actions */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    {deal.trackingShortUrl ? (
                       <button
                         type="button"
-                        disabled={isPolling}
-                        onClick={() => handlePollCompliance(deal.id)}
-                        className="clay-btn clay-btn-sunny font-spaceGrotesk font-bold text-xs px-3.5 py-2 flex items-center gap-1.5 disabled:opacity-50"
+                        onClick={() => handleCopyTracking(deal.id, deal.trackingShortUrl!)}
+                        className="clay-btn clay-btn-white inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-jetbrains font-bold text-[#1C1715]"
                       >
-                        <RefreshCw
-                          className={`w-3.5 h-3.5 text-[#7A4900] ${isPolling ? "animate-spin" : ""}`}
-                        />
-                        <span>Simulate Day 3 Poll</span>
+                        {copiedId === deal.id ? (
+                          <Check className="w-3 h-3 text-[#173020]" />
+                        ) : (
+                          <Copy className="w-3 h-3 text-[#766E6A]" />
+                        )}
+                        <span>{deal.trackingShortUrl}</span>
                       </button>
+                    ) : (
+                      <span className="text-[11px] font-jetbrains text-[#766E6A]">
+                        Tracking link unlocks upon draft approval
+                      </span>
                     )}
 
-                    <Link
-                      href={`/creator/collaborations/${deal.collabId}`}
-                      className="clay-btn clay-btn-plum font-spaceGrotesk font-bold text-xs px-4 py-2 flex items-center gap-1.5"
-                    >
-                      <span>
-                        {deal.status === "CHANGES_REQUESTED"
-                          ? "Fix & Reupload"
-                          : deal.status === "APPROVED_TO_POST"
-                            ? "Submit Live Post"
-                            : "Open Studio"}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      {deal.status === "LIVE_MONITORING" && (
+                        <button
+                          type="button"
+                          disabled={isPolling}
+                          onClick={() => handlePollCompliance(deal.id)}
+                          className="clay-btn clay-btn-sunny font-spaceGrotesk font-bold text-xs px-3.5 py-2 flex items-center gap-1.5 disabled:opacity-50"
+                        >
+                          <RefreshCw
+                            className={`w-3.5 h-3.5 text-[#7A4900] ${isPolling ? "animate-spin" : ""}`}
+                          />
+                          <span>Simulate Day 3 Poll</span>
+                        </button>
+                      )}
+
+                      <Link
+                        href={`/creator/collaborations/${deal.collabId}`}
+                        className="clay-btn clay-btn-plum font-spaceGrotesk font-bold text-xs px-4 py-2 flex items-center gap-1.5"
+                      >
+                        <span>
+                          {deal.status === "CHANGES_REQUESTED"
+                            ? "Fix & Reupload"
+                            : deal.status === "APPROVED_TO_POST"
+                              ? "Submit Live Post"
+                              : "Open Studio"}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
       </div>
 
       {/* ========================================================
@@ -509,13 +507,12 @@ export default function CreatorDashboardPage() {
                     </td>
                     <td className="py-3 px-3 font-jetbrains">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full clay-pill font-bold text-[10px] ${
-                          pay.state === "PAID"
-                            ? "clay-btn-mint text-white"
-                            : pay.state === "UNLOCKED"
-                              ? "bg-[#E8F1EC] text-[#173020]"
-                              : "bg-[#FFF4DD] text-[#7A4900]"
-                        }`}
+                        className={`px-2.5 py-0.5 rounded-full clay-pill font-bold text-[10px] ${pay.state === "PAID"
+                          ? "clay-btn-mint text-white"
+                          : pay.state === "UNLOCKED"
+                            ? "bg-[#E8F1EC] text-[#173020]"
+                            : "bg-[#FFF4DD] text-[#7A4900]"
+                          }`}
                       >
                         {pay.state.replace(/_/g, " ")}
                       </span>

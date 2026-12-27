@@ -9,7 +9,9 @@ import {
   MARKETPLACE_CAMPAIGNS,
   MarketplaceCampaignRecord,
   formatINR,
-  getAllMarketplaceCampaigns
+  getAllMarketplaceCampaigns,
+  getAppliedCampaignIds,
+  markCampaignApplied
 } from "@/lib/creatorMockData";
 import {
   ArrowLeft,
@@ -50,6 +52,10 @@ export default function CreatorCampaignDetailPage() {
   useEffect(() => {
     const matched = getAllMarketplaceCampaigns().find((c) => c.id === campaignId);
     if (matched) setCampaign(matched);
+    const idToCheck = matched?.id || campaignId;
+    if (idToCheck && getAppliedCampaignIds().includes(idToCheck)) {
+      setAppliedState(true);
+    }
   }, [campaignId]);
 
   const [appliedState, setAppliedState] = useState(false);
@@ -104,6 +110,7 @@ export default function CreatorCampaignDetailPage() {
       return;
     }
     setFormError(null);
+    markCampaignApplied(campaign.id);
     setAppliedState(true);
   };
 
