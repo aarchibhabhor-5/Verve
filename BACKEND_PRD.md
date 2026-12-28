@@ -12,11 +12,11 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 > This tracker starts strictly at **0** before backend implementation begins and must be upgraded incrementally as each step passes its automated tests and verification gate.
 
 ### Summary Counters
-- **Overall Progress**: **`28%`** (`[██████░░░░░░░░░░░░░░]`)
-- **Steps Completed**: **`11 / 39`**
-- **Phases Completed**: **`3 / 11`** (Phases `0` – `10`)
-- **Current Active Step**: `Phase 2 Complete · Next: Step 3.1 (Atomic wallet.service.ts Engine)`
-- **Tracker Last Updated**: `2026-12-28 (Phase 2 completed in d:\Verve\backend + frontend middleware/rewrites)`
+- **Overall Progress**: **`36%`** (`[███████░░░░░░░░░░░░░]`)
+- **Steps Completed**: **`14 / 39`**
+- **Phases Completed**: **`4 / 11`** (Phases `0` – `10`)
+- **Current Active Step**: `Phase 3 Complete · Next: Step 4.1 (Cloudflare R2 S3 Client & Cover Upload Presigner)`
+- **Tracker Last Updated**: `2026-12-28 (Phase 3 completed in d:\Verve\backend)`
 
 ### Phase-by-Phase Progress Table
 
@@ -25,7 +25,7 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | **Phase 0** | Monorepo Workspace & Infrastructure Bootstrapping | `3 / 3` | `100%` | `DONE` |
 | **Phase 1** | Shared Domain Contracts & Mongoose Schemas | `4 / 4` | `100%` | `DONE` |
 | **Phase 2** | Authentication, Sessions, Invites & Team RBAC | `4 / 4` | `100%` | `DONE` |
-| **Phase 3** | Transactional Wallet, Escrow Ledger & Simulated Funding | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 3** | Transactional Wallet, Escrow Ledger & Simulated Funding | `3 / 3` | `100%` | `DONE` |
 | **Phase 4** | Campaign Creation, R2 Cover Assets & Marketplace Discovery | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 5** | Creator Applications, Screening & Collaboration State Machine | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 6** | Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio | `0 / 4` | `0%` | `NOT_STARTED` |
@@ -33,7 +33,7 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | **Phase 8** | Live Post Verification, Settlement, PDFs & Deadline Watchdog | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 9** | Real-Time Notifications, Dashboards & Creator Profile APIs | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 10** | Seed Data, Frontend Wiring, Full Test Suite & Deployment | `0 / 4` | `0%` | `NOT_STARTED` |
-| **TOTAL** | **Full Verve Backend** | **`11 / 39`** | **`28%`** | **`IN_PROGRESS`** |
+| **TOTAL** | **Full Verve Backend** | **`14 / 39`** | **`36%`** | **`IN_PROGRESS`** |
 
 ### How to Upgrade This Tracker (Rules)
 1. Work phases and steps **in order (`0.1` → `10.4`)** unless unblocked parallel work inside the same phase is complete.
@@ -116,20 +116,20 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 
 ---
 
-### Phase 3: Transactional Wallet, Escrow Ledger & Simulated Funding (`0 / 3` · `0%`)
+### Phase 3: Transactional Wallet, Escrow Ledger & Simulated Funding (`3 / 3` · `100%` · `DONE`)
 
-- [ ] **Step 3.1 — Atomic `wallet.service.ts` Engine**
+- [x] **Step 3.1 — Atomic `wallet.service.ts` Engine** (`DONE` · `2026-12-28`)
   - **Goal**: Centralize all money movements in atomic Mongo transactions.
-  - **Tasks**: Build `depositFunds`, `lockEscrow`, `releaseSettlementEscrow`, `refundEscrow`, and `recordPayoutTransaction` writing paired `Organization` balance updates and `WalletTransaction` ledger records with non-negative balance assertions.
-  - **Verification**: Unit tests assert `walletBalance >= 0`, `lockedBalance >= 0`, and atomic rollback on error.
-- [ ] **Step 3.2 — Brand Wallet, Deposit & Ledger Endpoints**
+  - **Tasks**: Implemented `backend/apps/api/src/db/transactions.ts` (`runWithOptionalTransaction` auto-detecting replica-set ACID sessions vs guarded conditional `$inc` + rollback on standalone nodes) and `backend/apps/api/src/modules/wallet/wallet.service.ts` (`depositFunds`, `lockEscrow`, `releaseSettlementEscrow`, `refundEscrow`, `recordPayoutTransaction`).
+  - **Verification**: `phase3.test.ts` verified non-negative balance invariants, concurrent double-lock safety (`1` succeeds, `1` fails `INSUFFICIENT_FUNDS`), excess settlement return, refund, and atomic rollback on ledger write error.
+- [x] **Step 3.2 — Brand Wallet, Deposit & Ledger Endpoints** (`DONE` · `2026-12-28`)
   - **Goal**: Power `/brand/wallet` Reserve Cards, `Deposit Funds (Simulated)`, and Transaction History.
-  - **Tasks**: Implement `GET /api/v1/orgs/:orgId/wallet`, `POST /api/v1/orgs/:orgId/wallet/deposit`, `GET /api/v1/orgs/:orgId/wallet/transactions` (paginated, newest first), restricted to `OWNER` & `FINANCE_REVIEWER`.
-  - **Verification**: Deposit updates available balance and returns updated reserve metrics; unauthorized roles get `403`.
-- [ ] **Step 3.3 — Invoice Registry & Mark-Paid Endpoint**
+  - **Tasks**: Implemented `wallet.routes.ts` (`GET /api/v1/orgs/:orgId/wallet`, `POST /deposit`, `GET /transactions`) strictly guarded by `OWNER` & `FINANCE_REVIEWER` RBAC plus cross-package `ZodError` `400` validation fixes.
+  - **Verification**: `phase3.test.ts` verified deposit minimum validation (`400`), reserve math, newest-first pagination, and `403` isolation for `CAMPAIGN_MANAGER`.
+- [x] **Step 3.3 — Invoice Registry & Mark-Paid Endpoint** (`DONE` · `2026-12-28`)
   - **Goal**: Power the Invoices table and `Mark Paid` workflow on `/brand/wallet`.
-  - **Tasks**: Implement `GET /api/v1/orgs/:orgId/invoices?status=`, `GET /api/v1/invoices/:id`, `POST /api/v1/invoices/:id/mark-paid` (`UNLOCKED -> PAID`, writes `PAYOUT` transaction, emits notification to creator).
-  - **Verification**: Only `UNLOCKED` invoices transition to `PAID`; locked/void invoices return `409`.
+  - **Tasks**: Implemented `modules/invoices/{invoice.service.ts,invoice.routes.ts}` supporting `GET /api/v1/orgs/:orgId/invoices?status=`, `GET /api/v1/invoices/:id` (org finance + owning creator isolation), and `POST /api/v1/invoices/:id/mark-paid` (`UNLOCKED -> PAID`, `PAYOUT` ledger entry, creator `Notification`).
+  - **Verification**: `phase3.test.ts` verified status filtering, `LOCKED`/`PAID` `409` rejection, `403` role/ownership bounds, and notification creation (all 21 workspace tests passing).
 
 ---
 

@@ -28,6 +28,15 @@ export function notFoundHandler(req: Request, res: Response): void {
   res.status(404).json(body);
 }
 
+function isZodErrorLike(err: unknown): err is ZodError {
+  return (
+    err instanceof ZodError ||
+    (err instanceof Error &&
+      err.name === "ZodError" &&
+      Array.isArray((err as Partial<ZodError>).issues))
+  );
+}
+
 /** Central Express error formatter matching PRD `{ error: { code, message, details? } }`. */
 export function errorHandler(
   err: unknown,
@@ -47,7 +56,7 @@ export function errorHandler(
     return;
   }
 
-  if (err instanceof ZodError) {
+  if (isZodErrorLike(err)) {
     const body: ApiErrorEnvelope = {
       error: {
         code: "VALIDATION_ERROR",

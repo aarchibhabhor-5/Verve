@@ -12,9 +12,21 @@ export function asyncHandler(
   };
 }
 
-/** Parses input against a Zod schema, throwing ZodError (400 VALIDATION_ERROR) if invalid. */
+/** Parses input against a Zod schema, throwing AppError(400, VALIDATION_ERROR) if invalid. */
 export function parseBody<T extends ZodTypeAny>(schema: T, raw: unknown): ZodOutput<T> {
-  return schema.parse(raw);
+  const result = schema.safeParse(raw);
+  if (!result.success) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "Request validation failed",
+      result.error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message
+      }))
+    );
+  }
+  return result.data;
 }
 
 /** Validates a MongoDB ObjectId string parameter, throwing 400 INVALID_ID if malformed. */
