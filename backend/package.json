@@ -1,0 +1,15 @@
+{
+  "name": "verve-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Verve Influencer Escrow & Autonomous Compliance Backend (Express, MongoDB, Redis/BullMQ)",
+  "packageManager": "pnpm@10.32.1",
+  "scripts": {
+    "dev": "pnpm --filter @verve/api dev",
+    "dev:worker": "pnpm --filter @verve/api dev:worker",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "clean": "pnpm -r clean"
+  }
+}

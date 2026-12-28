@@ -1,0 +1,30 @@
+# Reverse proxy template for Verve API, short-link redirector, and Socket.IO
+# Replace {$API_DOMAIN} with your domain or :80 for local testing.
+
+:80 {
+  encode zstd gzip
+
+  handle /api/* {
+    reverse_proxy host.docker.internal:4000
+  }
+
+  handle /r/* {
+    reverse_proxy host.docker.internal:4000
+  }
+
+  handle /c/* {
+    reverse_proxy host.docker.internal:4000
+  }
+
+  handle /demo-post/* {
+    reverse_proxy host.docker.internal:4000
+  }
+
+  handle /health {
+    reverse_proxy host.docker.internal:4000
+  }
+
+  handle /socket.io/* {
+    reverse_proxy host.docker.internal:4000
+  }
+}

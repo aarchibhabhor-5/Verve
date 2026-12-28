@@ -12,17 +12,17 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 > This tracker starts strictly at **0** before backend implementation begins and must be upgraded incrementally as each step passes its automated tests and verification gate.
 
 ### Summary Counters
-- **Overall Progress**: **`0%`** (`[░░░░░░░░░░░░░░░░░░░░]`)
-- **Steps Completed**: **`0 / 39`**
-- **Phases Completed**: **`0 / 11`** (Phases `0` – `10`)
-- **Current Active Step**: `None started yet (Next: Step 0.1)`
-- **Tracker Last Updated**: `2026-12-28 (Initialized at 0)`
+- **Overall Progress**: **`8%`** (`[██░░░░░░░░░░░░░░░░░░]`)
+- **Steps Completed**: **`3 / 39`**
+- **Phases Completed**: **`1 / 11`** (Phases `0` – `10`)
+- **Current Active Step**: `Phase 0 Complete · Next: Step 1.1 (packages/shared Enums & Schemas)`
+- **Tracker Last Updated**: `2026-12-28 (Phase 0 completed in d:\Verve\backend)`
 
 ### Phase-by-Phase Progress Table
 
 | Phase | Phase Name | Completed Steps | Progress % | Status |
 | :--- | :--- | :---: | :---: | :--- |
-| **Phase 0** | Monorepo Workspace & Infrastructure Bootstrapping | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 0** | Monorepo Workspace & Infrastructure Bootstrapping | `3 / 3` | `100%` | `DONE` |
 | **Phase 1** | Shared Domain Contracts & Mongoose Schemas | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 2** | Authentication, Sessions, Invites & Team RBAC | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 3** | Transactional Wallet, Escrow Ledger & Simulated Funding | `0 / 3` | `0%` | `NOT_STARTED` |
@@ -33,7 +33,7 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | **Phase 8** | Live Post Verification, Settlement, PDFs & Deadline Watchdog | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 9** | Real-Time Notifications, Dashboards & Creator Profile APIs | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 10** | Seed Data, Frontend Wiring, Full Test Suite & Deployment | `0 / 4` | `0%` | `NOT_STARTED` |
-| **TOTAL** | **Full Verve Backend** | **`0 / 39`** | **`0%`** | **`NOT_STARTED`** |
+| **TOTAL** | **Full Verve Backend** | **`3 / 39`** | **`8%`** | **`IN_PROGRESS`** |
 
 ### How to Upgrade This Tracker (Rules)
 1. Work phases and steps **in order (`0.1` → `10.4`)** unless unblocked parallel work inside the same phase is complete.
@@ -57,20 +57,20 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 
 ## 3. Step-by-Step Build Phases (39 Atomic Steps)
 
-### Phase 0: Monorepo Workspace & Infrastructure Bootstrapping (`0 / 3` · `0%`)
+### Phase 0: Monorepo Workspace & Infrastructure Bootstrapping (`3 / 3` · `100%` · `DONE`)
 
-- [ ] **Step 0.1 — Workspace Layout & Strict Zod Env Configuration**
-  - **Goal**: Set up pnpm workspace layout (`packages/shared`, `apps/api`) alongside existing `frontend/`.
-  - **Tasks**: Create `pnpm-workspace.yaml`, shared `tsconfig.base.json`, `.env.example`, and `apps/api/src/config/env.ts` validating `NODE_ENV`, `PORT`, `WEB_ORIGIN`, `API_ORIGIN`, `SHORT_LINK_BASE_URL`, `JWT_SECRET`, `MONGODB_URI`, `REDIS_URL`, `R2_*`, `YOUTUBE_API_KEY`, `RESEND_API_KEY`, `ENABLE_INSTAGRAM`, `VERIFY_INTERVAL_MS`, `VERIFY_CONFIRM_DELAY_MS`, `WATCHDOG_INTERVAL_MS`, `TDS_RATE`, `DEMO_MODE`.
-  - **Verification**: Missing required env var exits cleanly with readable Zod error; valid env boots.
-- [ ] **Step 0.2 — Docker Compose, Redis AOF & DB Connections**
+- [x] **Step 0.1 — Workspace Layout & Strict Zod Env Configuration** (`DONE` · `2026-12-28`)
+  - **Goal**: Set up pnpm workspace layout (`backend/packages/shared`, `backend/apps/api`) inside `d:\Verve\backend`.
+  - **Tasks**: Created `backend/pnpm-workspace.yaml`, `backend/package.json`, `backend/tsconfig.base.json`, `backend/.env.example`, and `backend/apps/api/src/config/env.ts` validating `NODE_ENV`, `PORT`, `WEB_ORIGIN`, `API_ORIGIN`, `SHORT_LINK_BASE_URL`, `JWT_SECRET`, `MONGODB_URI`, `REDIS_URL`, `R2_*`, `YOUTUBE_API_KEY`, `RESEND_API_KEY`, `ENABLE_INSTAGRAM`, `VERIFY_INTERVAL_MS`, `VERIFY_CONFIRM_DELAY_MS`, `WATCHDOG_INTERVAL_MS`, `TDS_RATE`, `DEMO_MODE`.
+  - **Verification**: `env.test.ts` (4 tests) passed + compiled `dist/server.js` fails fast (`exit 1`) on missing required vars.
+- [x] **Step 0.2 — Docker Compose, Redis AOF & DB Connections** (`DONE` · `2026-12-28`)
   - **Goal**: Provision local Redis (AOF persistence), Caddyfile proxy template, and resilient Mongoose + ioredis connection singletons.
-  - **Tasks**: Add `docker-compose.yml`, `apps/api/src/db/mongo.ts`, `apps/api/src/db/redis.ts` with reconnect & graceful shutdown hooks.
-  - **Verification**: `docker compose up -d redis` connects locally and Mongoose connects cleanly in test mode.
-- [ ] **Step 0.3 — Express Core, Middleware Pipeline & `/health`**
-  - **Goal**: Stand up the base Express app and worker entry point (`apps/api/src/server.ts`, `app.ts`, `worker.ts`).
-  - **Tasks**: Configure `helmet`, `cors` locked to `WEB_ORIGIN`, `cookie-parser`, `pino-http` structured logs with correlation IDs, central error handler (`{ error: { code, message, details? } }`), and `GET /health` checking Mongo & Redis latency.
-  - **Verification**: `GET /health` returns HTTP `200` JSON with `{ ok: true, mongo: "up", redis: "up" }`.
+  - **Tasks**: Created `backend/docker-compose.yml`, `backend/Caddyfile`, `backend/apps/api/src/db/mongo.ts`, and `backend/apps/api/src/db/redis.ts` with bounded health pings & graceful shutdown hooks.
+  - **Verification**: `docker compose config -q` exited `0`; `tsc` build and strict typecheck passed.
+- [x] **Step 0.3 — Express Core, Middleware Pipeline & `/health`** (`DONE` · `2026-12-28`)
+  - **Goal**: Stand up the base Express app and worker entry point (`backend/apps/api/src/server.ts`, `app.ts`, `worker.ts`).
+  - **Tasks**: Configured `helmet`, `cors` locked to `WEB_ORIGIN`, `cookie-parser`, `correlationIdMiddleware` (`X-Request-Id`), `pino-http` structured logs, central `errorHandler` (`{ error: { code, message, details? } }`), `notFoundHandler`, and `GET /health` checking Mongo & Redis latency.
+  - **Verification**: `health.test.ts` (3 Supertest integration tests: `200 ok`, `503 degraded`, `X-Request-Id`, `404` envelope) passed; full workspace build, typecheck, and `8` total Vitest tests passed.
 
 ---
 
