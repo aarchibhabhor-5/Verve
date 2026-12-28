@@ -1,4 +1,8 @@
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
+import { pipeline } from "stream/promises";
+import { Readable } from "stream";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -29,6 +33,8 @@ export interface R2Service {
   }): Promise<string>;
   presignDownload(params: { key: string; expiresInSec?: number }): Promise<string>;
   headObject(key: string): Promise<{ exists: boolean; contentLength?: number; contentType?: string }>;
+  downloadToFile(key: string, destPath: string): Promise<void>;
+  uploadFile(key: string, filePath: string, contentType: string): Promise<void>;
   deleteObject(key: string): Promise<void>;
 }
 
@@ -122,6 +128,40 @@ export function createR2Service(env: AppEnv): R2Service {
     }
   };
 
+  const downloadToFile = async (key: string, destPath: string) => {
+    if (!hasRealCreds) {
+      throw new AppError(
+        503,
+        "R2_NOT_CONFIGURED",
+        "Cloudflare R2 credentials are required to download media objects"
+      );
+    }
+    await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
+    const res = await client.send(
+      new GetObjectCommand({
+        Bucket: env.R2_BUCKET,
+        Key: key
+      })
+    );
+    if (!res.Body) {
+      throw new AppError(404, "R2_OBJECT_EMPTY", `Object ${key} returned empty body`);
+    }
+    const readable = res.Body as Readable;
+    await pipeline(readable, fs.createWriteStream(destPath));
+  };
+
+  const uploadFile = async (key: string, filePath: string, contentType: string) => {
+    if (!hasRealCreds) return;
+    await client.send(
+      new PutObjectCommand({
+        Bucket: env.R2_BUCKET,
+        Key: key,
+        Body: fs.createReadStream(filePath),
+        ContentType: contentType
+      })
+    );
+  };
+
   const deleteObject = async (key: string) => {
     if (!hasRealCreds) return;
     await client.send(
@@ -137,6 +177,8 @@ export function createR2Service(env: AppEnv): R2Service {
     presignUpload,
     presignDownload,
     headObject,
+    downloadToFile,
+    uploadFile,
     deleteObject
   };
 }

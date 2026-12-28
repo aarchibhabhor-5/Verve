@@ -185,9 +185,17 @@ export const DraftCommentCreateSchema = z.object({
   text: z.string().trim().min(1).max(1000)
 });
 
-export const DraftCommentUpdateSchema = z.object({
-  text: z.string().trim().min(1).max(1000).optional(),
-  resolved: z.boolean().optional()
+export const DraftCommentUpdateSchema = z
+  .object({
+    text: z.string().trim().min(1).max(1000).optional(),
+    resolved: z.boolean().optional()
+  })
+  .refine((v) => v.text !== undefined || v.resolved !== undefined, {
+    message: "Provide text or resolved status to update"
+  });
+
+export const DraftDetailQuerySchema = z.object({
+  unresolved: z.enum(["true", "false"]).optional()
 });
 
 export const SubmitLivePostSchema = z.object({

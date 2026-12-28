@@ -5,27 +5,34 @@ import helmet from "helmet";
 import pinoHttp from "pino-http";
 import type { AppEnv } from "./config/env";
 import { createLogger } from "./config/logger";
+import { createR2Service, type R2Service } from "./integrations/r2";
 import { correlationIdMiddleware } from "./middleware/correlationId";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { createAuthRouter } from "./modules/auth/auth.routes";
 import { createCampaignsRouter } from "./modules/campaigns/campaign.routes";
 import { createCollaborationRouter } from "./modules/collaborations/collaboration.routes";
+import { createDraftRouter } from "./modules/drafts/draft.routes";
 import { createInvoiceRouter, createOrgInvoicesRouter } from "./modules/invoices/invoice.routes";
 import { createInviteRouter } from "./modules/invites/invite.routes";
 import { createMarketplaceRouter } from "./modules/marketplace/marketplace.routes";
 import { createOrgRouter } from "./modules/orgs/org.routes";
 import { createOrgWalletRouter } from "./modules/wallet/wallet.routes";
+import { createBullMediaQueue, type MediaQueueDispatcher } from "./queues/media.queue";
 import { createHealthRouter, type HealthCheckerDeps } from "./routes/health";
 
 export interface CreateAppOptions {
   env: AppEnv;
   healthDeps?: HealthCheckerDeps;
+  r2Service?: R2Service;
+  mediaQueue?: MediaQueueDispatcher;
 }
 
 /** Configures the Express application with security, CORS, structured logging, and routes. */
-export function createApp({ env, healthDeps }: CreateAppOptions): Express {
+export function createApp({ env, healthDeps, r2Service, mediaQueue }: CreateAppOptions): Express {
   const app = express();
   const httpLogger = createLogger(env.NODE_ENV);
+  const resolvedR2 = r2Service ?? createR2Service(env);
+  const resolvedMediaQueue = mediaQueue ?? createBullMediaQueue(env.REDIS_URL);
 
   app.disable("x-powered-by");
   app.use(helmet());
@@ -57,6 +64,7 @@ export function createApp({ env, healthDeps }: CreateAppOptions): Express {
   app.use("/api/v1/campaigns", createCampaignsRouter(env));
   app.use("/api/v1/marketplace", createMarketplaceRouter(env));
   app.use("/api/v1/invoices", createInvoiceRouter(env));
+  app.use("/api/v1", createDraftRouter({ env, r2: resolvedR2, mediaQueue: resolvedMediaQueue }));
   app.use("/api/v1", createCollaborationRouter(env));
 
   app.use(notFoundHandler);

@@ -70,6 +70,7 @@ export interface TransitionCollaborationParams {
   actorId?: Types.ObjectId | string | null;
   detail: string;
   expectedFromStatus?: CollaborationStatus;
+  filter?: FilterQuery<CollaborationDocument>;
   set?: Record<string, unknown>;
   push?: Record<string, unknown>;
   inc?: Record<string, number>;
@@ -168,7 +169,7 @@ function serializeInvoiceSummary(invoice: InvoiceDocument | null | undefined) {
   };
 }
 
-function serializeCollaborationBase(doc: CollaborationDocument) {
+export function serializeCollaborationBase(doc: CollaborationDocument) {
   const json = doc.toJSON() as Record<string, unknown>;
   delete json.__v;
   return {
@@ -178,7 +179,7 @@ function serializeCollaborationBase(doc: CollaborationDocument) {
   };
 }
 
-async function assertBrandCollaborationAccess(
+export async function assertBrandCollaborationAccess(
   collabIdRaw: string,
   auth: AuthenticatedContext,
   allowedRoles?: readonly OrgRole[]
@@ -266,7 +267,7 @@ export async function transitionCollaboration(
   }
 
   const updated = await CollaborationModel.findOneAndUpdate(
-    { _id: existing._id, status: fromStatus },
+    { ...(params.filter ?? {}), _id: existing._id, status: fromStatus },
     updateDoc,
     { new: true, runValidators: true, session: session ?? undefined }
   );

@@ -2,6 +2,8 @@ import { loadEnv } from "./config/env";
 import { logger } from "./config/logger";
 import { connectMongo, disconnectMongo } from "./db/mongo";
 import { connectRedis, disconnectRedis } from "./db/redis";
+import { createR2Service } from "./integrations/r2";
+import { startMediaWorker } from "./workers/media.worker";
 
 async function startWorkers(): Promise<void> {
   const env = loadEnv();
@@ -9,13 +11,16 @@ async function startWorkers(): Promise<void> {
   await connectMongo(env.MONGODB_URI);
   await connectRedis(env.REDIS_URL);
 
+  const r2 = createR2Service(env);
+  const mediaWorkerHandle = startMediaWorker({ env, r2 });
+
   logger.info(
     {
       verifyIntervalMs: env.VERIFY_INTERVAL_MS,
       watchdogIntervalMs: env.WATCHDOG_INTERVAL_MS,
       demoMode: env.DEMO_MODE
     },
-    "Verve worker process booted (Phase 0 skeleton — pipeline workers register in Phases 6-8)"
+    "Verve worker process booted (BullMQ media worker active)"
   );
 
   let shuttingDown = false;
@@ -24,6 +29,7 @@ async function startWorkers(): Promise<void> {
     shuttingDown = true;
     logger.info({ signal }, "Shutting down Verve worker process gracefully");
 
+    await mediaWorkerHandle.close();
     await disconnectRedis();
     await disconnectMongo();
     process.exit(0);

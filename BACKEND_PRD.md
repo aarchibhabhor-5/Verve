@@ -12,11 +12,11 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 > This tracker starts strictly at **0** before backend implementation begins and must be upgraded incrementally as each step passes its automated tests and verification gate.
 
 ### Summary Counters
-- **Overall Progress**: **`54%`** (`[███████████░░░░░░░░░]`)
-- **Steps Completed**: **`21 / 39`**
-- **Phases Completed**: **`6 / 11`** (Phases `0` – `5`)
-- **Current Active Step**: `Phase 5 Complete · Next: Step 6.1 (Draft MP4 Presigner & Upload Completion Endpoint)`
-- **Tracker Last Updated**: `2026-12-28 (Phase 5 completed in d:\Verve\backend)`
+- **Overall Progress**: **`64%`** (`[█████████████░░░░░░░]`)
+- **Steps Completed**: **`25 / 39`**
+- **Phases Completed**: **`7 / 11`** (Phases `0` – `6`)
+- **Current Active Step**: `Phase 6 Complete · Next: Step 7.1 (Idempotent Attribution Link Generator)`
+- **Tracker Last Updated**: `2026-12-28 (Phase 6 completed in d:\Verve\backend)`
 
 ### Phase-by-Phase Progress Table
 
@@ -28,12 +28,12 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | **Phase 3** | Transactional Wallet, Escrow Ledger & Simulated Funding | `3 / 3` | `100%` | `DONE` |
 | **Phase 4** | Campaign Creation, R2 Cover Assets & Marketplace Discovery | `4 / 4` | `100%` | `DONE` |
 | **Phase 5** | Creator Applications, Screening & Collaboration State Machine | `3 / 3` | `100%` | `DONE` |
-| **Phase 6** | Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio | `0 / 4` | `0%` | `NOT_STARTED` |
+| **Phase 6** | Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio | `4 / 4` | `100%` | `DONE` |
 | **Phase 7** | High-Speed Redirect, Redis Attribution & Click Flushing | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 8** | Live Post Verification, Settlement, PDFs & Deadline Watchdog | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 9** | Real-Time Notifications, Dashboards & Creator Profile APIs | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 10** | Seed Data, Frontend Wiring, Full Test Suite & Deployment | `0 / 4` | `0%` | `NOT_STARTED` |
-| **TOTAL** | **Full Verve Backend** | **`21 / 39`** | **`54%`** | **`IN_PROGRESS`** |
+| **TOTAL** | **Full Verve Backend** | **`25 / 39`** | **`64%`** | **`IN_PROGRESS`** |
 
 ### How to Upgrade This Tracker (Rules)
 1. Work phases and steps **in order (`0.1` → `10.4`)** unless unblocked parallel work inside the same phase is complete.
@@ -171,24 +171,24 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 
 ---
 
-### Phase 6: Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio (`0 / 4` · `0%`)
+### Phase 6: Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio (`4 / 4` · `100%` · `DONE`)
 
-- [ ] **Step 6.1 — Draft MP4 Presigner & Upload Completion Endpoint**
+- [x] **Step 6.1 — Draft MP4 Presigner & Upload Completion Endpoint** (`DONE` · `2026-12-28`)
   - **Goal**: Power `.mp4` uploads in `/creator/collaborations/[collabId]`.
-  - **Tasks**: Implement `POST /api/v1/collaborations/:id/drafts/upload-url` (`video/mp4`, size `<= MAX_UPLOAD_MB`, allowed in `ACCEPTED` & `CHANGES_REQUESTED`), creating `PENDING` draft version `N`; and `POST /api/v1/collaborations/:id/drafts/:version/complete` verifying R2 `HeadObject` and queuing BullMQ `media` job.
-  - **Verification**: Non-MP4 or oversized uploads rejected; missing R2 object fails `complete` cleanly.
-- [ ] **Step 6.2 — BullMQ `media` Transcoding & Thumbnail Worker**
+  - **Tasks**: Implemented `POST /api/v1/collaborations/:id/drafts/upload-url` (`.mp4` + `video/mp4`, size `<= MAX_UPLOAD_MB`, allowed in `ACCEPTED` & `CHANGES_REQUESTED`, creating `PENDING` draft version `N`) and `POST /api/v1/collaborations/:id/drafts/:version/complete` (R2 `headObject` verification + idempotent `queues/media.queue.ts` BullMQ job `media-{collabId}-v{version}`) in `modules/drafts/{draft.service.ts,draft.routes.ts}`.
+  - **Verification**: `phase6.test.ts` verified non-MP4/oversized/wrong-state `400`/`409`, missing R2 object `400 DRAFT_UPLOAD_NOT_FOUND`, and deterministic job dispatch.
+- [x] **Step 6.2 — BullMQ `media` Transcoding & Thumbnail Worker** (`DONE` · `2026-12-28`)
   - **Goal**: Generate 720p H.264 `+faststart` preview video & thumbnail for `/brand/collaborations/[collabId]/review`.
-  - **Tasks**: Implement `media` worker downloading raw R2 upload, probing `durationSec` & `fps` with `ffprobe`, transcoding 720p MP4 + extracting 1s JPEG thumbnail via `fluent-ffmpeg`, uploading processed keys, marking `READY`, deleting raw R2 object, transitioning `ACCEPTED/CHANGES_REQUESTED -> DRAFT_SUBMITTED`, and emitting `draft.processed`.
-  - **Verification**: Worker test with a tiny fixture `.mp4` generates playable preview, thumbnail, valid fps/duration, and cleans raw key.
-- [ ] **Step 6.3 — Signed Draft Playback & Timestamped Timeline Comments**
+  - **Tasks**: Implemented `integrations/r2.ts` `downloadToFile`/`uploadFile`, `workers/media.worker.ts` (bundled `ffmpeg-static` + `ffprobe-static` via `fluent-ffmpeg`, probing `durationSec` & `fps`, transcoding <=720p H.264 `+faststart` preview & 1s JPEG thumbnail, deleting raw R2 file, calling `transitionCollaboration(..., "DRAFT_SUBMITTED")`, emitting `draft.processed`, retaining raw object on final-attempt `FAILED`), and `worker.ts` lifecycle wiring.
+  - **Verification**: `phase6.test.ts` ran `processMediaJob` on a real generated `.mp4` fixture producing valid preview + JPEG thumbnail, deleting `rawKey`, and verifying idempotent duplicate skipping & final-attempt `FAILED` handling.
+- [x] **Step 6.3 — Signed Draft Playback & Timestamped Timeline Comments** (`DONE` · `2026-12-28`)
   - **Goal**: Power the 30fps Video Review Studio (`brand_collab_review.tsx`) and read-only Creator Timeline Notes (`creator_collaboration_studio.tsx`).
-  - **Tasks**: Implement `GET /api/v1/collaborations/:id/drafts/:version` (short-lived signed R2 GET URL + metadata + comments), `POST .../comments` (`timestampSec`, `text`), `PATCH .../comments/:commentId` (edit / toggle `resolved`), `DELETE .../comments/:commentId` (Brand roles only).
-  - **Verification**: Creator cannot write/resolve comments (`403`); brand comments sort cleanly by `timestampSec`.
-- [ ] **Step 6.4 — Request Changes & Approve to Post Actions**
+  - **Tasks**: Implemented `GET /api/v1/collaborations/:id/drafts/:version` (short-lived signed R2 GET URLs for `previewUrl`/`thumbUrl`, metadata, `?unresolved=true` filter, ascending `timestampSec` comments), plus Brand `OWNER`/`CAMPAIGN_MANAGER`-restricted `POST .../comments`, `PATCH .../comments/:commentId`, and `DELETE .../comments/:commentId`.
+  - **Verification**: `phase6.test.ts` verified `CREATOR`/`FINANCE_REVIEWER` `403` comment blocks, cross-tenant `403` isolation, ascending timestamp sort, and resolve toggles.
+- [x] **Step 6.4 — Request Changes & Approve to Post Actions** (`DONE` · `2026-12-28`)
   - **Goal**: Power Brand review decisions on latest draft versions only.
-  - **Tasks**: Implement `POST /api/v1/collaborations/:id/drafts/:version/request-changes` (rejects with `400` if version has `0` comments) and `.../approve` (`APPROVED_TO_POST`), returning `409` if targeting an older non-latest draft version.
-  - **Verification**: Older `v1` locked read-only after `v2` upload; approval notifies creator via Socket.IO & notification store.
+  - **Tasks**: Implemented `POST /api/v1/collaborations/:id/drafts/:version/request-changes` (`400 COMMENTS_REQUIRED` if 0 comments -> `CHANGES_REQUESTED`) and `.../approve` (`APPROVED_TO_POST`), enforcing `409 DRAFT_VERSION_LOCKED` on older versions and dispatching Creator notifications + realtime events.
+  - **Verification**: `phase6.test.ts` verified older `v1` immutability (`409`) after `v2` upload, Creator revision/approval notifications, and latest `v2` approval (`27` total workspace tests passing).
 
 ---
 
