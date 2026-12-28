@@ -12,11 +12,11 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 > This tracker starts strictly at **0** before backend implementation begins and must be upgraded incrementally as each step passes its automated tests and verification gate.
 
 ### Summary Counters
-- **Overall Progress**: **`18%`** (`[████░░░░░░░░░░░░░░░░]`)
-- **Steps Completed**: **`7 / 39`**
-- **Phases Completed**: **`2 / 11`** (Phases `0` – `10`)
-- **Current Active Step**: `Phase 1 Complete · Next: Step 2.1 (Auth Register, Login, Logout, Me & Socket Token)`
-- **Tracker Last Updated**: `2026-12-28 (Phase 1 completed in d:\Verve\backend)`
+- **Overall Progress**: **`28%`** (`[██████░░░░░░░░░░░░░░]`)
+- **Steps Completed**: **`11 / 39`**
+- **Phases Completed**: **`3 / 11`** (Phases `0` – `10`)
+- **Current Active Step**: `Phase 2 Complete · Next: Step 3.1 (Atomic wallet.service.ts Engine)`
+- **Tracker Last Updated**: `2026-12-28 (Phase 2 completed in d:\Verve\backend + frontend middleware/rewrites)`
 
 ### Phase-by-Phase Progress Table
 
@@ -24,7 +24,7 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | :--- | :--- | :---: | :---: | :--- |
 | **Phase 0** | Monorepo Workspace & Infrastructure Bootstrapping | `3 / 3` | `100%` | `DONE` |
 | **Phase 1** | Shared Domain Contracts & Mongoose Schemas | `4 / 4` | `100%` | `DONE` |
-| **Phase 2** | Authentication, Sessions, Invites & Team RBAC | `0 / 4` | `0%` | `NOT_STARTED` |
+| **Phase 2** | Authentication, Sessions, Invites & Team RBAC | `4 / 4` | `100%` | `DONE` |
 | **Phase 3** | Transactional Wallet, Escrow Ledger & Simulated Funding | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 4** | Campaign Creation, R2 Cover Assets & Marketplace Discovery | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 5** | Creator Applications, Screening & Collaboration State Machine | `0 / 3` | `0%` | `NOT_STARTED` |
@@ -33,7 +33,7 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | **Phase 8** | Live Post Verification, Settlement, PDFs & Deadline Watchdog | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 9** | Real-Time Notifications, Dashboards & Creator Profile APIs | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 10** | Seed Data, Frontend Wiring, Full Test Suite & Deployment | `0 / 4` | `0%` | `NOT_STARTED` |
-| **TOTAL** | **Full Verve Backend** | **`7 / 39`** | **`18%`** | **`IN_PROGRESS`** |
+| **TOTAL** | **Full Verve Backend** | **`11 / 39`** | **`28%`** | **`IN_PROGRESS`** |
 
 ### How to Upgrade This Tracker (Rules)
 1. Work phases and steps **in order (`0.1` → `10.4`)** unless unblocked parallel work inside the same phase is complete.
@@ -95,24 +95,24 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 
 ---
 
-### Phase 2: Authentication, Sessions, Invites & Team RBAC (`0 / 4` · `0%`)
+### Phase 2: Authentication, Sessions, Invites & Team RBAC (`4 / 4` · `100%` · `DONE`)
 
-- [ ] **Step 2.1 — Auth Register, Login, Logout, Me & Socket Token**
+- [x] **Step 2.1 — Auth Register, Login, Logout, Me & Socket Token** (`DONE` · `2026-12-28`)
   - **Goal**: Power `/login`, `/brand/login`, and `/creator/login` Sign In and Sign Up tabs.
-  - **Tasks**: Implement `bcrypt` hashing, 7-day HS256 JWT `httpOnly` + `SameSite=Lax` cookie, `POST /api/v1/auth/register` (creating `User` + atomic `Organization` for brands or initial `CreatorProfile` handle/niche for creators), `POST /login`, `POST /logout`, `GET /me`, and short-lived `GET /auth/socket-token`.
-  - **Verification**: Integration tests verify cookies, invalid credential 401s, duplicate email 409s, and first-login brand intro flag support.
-- [ ] **Step 2.2 — RBAC Guards, Rate Limiters & Next.js Middleware Wiring**
+  - **Tasks**: Implemented `backend/apps/api/src/modules/auth/{auth.service.ts,auth.routes.ts}`, `utils/crypto.ts` (`bcryptjs`), `utils/jwt.ts` (`verve_token` HS256 7d `httpOnly` `SameSite=Lax` cookie + 5m socket token), `/api/v1/auth/{register,login,logout,me,socket-token}` returning `showBrandOpening`.
+  - **Verification**: `phase2.test.ts` verified Brand & Creator registration, cookie flags, duplicate email `409`, bad password `401`, `/me`, `/socket-token`, and `/logout`.
+- [x] **Step 2.2 — RBAC Guards, Rate Limiters & Next.js Middleware Wiring** (`DONE` · `2026-12-28`)
   - **Goal**: Enforce strict role and tenant boundaries on every API route and frontend workspace route.
-  - **Tasks**: Implement `requireAuth`, `requireBrandOrg`, `requireOrgRole(...)`, `requireCreator` middleware + `express-rate-limit` on auth/write routes + configure Next.js `rewrites` (`/api/*` proxy) and `frontend/src/middleware.ts` (`jose` JWT verification gating `/brand/*` vs `/creator/*`).
-  - **Verification**: `CAMPAIGN_MANAGER` blocked (`403`) on `/wallet` & `/team`; `FINANCE_REVIEWER` blocked on draft/campaign edits; `CREATOR` isolated to own collaborations.
-- [ ] **Step 2.3 — Invite Token Validation & Acceptance Flow**
+  - **Tasks**: Implemented `middleware/auth.ts` (`createRequireAuth`, `requireCreator`, `requireBrandAccount`, `requireOrgMember`, `requireOrgRole`, `assertCreatorOwnership`), `middleware/rateLimit.ts`, `frontend/next.config.mjs` (`/api/*`, `/r/*`, `/demo-post/*`, `/health` rewrites), and `frontend/src/middleware.ts` (`jose` JWT checks isolating `/brand/*` vs `/creator/*`).
+  - **Verification**: `phase2.test.ts` verified `403` isolation for `CAMPAIGN_MANAGER`, `FINANCE_REVIEWER`, and `CREATOR`; frontend `tsc --noEmit` & `npm run lint` passed.
+- [x] **Step 2.3 — Invite Token Validation & Acceptance Flow** (`DONE` · `2026-12-28`)
   - **Goal**: Power `/invite/[token]` across `VALID`, `EXPIRED`, and `USED` states.
-  - **Tasks**: Implement SHA-256 `tokenHash` lookup, 7-day expiry check, `GET /api/v1/invites/:token` (returning status, org, role, inviter, masked email), `POST /api/v1/invites/:token/accept` (new user password signup OR existing user account linking), and Resend email dispatch (console fallback in dev).
-  - **Verification**: Tests cover valid accept, expired token (`410`), and already-accepted token (`409`).
-- [ ] **Step 2.4 — Organization Profile & Team Member Endpoints**
+  - **Tasks**: Implemented `modules/invites/{invite.service.ts,invite.routes.ts}`, SHA-256 `tokenHash`, 7-day expiry, `GET /api/v1/invites/:token`, `POST /api/v1/invites/:token/accept` (`new_user` & `existing_user`), and `integrations/email.ts` (Resend API + console fallback).
+  - **Verification**: `phase2.test.ts` verified `VALID`, `EXPIRED` (`410` accept), `USED` (`409` re-accept), plus `new_user` & `existing_user` onboarding.
+- [x] **Step 2.4 — Organization Profile & Team Member Endpoints** (`DONE` · `2026-12-28`)
   - **Goal**: Power `/brand/settings/team`.
-  - **Tasks**: Implement `GET/PATCH /api/v1/orgs/:orgId`, `GET /orgs/:orgId/members`, `POST /orgs/:orgId/invites`, `PATCH /orgs/:orgId/members/:userId`, `DELETE /orgs/:orgId/members/:userId` enforcing that an org always retains at least 1 active `OWNER`.
-  - **Verification**: Attempting to demote or remove the last active `OWNER` returns HTTP `400/409`.
+  - **Tasks**: Implemented `modules/orgs/{org.service.ts,org.routes.ts}` supporting `POST /api/v1/orgs`, `GET/PATCH /orgs/:orgId`, `GET /orgs/:orgId/members`, `POST /orgs/:orgId/invites`, and `PATCH/DELETE /orgs/:orgId/members/:userId` enforcing `>= 1` active `OWNER`.
+  - **Verification**: `phase2.test.ts` verified sole-Owner demotion/removal blocks (`409`), role changes, and roster queries.
 
 ---
 
