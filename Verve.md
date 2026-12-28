@@ -1,16 +1,16 @@
-# Verve&#32;
+# Verve
 
-Version 1.1 · December 2026 · Master Specification (`FRONTEND_PRD.md` + `BACKEND_PRD.md`)
+Version 1.2 · December 2026 · Master Specification (`FRONTEND_PRD.md` + `BACKEND_PRD.md`)
 
 > [!NOTE]
-> The Frontend specification has been updated to match the implemented Next.js 14 codebase in [`FRONTEND_PRD.md`](./FRONTEND_PRD.md), and the step-by-step Backend build plan + 0-indexed implementation tracker live in [`BACKEND_PRD.md`](./BACKEND_PRD.md).
+> The Frontend specification matching the implemented Next.js 14.2.18 UI lives in [`FRONTEND_PRD.md`](./FRONTEND_PRD.md), and the step-by-step Backend build plan + live tracker (**Phases 0–5 complete · `21 / 39` steps · `54%`**) live in [`BACKEND_PRD.md`](./BACKEND_PRD.md).
 
 ## 1. How to use this document
 
 - Build exactly what is described here. Do not add features outside this PRD. If something is ambiguous, choose the simplest option, record it in `DECISIONS.md`, and continue.
-- Follow the milestones in section 19 in order. Each milestone ends with passing tests and a working demo of that slice.
+- Follow the build milestones in section 19 and the ordered Phases 0–10 in [`BACKEND_PRD.md`](./BACKEND_PRD.md) in sequence. Each phase ends with passing tests and a working slice.
 - Priorities: P0 = must ship, P1 = should ship, P2 = only if time remains. Untagged items are P0.
-- Conventions: TypeScript strict mode everywhere. Money is stored as integer paise (INR). Timestamps are UTC ISO strings. IDs are Mongo ObjectIds serialized as strings. Every API input is validated with zod schemas imported from `packages/shared`.
+- Conventions: TypeScript strict mode everywhere. Money is stored as integer paise (INR). Timestamps are UTC ISO strings. IDs are Mongo ObjectIds serialized as strings. Every API input is validated with zod schemas imported from `@verve/shared` (`backend/packages/shared`).
 - All changes to `Collaboration.status` go through one module (`collaboration.service.ts`) that owns the transition map. No other code writes that field.
 - All background jobs must be idempotent and safe to retry.
 - Write the README as you build: architecture diagram, state machine diagram, design trade-offs, local setup, demo accounts.
@@ -23,7 +23,7 @@ D2C brands (skincare, fashion, food, gadgets) rely on micro-influencers (5k–10
 
 ### 2.2 Solution
 
-CreatorFlow is a workflow plus escrow and compliance engine. Brands fund campaigns into escrow. Creators apply, submit drafts, and receive timestamped feedback in one workspace. After the post goes live, background workers verify it on a schedule. The payout unlocks automatically only if the post stays live and compliant for the contracted duration. If it is removed, the payout freezes and the brand is alerted.
+Verve is a workflow plus escrow and compliance engine. Brands fund campaigns into escrow. Creators apply, submit drafts, and receive timestamped feedback in one workspace. After the post goes live, background workers verify it on a schedule. The payout unlocks automatically only if the post stays live and compliant for the contracted duration. If it is removed, the payout freezes and the brand is alerted.
 
 ### 2.3 Goals
 
@@ -48,27 +48,29 @@ CreatorFlow is a workflow plus escrow and compliance engine. Brands fund campaig
 
 ### 3.1 Stack
 
-- Frontend: Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, react-hook-form, zod, Recharts, socket.io-client.
-- Backend: Node.js, Express, TypeScript, Mongoose, zod, pino logging, helmet, express-rate-limit, jsonwebtoken, bcrypt, Socket.IO.
-- Queue: BullMQ with ioredis. Redis is self-hosted in Docker. Do not use Upstash free tier (BullMQ polling exhausts its command quota).
-- Database: MongoDB Atlas M0.
-- Object storage: Cloudflare R2 through the S3 API (`@aws-sdk/client-s3`, `s3-request-presigner`).
+- Frontend: Next.js 14.2.18 (App Router), React 18, TypeScript 5, Tailwind CSS 3.4.1, `lucide-react`, `lenis`, `gsap`, `@use-gesture/react`, `jose` (middleware JWT verification), pure-TS PDF 1.4 generator (`tdsPdfGenerator.ts`), and custom Retro Editorial Brutalist + Toy Claymorphism components. Target Phase 10 API wiring adds typed `apiClient` + `socket.io-client` and `react-hook-form` / `zod` schema validation from `@verve/shared`.
+- Backend: Node.js, Express, TypeScript, Mongoose, `zod` (`@verve/shared`), `pino` logging, `helmet`, `express-rate-limit`, `jsonwebtoken`, `bcryptjs`, Socket.IO (Phase 9).
+- Queue: BullMQ with `ioredis`. Redis is self-hosted in Docker. Do not use Upstash free tier (BullMQ polling exhausts its command quota).
+- Database: MongoDB Atlas M0 (production) and local standalone `mongod` / `mongodb-memory-server` (development & tests).
+- Object storage: Cloudflare R2 through the S3 API (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`).
 - Video processing: ffmpeg through `fluent-ffmpeg`. PDFs: `pdfkit`. Email: Resend (log to console when no API key).
-- Testing: Vitest, supertest, mongodb-memory-server, a real Redis service in CI, k6 or autocannon for load tests.
+- Testing: Vitest, supertest, standalone `mongod` / `mongodb-memory-server`, a real Redis service in CI, k6 or autocannon for load tests.
 - CI/CD: GitHub Actions. Deployment is free-tier only (section 18).
 
-### 3.2 Monorepo layout (pnpm workspaces)
+### 3.2 Repository layout
 
-- `apps/web` — Next.js app.
-- `apps/api` — Express API, Socket.IO server, BullMQ workers (workers run as a separate process entry point `worker.ts` from the same codebase).
-- `packages/shared` — zod schemas, enums, TypeScript types, status transition map, constants.
-- `docker-compose.yml`, `Caddyfile`, `.github/workflows`, `README.md`, `DECISIONS.md`.
+- `frontend/` — Next.js 14.2.18 App Router web application (`src/app/`, `src/components/`, `src/lib/`, `next.config.mjs`, `src/middleware.ts`).
+- `backend/` (`pnpm` workspaces):
+  - `backend/apps/api` — Express API (`src/app.ts`, `src/server.ts`, `src/modules/`, `src/models/`, `src/db/`, `src/integrations/`, `src/middleware/`, `src/routes/`), separate BullMQ worker entry point (`src/worker.ts`), and Socket.IO server (Phase 9).
+  - `backend/packages/shared` (`@verve/shared`) — zod schemas, enums, TypeScript types, `ALLOWED_TRANSITIONS` map, integer paise & TDS helpers.
+  - `backend/docker-compose.yml`, `backend/Caddyfile`, `backend/.env.example`, `.github/workflows`, `README.md`, `DECISIONS.md`.
 
 ### 3.3 Authentication approach
 
-- Email and password. Passwords hashed with bcrypt. A signed JWT (HS256, 7 days) is stored in an httpOnly, Secure, SameSite=Lax cookie.
-- Next.js rewrites proxy `/api/*` to the API so the cookie is first-party. Next.js middleware verifies the JWT with `jose` using the shared `JWT_SECRET` and enforces role-based route access.
-- Socket.IO cannot go through Vercel rewrites. The browser connects directly to the API origin using a short-lived token from `GET /api/v1/auth/socket-token`.
+- Email and password hashed with `bcryptjs`. A signed JWT (`HS256`, 7 days) is stored in `verve_token` (`httpOnly`, `SameSite=Lax`, `Secure` in production).
+- Brand registration (`POST /api/v1/auth/register`) accepts `{ accountType: "BRAND", name, email, password, orgName, orgSlug?, productCategory }`, atomically creates both the User and Organization (`OWNER`), and returns `showBrandOpening: true` (as does Brand login); Creator registration accepts `{ accountType: "CREATOR", name, email, password, handle, primaryNiche }`.
+- `frontend/next.config.mjs` proxies `/api/*`, `/r/*`, `/c/*`, `/demo-post/*`, and `/health` to the API so the cookie stays first-party. `frontend/src/middleware.ts` verifies `verve_token` with `jose` using shared `JWT_SECRET` and isolates `/brand/*` vs `/creator/*` access (controlled by `AUTH_MIDDLEWARE_ENFORCED=true` during incremental backend rollout).
+- Socket.IO cannot go through Vercel rewrites. The browser connects directly to the API origin using a short-lived (5-minute) token from `GET /api/v1/auth/socket-token`.
 
 ## 4. Roles and permissions
 
@@ -76,33 +78,33 @@ CreatorFlow is a workflow plus escrow and compliance engine. Brands fund campaig
 - Brand Owner: everything in the organization, including team management, wallet, and campaigns.
 - Brand Campaign Manager: create and edit campaigns, screen applicants, accept or reject, review drafts, view analytics. Cannot access wallet actions or team settings.
 - Brand Finance Reviewer: view wallet, deposit funds, view and mark invoices paid, resolve breaches, view analytics read-only. Cannot edit campaigns or review drafts.
-- Every API route checks role and organization membership. A user can only access resources of organizations they belong to, and a creator only their own collaborations.
+- Every API route checks role and organization membership via `middleware/auth.ts`, paired with Next.js edge checks in `frontend/src/middleware.ts`. A user can only access resources of organizations they belong to, and a creator only their own collaborations.
 
 ## 5. Domain model (MongoDB, Mongoose)
 
 ### 5.1 User
 
-`email` (unique, lowercase), `passwordHash`, `name`, `accountType` (BRAND | CREATOR), `currentOrgId` (brand users), `onboardingComplete`, `createdAt`.
+`email` (unique, lowercase), `passwordHash` (stripped in `toJSON`), `name`, `accountType` (BRAND | CREATOR), `currentOrgId` (brand users), `onboardingComplete`, `createdAt`.
 
-`creatorProfile`: `displayName`, `bio`, `niches[]`, `handles[]` (`platform` INSTAGRAM | YOUTUBE, `handle`, `url`, `followers`, `engagementRate`, `verified`), `audience` (`ageRanges`, `topCities`, `genderSplit`), `portfolio[]` (`title`, `videoUrl`, `thumbUrl`), `reliabilityScore` (0–100), `stats` (`completed`, `breached`, `onTimeDrafts`, `totalDrafts`), `payoutDetails` (`method` UPI | BANK, `upiId`, `accountHolder`, `accountLast4`, `ifsc`; always masked in API responses).
+`creatorProfile`: `displayName`, `tagline`, `bio`, `niches[]`, `handles[]` (`platform` INSTAGRAM | YOUTUBE, `handle`, `url`, `followers`, `engagementRate`, `verified`), `audience` (`topCities[]`, `ageSplit[]`, `genderSplit[]` — single-item-per-line entries), `portfolio[]` (`title`, `views`, `ctrLabel`, `videoUrl`, `thumbUrl`), `reliabilityScore` (0–100), `stats` (`completed`, `breached`, `onTimeDrafts`, `totalDrafts`), `payoutDetails` (`method` UPI | BANK, `upiId` / `upiMasked`, `accountHolder`, `accountLast4`, `ifsc`, `panMasked`; always masked in API and `toJSON` responses).
 
 ### 5.2 Organization
 
-`name`, `slug` (unique), `planTier` (FREE | PRO | SCALE, cosmetic), `walletBalance` (available, paise), `lockedBalance` (escrow, paise), `members[]` (`userId`, `role` OWNER | CAMPAIGN\_MANAGER | FINANCE\_REVIEWER), `createdAt`.
+`name`, `slug` (unique), `productCategory`, `verified` (boolean), `planTier` (FREE | PRO | SCALE, cosmetic), `walletBalance` (available, paise), `lockedBalance` (escrow, paise), `members[]` (`userId`, `role` OWNER | CAMPAIGN\_MANAGER | FINANCE\_REVIEWER), `createdAt`.
 
 ### 5.3 Invite
 
-`orgId`, `email`, `role`, `tokenHash` (store a hash, email the raw token), `expiresAt` (7 days), `acceptedAt`, `invitedBy`.
+`orgId`, `email`, `role`, `tokenHash` (SHA-256 hash stored, raw token emailed), `expiresAt` (7 days), `acceptedAt`, `invitedBy`.
 
 ### 5.4 Campaign
 
-`orgId`, `title`, `briefMarkdown`, `productCategory`, `targetAudience`, `niches[]`, `deliverables[]` (`type` REEL | SHORT | STORY | POST, `count`), `requiredTags` (`mentions[]`, `hashtags[]`), `compensationType` (FIXED | AFFILIATE\_CPC | BARTER\_CASH), `payoutPerCreator`, `cpcRate`, `maxBonusPerCreator`, `barterDescription`, `targetUrl`, `liveDurationDays` (1–30, default 3), `draftTurnaroundDays` (default 7), `applicationDeadline`, `slots`, `budgetTotal`, `budgetCommitted`, `conversionKey` (secret for postbacks), `status` (DRAFT | OPEN | ACTIVE | COMPLETED | CANCELLED), timestamps.
+`orgId`, `code` (unique uppercase identifier, e.g. `CMP-2026-001`), `title`, `briefMarkdown`, `productCategory`, `targetAudience`, `niches[]`, `coverImage`, `coverKey` (optional R2 key), `deliverables[]` (`type` REEL | SHORT | STORY | POST, `count`), `requiredTags` (`mentions[]`, `hashtags[]`), `compensationType` (FIXED | AFFILIATE\_CPC | BARTER\_CASH), `payoutPerCreator`, `cpcRate`, `maxBonusPerCreator`, `barterDescription`, `targetUrl`, `liveDurationDays` (1–30, default 3), `draftTurnaroundDays` (default 7), `applicationDeadline`, `slots`, `slotsFilled`, `applicantCount`, `budgetTotal`, `budgetCommitted`, `conversionKey` (secret for postbacks, stripped from creator/public projections), `status` (DRAFT | OPEN | ACTIVE | COMPLETED | CANCELLED), timestamps.
 
 ### 5.5 Collaboration (core state machine)
 
-- Identity: `campaignId`, `creatorId`, `orgId`, `pitch`, `status`, `acceptedAt`, `draftDueAt`, `escrowLocked` (paise).
+- Identity & Application Specs: `campaignId`, `creatorId`, `orgId`, `pitch`, `selectedPlatform` (INSTAGRAM | YOUTUBE | BOTH), `contentFormat`, `proposedTurnaroundDays`, `publishWindow`, `featuredClipId`, `shippingPreference` (SHIP\_SAMPLE | HAVE\_PRODUCT), `ratePreference` (LISTED | CUSTOM\_QUOTE), `counterQuotePaise?`, `usageRightsAccepted`, `complianceConfirmed`, `status`, `acceptedAt`, `draftDueAt`, `escrowLocked` (paise), `auditTrail[]` (`at`, `fromStatus`, `toStatus`, `actorId`, `reason`).
 - `drafts[]`: `version`, `rawKey`, `previewUrl`, `thumbUrl`, `durationSec`, `fps`, `processingStatus` (PENDING | PROCESSING | READY | FAILED), `uploadedAt`, `decision` (PENDING | CHANGES\_REQUESTED | APPROVED), `decidedAt`, `decidedBy`, `comments[]` (`_id`, `timestampSec`, `authorId`, `text`, `resolved`, `createdAt`).
-- Tracking: `trackingSlug` (unique, created on first request, idempotent), `verifiedClicks`, `conversions`.
+- Tracking: `trackingSlug` (partial unique, created on first request, idempotent), `verifiedClicks`, `conversions`.
 - Live monitoring: `livePostUrl`, `livePlatform` (YOUTUBE | INSTAGRAM | DEMO), `monitoringStartedAt`, `contractedDays`, `daysVerified`, `nextCheckAt`, `verificationLogs[]` (`checkedAt`, `dayNumber`, `outcome`, `captionMatched`, `httpStatus`, `detail`), `breach` (`reason`, `at`, `resolution` REFUNDED | RELEASED | null).
 - Watchdog flags: `draftReminderSentAt`, `lastBrandNudgeAt`.
 
@@ -113,13 +115,13 @@ CreatorFlow is a workflow plus escrow and compliance engine. Brands fund campaig
 ### 5.7 Supporting collections
 
 - `WalletTransaction`: `orgId`, `type` (DEPOSIT | ESCROW\_LOCK | ESCROW\_RELEASE | PAYOUT | REFUND), `amount`, `collaborationId`, `invoiceId`, `balanceAfter`, `createdAt`.
-- `ClickEvent`: `collaborationId`, `campaignId`, `slug`, `ts`, `deviceType`, `os`, `browser`, `referrer`, `visitorHash`, `isUnique`, `isBot`. TTL index of 90 days.
-- `Notification`: `userId`, `type`, `title`, `body`, `link`, `readAt`, `createdAt`.
+- `ClickEvent`: `collaborationId`, `campaignId`, `slug`, `ts`, `deviceType`, `os`, `browser`, `referrer`, `visitorHash`, `isUnique`, `isBot`. TTL index of 90 days (`7,776,000s`).
+- `Notification`: `userId`, `orgId?`, `type` (`revision` | `verify` | `payout` | `accepted` | `breach` | `draft` | `settle`), `title`, `body`, `link`, `actionLabel?`, `readAt`, `createdAt`.
 - `ConversionEvent` (P2): `collaborationId`, `orderId` (unique per collaboration), `orderValue`, `ts`.
 
 ### 5.8 Indexes
 
-Unique on `User.email`, `Organization.slug`, `Collaboration.trackingSlug`, and `(campaignId, creatorId)` on Collaboration. Also index `Collaboration` on `(orgId, status)`, `(creatorId, status)`, `nextCheckAt`, and `Campaign` on `(orgId, status)` and `(status, applicationDeadline)`.
+Unique on `User.email`, `Organization.slug`, `Invite.tokenHash`, `Campaign.code`, `(campaignId, creatorId)` on Collaboration, `(collaborationId, orderId)` on ConversionEvent, and a unique partial index on `Collaboration.trackingSlug` (`{ trackingSlug: { $type: "string" } }`). Also index `Collaboration` on `(orgId, status)`, `(creatorId, status)`, `nextCheckAt`, `Campaign` on `(orgId, status)` and `(status, applicationDeadline)`, and `ClickEvent.ts` with 90-day TTL (`7,776,000s`).
 
 ## 6. Collaboration state machine
 
@@ -145,21 +147,21 @@ Every transition writes an audit entry, emits a Socket.IO event, and creates not
 - Accept applicant: lock `payoutPerCreator + maxBonusPerCreator`. `walletBalance -= lock`, `lockedBalance += lock`, `collaboration.escrowLocked = lock`, create an invoice with status LOCKED. Reject the accept if `walletBalance < lock` or if committed budget would exceed `budgetTotal`.
 - Unlock (worker, on COMPLETED): `clickBonus = min(verifiedClicks * cpcRate, maxBonusPerCreator)`. `total = base + clickBonus`. `tds = round(total * TDS_RATE)` (default 10 percent, configurable, labeled illustrative). `net = total - tds`. Move `lock` out of `lockedBalance`, return `lock - total` to `walletBalance`, set invoice UNLOCKED, generate the PDF, write ESCROW\_RELEASE.
 - Mark paid (Owner or Finance Reviewer): invoice UNLOCKED → PAID, writes a PAYOUT transaction (informational), notifies the creator.
-- Breach: funds stay locked and the invoice stays LOCKED. Owner or Finance Reviewer resolves with REFUND (invoice VOID, lock returned to wallet, `breach.resolution = REFUNDED`) or RELEASE (manual override, invoice UNLOCKED, audited, `RELEASED`).
+- Breach: funds stay locked and the invoice stays LOCKED. Owner or Finance Reviewer resolves with REFUND (`Refund Escrow` — invoice VOID, lock returned to wallet, `breach.resolution = REFUNDED`) or RELEASE (`Release` manual override — invoice UNLOCKED, audited, `RELEASED`).
 - Released slot or rejected-after-accept: return the lock and void the invoice.
-- All balance changes happen in a MongoDB transaction (or an equivalent guarded atomic update) together with the transaction record. Balances can never go negative.
+- All balance changes happen via `runWithOptionalTransaction` (`backend/apps/api/src/db/transactions.ts`), executing native ACID MongoDB sessions on replica sets (`MongoDB Atlas M0`) and guarded conditional `$inc` updates with compensating rollback on standalone `mongod` nodes, together with the ledger record. Balances can never go negative.
 - Compensation types: FIXED has no click bonus (cpcRate 0). AFFILIATE\_CPC pays base plus bonus per verified click. BARTER\_CASH shows barterDescription and pays a smaller cash base.
 
 ## 8. REST API
 
-Base path `/api/v1`. JSON in and out. Errors use `{ error: { code, message, details? } }`. Lists accept `page` and `limit`. Public exceptions are `/r/:slug` (outside the base path), `/demo-post/:id`, `/health`, and auth routes.
+Base path `/api/v1`. JSON in and out. Errors use `{ error: { code, message, details? } }`. Lists accept `page` and `limit`. Public exceptions are `/r/:slug` and `/c/:slug` (outside `/api/v1`), `/demo-post/:id`, `/health`, and auth/invite routes.
 
 ### 8.1 Auth and onboarding
 
-- `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /auth/socket-token`.
+- `POST /auth/register` (supports Brand org bootstrap + `showBrandOpening` and Creator handle/niche onboarding), `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /auth/socket-token`.
 - `POST /orgs` — brand user creates an organization and becomes OWNER.
 - `PUT /creators/me/onboarding` — handles, niches, payout details; sets `onboardingComplete`.
-- `GET /invites/:token`, `POST /invites/:token/accept`.
+- `GET /invites/:token`, `POST /invites/:token/accept` (supports both `new_user` password creation and `existing_user` join modes).
 
 ### 8.2 Organization and team
 
@@ -168,7 +170,8 @@ Base path `/api/v1`. JSON in and out. Errors use `{ error: { code, message, deta
 
 ### 8.3 Campaigns (brand)
 
-- `POST /campaigns`, `GET /campaigns?status=`, `GET /campaigns/:id`, `PATCH /campaigns/:id` (full edit in DRAFT, limited fields once OPEN).
+- `POST /campaigns/cover-upload-url` — validates `.jpeg`, `.jpg`, or `.png` (`<= 5 MB`) and returns `{ uploadUrl, key, publicUrl }` for R2 cover assets (alternative to the 5 studio category presets).
+- `POST /campaigns`, `GET /campaigns?status=&q=&page=&limit=`, `GET /campaigns/:id`, `PATCH /campaigns/:id` (full edit in DRAFT, limited fields once OPEN).
 - `POST /campaigns/:id/publish` (DRAFT → OPEN), `POST /campaigns/:id/close` (stop applications; OPEN → ACTIVE).
 - `GET /campaigns/:id/applicants?niche=&followerTier=&minEngagement=&minReliability=&status=&sort=`. Follower tiers: NANO under 10k, MICRO 10k–50k, MID 50k–100k.
 - `GET /campaigns/:id/collaborations`, `POST /collaborations/:id/accept`, `POST /collaborations/:id/reject`.
@@ -177,7 +180,7 @@ Base path `/api/v1`. JSON in and out. Errors use `{ error: { code, message, deta
 
 ### 8.4 Marketplace and collaboration (creator)
 
-- `GET /marketplace/campaigns?q=&niche=&compensationType=&deadlineBefore=&page=`, `GET /marketplace/campaigns/:id`.
+- `GET /marketplace/campaigns?q=&niche=&compensationType=&deadlineBefore=&page=` (includes `appliedByMe` and `slotsLeft`), `GET /marketplace/campaigns/:id`.
 - `POST /campaigns/:id/apply` (body: `pitch`, `selectedPlatform`, `contentFormat`, `proposedTurnaroundDays`, `publishWindow`, `featuredClipId`, `shippingPreference`, `ratePreference`, `counterQuotePaise?`, `usageRightsAccepted`, `complianceConfirmed`). One application per creator per campaign.
 - `GET /creator/collaborations`, `GET /collaborations/:id` (role-scoped view).
 
@@ -200,14 +203,14 @@ Base path `/api/v1`. JSON in and out. Errors use `{ error: { code, message, deta
 ### 8.7 Wallet and invoices
 
 - `GET /orgs/:orgId/wallet` (balance, locked, available), `POST /orgs/:orgId/wallet/deposit`, `GET /orgs/:orgId/wallet/transactions`.
-- `GET /orgs/:orgId/invoices?status=`, `GET /invoices/:id`, `GET /invoices/:id/pdf` (redirects to a short-lived signed URL), `POST /invoices/:id/mark-paid`.
-- `GET /creator/earnings` — collaborations with milestones, projected bonus, and invoices.
+- `GET /orgs/:orgId/invoices?status=`, `GET /invoices/:id`, `GET /invoices/:id/pdf` (redirects to a short-lived signed R2 URL), `POST /invoices/:id/mark-paid`.
+- `GET /creator/earnings` — collaborations with milestones, projected bonus, and invoices; `POST /creator/payouts/:invoiceId/withdraw` — initiates creator settlement withdrawal (Phase 8).
 
 ### 8.8 Dashboards, profile, notifications, conversions
 
 - `GET /brand/dashboard` (KPIs and recent alerts), `GET /creator/dashboard`.
 - `GET /creators/me/profile`, `PUT /creators/me/profile`, `POST /creators/me/portfolio/upload-url`.
-- `GET /notifications`, `POST /notifications/read`.
+- `GET /notifications` (latest 20 + unread count), `POST /notifications/:id/read`, `POST /notifications/read-all`.
 - P2: `POST /conversions` (public, authenticated with `conversionKey` and `slug`, dedupes on `orderId`).
 - `GET /health` returns status of Mongo and Redis.
 
@@ -252,8 +255,8 @@ Queues: `verification`, `settlement`, `watchdog`, `media`, `notifications`. Defa
 
 ## 10. Redirect and attribution service
 
-- Route: `GET /r/:slug` on the Express API, outside `/api/v1`, mounted before heavy middleware. The public short link is `SHORT_LINK_BASE_URL/c/:slug`, which maps to the same handler.
-- Behavior: look up `slug → { collaborationId, campaignId, targetUrl }` in Redis (cache on miss from Mongo with a 1-hour TTL), respond with a 302 to `targetUrl` plus UTM parameters (`utm_source=creatorflow`, `utm_medium=influencer`, `utm_campaign={campaignId}`, `utm_content={slug}`), and record the click asynchronously.
+- Route: `GET /r/:slug` on the Express API, outside `/api/v1`, mounted before heavy middleware (with `GET /c/:slug` and `SHORT_LINK_BASE_URL/c/:slug` mapping to the same handler; `frontend/next.config.mjs` proxies both `/r/*` and `/c/*`).
+- Behavior: look up `slug → { collaborationId, campaignId, targetUrl }` in Redis (cache on miss from Mongo with a 1-hour TTL), respond with a 302 to `targetUrl` plus UTM parameters (`utm_source=verve`, `utm_medium=influencer`, `utm_campaign={campaignId}`, `utm_content={slug}`), and record the click asynchronously.
 - Click processing: parse user agent for device type, OS, and browser; read referrer. Compute `visitorHash = sha256(ip + userAgent + dailySalt)`. Mark as bot if the user agent matches known bot or crawler patterns or the same hash exceeds a rate threshold. Unique means `SET NX` on `uniq:{collabId}:{visitorHash}` with a 24-hour TTL succeeds.
 - Counters in Redis: `HINCRBY clicks:{collabId}` for `total`, `unique`, and `bot`. Push the click event to a Redis list that a worker flushes to MongoDB `ClickEvent` in batches. A periodic job syncs `verifiedClicks` (unique and non-bot) to `Collaboration`.
 - Unknown slug: 404 page. Never expose internal errors. Redis failure must not break the redirect (fall back to Mongo lookup and skip counting).
@@ -263,7 +266,7 @@ Queues: `verification`, `settlement`, `watchdog`, `media`, `notifications`. Defa
 
 - Socket.IO server authenticated with the socket token. Each user joins `user:{id}` and each brand member joins `org:{id}`.
 - Events: `notification.created`, `collaboration.updated`, `verification.checked`, `breach.detected`, `draft.processed`.
-- The notification bell in the shared layout shows an unread badge, a dropdown of the latest 20, mark-all-read, and links to the relevant page. Breach, review nudge, draft approved, changes requested, payout unlocked, and slot released all produce notifications. Critical ones also send email.
+- Both shared layouts render an unread-badged notification bell with the latest 20 items, `Mark all read`, and contextual deep links: a retro popover in the Brand top bar and an in-page frosted/blurred dropdown box (`bg-[#FAF6EE]/55 backdrop-blur-xl` with separate compact `clay-card-sm` alert cards) in the Creator top bar. Breach, review nudge, draft approved, changes requested, payout unlocked, and slot released all produce notifications; critical ones also send email.
 
 ## 12. Frontend specification (Summary — Full Spec in [`FRONTEND_PRD.md`](./FRONTEND_PRD.md))
 
@@ -293,13 +296,15 @@ Queues: `verification`, `settlement`, `watchdog`, `media`, `notifications`. Defa
 
 ### 12.4 Creator portal (7 Active Routes + Frosted In-Page Notifications)
 
-- **Shared Chrome (`creator/layout.tsx`)**: Sidebar navigation (`Dashboard`, `Find Campaigns`, `Submission & Tracking`, `Earnings & TDS`, `Media Kit & Profile`) + header notification bell opening an **in-page frosted/blurred dropdown box** (`bg-[#FAF6EE]/55 backdrop-blur-xl`) with separate brief alert `clay-card-sm` cards, `Mark read`, and `Mark all read`. (Deprecated `notifications/creator_notifications.tsx` file removed from routing.)
+- **Shared Chrome (`creator/layout.tsx`)**: Sidebar navigation (`Dashboard`, `Find Campaigns`, `Submission & Tracking`, `Earnings & TDS`, `Media Kit & Profile`) + header notification bell opening an **in-page frosted/blurred dropdown box** (`bg-[#FAF6EE]/55 backdrop-blur-xl`) with separate brief alert `clay-card-sm` cards, `Mark read`, and `Mark all read`. (Unused legacy `notifications/creator_notifications.tsx` remains on disk only until Phase 10 cleanup and is omitted from `CREATOR_PORTAL_PAGES`.)
 - `/creator/dashboard`: Highlights KPI cards, urgent Review alert panel with `@timecode` pins, `Collaborations & Day X/N Audits` (`ALL`, `REVISIONS`, `COUNTDOWN`, `POST LIVE`, `UNLOCKED`) with `Simulate Day 3 Poll`, Payout Schedule & TDS table (`.pdf` download), and Reliability Score card (`98/100`).
 - `/creator/marketplace`: Elongated search bar, payout/deadline dropdowns, 6 visual image niche buttons, and Open Briefs grid featuring **10 seeded market campaigns** plus Brand-published briefs.
 - `/creator/campaigns/[campaignId]`: Brief details, compliance checklist, copyable mentions/hashtags, and the **8-field Creator Specification + Pitch Form** (`Primary Channel`, `Content Angle`, `Turnaround`, `Publish Window`, `Sample Clip`, `Product Logistics`, `Accept Listed / Custom Quote`, Usage & `#ad` checkboxes, Pitch) persisted via `markCampaignApplied()`.
-- `/creator/collaborations` & `/creator/collaborations/[collabId]`: Submission & Tracking Studio with active deal dropdown switcher, 5-step milestone stepper, 30fps preview & timeline pins, `.mp4` draft upload progress, Attribution Tracking Link generator & UTM copier, Live Post URL submission, and Watchdog audit log.
+- `/creator/collaborations` & `/creator/collaborations/[collabId]`: Submission & Tracking Studio with active deal selector (`Select Brand / Campaign` / switcher), 5-step milestone stepper, 30fps preview & timeline pins, `.mp4` draft upload progress, Attribution Tracking Link generator & UTM copier, Live Post URL submission, and Watchdog audit log.
 - `/creator/earnings`: Totals cards (`Escrow Locked`, `Unlocked Ready`, `Paid`), `Withdraw` action, deal milestone cards with capped CPC bonus bars, and Sec 194J table with real `.pdf` downloads (`tdsPdfGenerator.ts`).
 - `/creator/profile`: Reliability breakdown (`98/100`), Media Kit editor (Display Name, Tagline, Bio, Niches), single-item-per-line `TOP CITIES` / `AGE SPLIT` / `GENDER SPLIT` cards, verified handles, masked UPI/Bank payout settings, and Portfolio Highlights.
+
+### 12.5 Video review player
 
 - Custom component around a native HTML5 `<video>` using the preview URL. Custom timeline bar with a scrubber, buffered range, and comment markers positioned by `timestampSec / duration`.
 - Clicking the timeline seeks to that time and opens a comment composer pre-filled with the timestamp (shown as mm:ss.ff). Saving pins a marker. Hovering a marker shows the text.
@@ -310,7 +315,7 @@ Queues: `verification`, `settlement`, `watchdog`, `media`, `notifications`. Defa
 
 ## 13. Integrations
 
-- Cloudflare R2: presigned PUT for uploads and short-lived presigned GET for playback and PDFs. Configure CORS for the web origin. Limits: `MAX_UPLOAD_MB` default 100, MP4 only, keep total storage under 10 GB by deleting raw files after transcoding.
+- Cloudflare R2: presigned PUT for uploads and short-lived presigned GET for playback, campaign covers, and PDFs. Configure CORS for the web origin. Campaign covers accept `.jpeg`/`.jpg`/`.png` up to 5 MB; creator draft videos accept `.mp4` up to `MAX_UPLOAD_MB` (default 100 MB), deleting raw video files after transcoding to keep total storage under 10 GB.
 - YouTube Data API v3: `YOUTUBE_API_KEY`. Cache results for at most 30 seconds to protect quota.
 - Resend: transactional email for invites, breach alerts, nudges, and invoices. Fall back to console logging in local development.
 - Razorpay test mode (P2): deposit checkout only. Label everything as test mode.
@@ -319,7 +324,7 @@ Queues: `verification`, `settlement`, `watchdog`, `media`, `notifications`. Defa
 
 Environment variables (validate at startup with zod and fail fast):
 
-- Core: `NODE_ENV`, `PORT`, `WEB_ORIGIN`, `API_ORIGIN`, `SHORT_LINK_BASE_URL`, `JWT_SECRET`, `MONGODB_URI`, `REDIS_URL`.
+- Core: `NODE_ENV`, `PORT`, `WEB_ORIGIN`, `API_ORIGIN`, `SHORT_LINK_BASE_URL`, `JWT_SECRET`, `MONGODB_URI`, `REDIS_URL`, plus `AUTH_MIDDLEWARE_ENFORCED` (`false` in incremental local dev, `true` in production).
 - Storage: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `MAX_UPLOAD_MB`.
 - Integrations: `YOUTUBE_API_KEY`, `RESEND_API_KEY`, `ENABLE_INSTAGRAM`.
 - Timing: `VERIFY_INTERVAL_MS` (default 86400000), `VERIFY_CONFIRM_DELAY_MS` (default 60000), `WATCHDOG_INTERVAL_MS` (default 21600000).
@@ -337,7 +342,7 @@ Environment variables (validate at startup with zod and fail fast):
 
 ## 16. Testing
 
-- Unit and integration tests (Vitest, supertest, mongodb-memory-server) run in CI on every push, with a Redis service container for BullMQ.
+- Unit and integration tests (Vitest, supertest, standalone local `mongod` or `mongodb-memory-server`) run across workspaces (`pnpm test`) and in CI on every push with a Redis service container for BullMQ. Phases 0–5 currently pass `26` tests across `@verve/shared` and `@verve/api`.
 - State machine: every allowed transition succeeds, every disallowed transition throws, and role checks are enforced.
 - Escrow: lock on accept, insufficient-funds rejection, release with bonus capped and unused amount returned, refund on breach, no negative balances, no double release.
 - Verification worker with a fake clock and mocked provider responses:
@@ -358,10 +363,10 @@ Environment variables (validate at startup with zod and fail fast):
 
 ### 17.1 Seed script (`pnpm seed`)
 
-- Two organizations. One brand Owner (`owner@demo.com`), one Campaign Manager, and one Finance Reviewer, all with password `Demo@1234`.
-- Twenty creators with varied niches, follower counts, engagement rates, and reliability scores. One featured demo creator (`creator@demo.com`).
-- Five campaigns across DRAFT, OPEN, ACTIVE, and COMPLETED, plus collaborations in every status.
-- Generated click events over the past two weeks for the analytics charts, a few invoices in each status, a funded wallet, and a few drafts with comments (use a small sample video).
+- Two organizations (`SkinCare Co.` brand Owner `owner@demo.com` / `arun@skincare.co`, one Campaign Manager, and one Finance Reviewer, all with password `Demo@1234`).
+- Twenty creators with varied niches, follower counts, engagement rates, and reliability scores (`Aarchi Bhabhor` as `creator@demo.com` / `aarchi@creators.in`, `Pooja Sharma`, etc.).
+- Ten market campaigns spanning DRAFT, OPEN, ACTIVE, and COMPLETED, plus active collaborations in every status.
+- Generated click events over the past two weeks (14-day series) for the analytics charts, invoices across every status, a funded wallet, and sample drafts with timestamped comments (using a small sample video).
 
 ### 17.2 Five-minute live demo flow
 
@@ -376,24 +381,26 @@ Provide a Check now button and a Simulate deletion button (demo mode only) so th
 
 ## 18. Deployment (free tier only)
 
-- Frontend: Vercel Hobby. Set `NEXT_PUBLIC_API_URL`, `JWT_SECRET`, and the rewrite target.
-- Backend VM: Oracle Cloud Always Free (Ubuntu, Docker). Docker Compose services: `api`, `worker`, `redis` (AOF persistence), and `caddy` (HTTPS reverse proxy). The Ampere A1 free allowance is about 2 OCPU and 12 GB, which is enough. Capacity is often unavailable, so retry or start with a smaller shape.
+- Frontend (`frontend/`): Vercel Hobby. Set `NEXT_PUBLIC_API_URL`, `JWT_SECRET`, `AUTH_MIDDLEWARE_ENFORCED=true`, and the rewrite target (`next.config.mjs`).
+- Backend VM (`backend/`): Oracle Cloud Always Free (Ubuntu, Docker). Docker Compose services (`backend/docker-compose.yml`): `api`, `worker`, `redis` (AOF persistence), and `caddy` (`backend/Caddyfile` HTTPS reverse proxy). The Ampere A1 free allowance is about 2 OCPU and 12 GB, which is enough. Capacity is often unavailable, so retry or start with a smaller shape.
 - Database: MongoDB Atlas M0 with the VM IP allowed.
 - Files: Cloudflare R2 bucket with CORS for the web origin.
 - Domain: a free subdomain (DuckDNS) works; a cheap custom domain with Cloudflare DNS is preferred for the short-link domain.
 - Fallback if Oracle is unavailable: a single Render free web service running the API with an in-process worker, an UptimeRobot ping every 10 minutes to prevent sleeping, and a small Redis instance. Document it as a degraded option.
 - CI/CD: GitHub Actions runs lint, type-check, and tests, then deploys the API by SSH (`git pull && docker compose up -d --build`). Vercel deploys the frontend from GitHub.
-- Provide a `docker-compose.yml` that also runs the full stack locally with seeded data.
+- Provide `backend/docker-compose.yml` to run the full stack locally alongside seeded data.
 
-## 19. Milestones
+## 19. Milestones and backend build tracker
 
-1. Foundation: monorepo, shared package, Mongo and Redis connections, auth, role middleware, register, login, onboarding, invites.
-2. Campaigns and applications: campaign builder, marketplace, apply, applicant screening, accept and reject with escrow lock, wallet and ledger basics.
-3. Collaboration core: state machine module with tests, presigned uploads, transcoding worker, review player, comments, request changes and approve.
-4. Attribution: tracking link generator, redirect service, Redis counters, click flushing, load test.
-5. Verification and settlement: providers, verification worker, breach handling, settlement, invoice PDF, notifications and Socket.IO.
-6. Dashboards and analytics: brand and creator dashboards, analytics tab, earnings, wallet and invoices pages, watchdog worker.
-7. Hardening and delivery: seed script, demo mode, full test suite, deployment, README with diagrams and benchmark numbers, demo video.
+Execution is decomposed into **11 Backend Phases (`0–10`, `39` tracked steps)** in [`BACKEND_PRD.md`](./BACKEND_PRD.md). Current live status: **`21 / 39` steps complete (`54%`)** — Phases `0–5` are `DONE` and verified; Phases `6–10` remain `NOT_STARTED`.
+
+1. **Foundation & Schemas (Phases 0–2 · `DONE` `11 / 11`)**: `backend/` pnpm workspace, `@verve/shared` package, 10 Mongoose models + indexes, Redis/Mongo bootstrap, `bcryptjs` + JWT cookie auth, Next.js `jose` middleware + rewrites, org creation, invites, and RBAC (`Owner`/`Campaign Manager`/`Finance Reviewer`).
+2. **Wallet, Escrow & Campaigns (Phases 3–4 · `DONE` `7 / 7`)**: Atomic wallet & escrow transactions (`runWithOptionalTransaction`), simulated deposits, invoices & mark-paid, Cloudflare R2 presigned campaign covers (`.jpeg/.jpg/.png`), campaign CRUD/publish/close, marketplace filtering, and campaign analytics/timeseries.
+3. **Applications & Collaboration State Machine (Phase 5 · `DONE` `3 / 3`)**: `collaboration.service.ts` transition engine (`InvalidTransitionError` HTTP `409`), 10-field creator application submission (`appliedByMe` sync), applicant screening filters, public creator profiles, atomic escrow-locking accept, and reject.
+4. **Media Pipeline & Video Review Studio (Phase 6 · `NOT_STARTED` `0 / 4`)**: Presigned `.mp4` uploads, BullMQ `media` FFmpeg 720p transcoding & thumbnail worker, signed playback URLs, timestamped comments, request changes, and approve to post.
+5. **High-Speed Attribution (Phase 7 · `NOT_STARTED` `0 / 3`)**: Idempotent tracking link generator, sub-25ms `GET /r/:slug` + `/c/:slug` redirect with UTM parameters and Redis counters, async `ClickEvent` batch flusher, and load benchmark.
+6. **Live Verification, Settlement, PDFs & Watchdog (Phase 8 · `NOT_STARTED` `0 / 4`)**: `YouTubeProvider`, `DemoProvider`, flagged `InstagramProvider`, BullMQ verification & breach worker, settlement escrow unlock, server-side `pdfkit` Sec 194J invoice PDFs, creator withdrawal, and deadline watchdog worker.
+7. **Notifications, Dashboards, Seed, Wiring & Delivery (Phases 9–10 · `NOT_STARTED` `0 / 7`)**: Socket.IO gateway, Resend emailer, notification APIs, Brand/Creator dashboard & profile endpoints, idempotent `pnpm seed`, full frontend API/Socket.IO wiring (replacing `brandMockData.ts` / `creatorMockData.ts` / `localStorage` and removing `creator_notifications.tsx`), CI test suite, and free-tier deployment.
 
 ## 20. Acceptance checklist
 

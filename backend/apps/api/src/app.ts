@@ -8,8 +8,11 @@ import { createLogger } from "./config/logger";
 import { correlationIdMiddleware } from "./middleware/correlationId";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { createAuthRouter } from "./modules/auth/auth.routes";
+import { createCampaignsRouter } from "./modules/campaigns/campaign.routes";
+import { createCollaborationRouter } from "./modules/collaborations/collaboration.routes";
 import { createInvoiceRouter, createOrgInvoicesRouter } from "./modules/invoices/invoice.routes";
 import { createInviteRouter } from "./modules/invites/invite.routes";
+import { createMarketplaceRouter } from "./modules/marketplace/marketplace.routes";
 import { createOrgRouter } from "./modules/orgs/org.routes";
 import { createOrgWalletRouter } from "./modules/wallet/wallet.routes";
 import { createHealthRouter, type HealthCheckerDeps } from "./routes/health";
@@ -51,7 +54,10 @@ export function createApp({ env, healthDeps }: CreateAppOptions): Express {
   app.use("/api/v1/orgs/:orgId/wallet", createOrgWalletRouter(env));
   app.use("/api/v1/orgs/:orgId/invoices", createOrgInvoicesRouter(env));
   app.use("/api/v1/orgs", createOrgRouter(env));
+  app.use("/api/v1/campaigns", createCampaignsRouter(env));
+  app.use("/api/v1/marketplace", createMarketplaceRouter(env));
   app.use("/api/v1/invoices", createInvoiceRouter(env));
+  app.use("/api/v1", createCollaborationRouter(env));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

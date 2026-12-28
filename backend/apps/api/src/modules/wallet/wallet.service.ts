@@ -54,17 +54,18 @@ interface AtomicWalletMutationParams {
   invoiceId?: Types.ObjectId | null;
   description: string;
   reference: string;
+  session?: ClientSession | null;
 }
 
 /**
  * Shared atomic balance updater + immutable ledger writer.
- * Uses Mongo transactions on replica sets and guarded conditional `$inc` + compensating rollback on standalone nodes.
+ * Uses an active Mongo transaction when provided/supported, or guarded conditional `$inc` + compensating rollback.
  */
 async function executeAtomicWalletMutation(params: AtomicWalletMutationParams): Promise<{
   organization: OrganizationDocument;
   transaction: WalletTransactionDocument;
 }> {
-  return runWithOptionalTransaction(async (session: ClientSession | null) => {
+  const work = async (session: ClientSession | null) => {
     const filter: FilterQuery<OrganizationDocument> = {
       _id: params.orgId,
       ...(params.guardFilter ?? {})
@@ -139,7 +140,12 @@ async function executeAtomicWalletMutation(params: AtomicWalletMutationParams): 
       }
       throw err;
     }
-  });
+  };
+
+  if (params.session !== undefined) {
+    return work(params.session);
+  }
+  return runWithOptionalTransaction(work);
 }
 
 export async function depositFunds(params: {
@@ -169,6 +175,7 @@ export async function lockEscrow(params: {
   invoiceId?: Types.ObjectId | null;
   description?: string;
   reference?: string;
+  session?: ClientSession | null;
 }) {
   assertNonNegativeInt(params.lockPaise, "lockPaise");
   const ref = params.reference ?? `LOCK-${params.collaborationId.toString().slice(-6).toUpperCase()}`;
@@ -184,7 +191,8 @@ export async function lockEscrow(params: {
     collaborationId: params.collaborationId,
     invoiceId: params.invoiceId ?? null,
     description: params.description ?? "Escrow locked upon creator acceptance",
-    reference: ref
+    reference: ref,
+    session: params.session
   });
 }
 
@@ -196,6 +204,7 @@ export async function releaseSettlementEscrow(params: {
   invoiceId: Types.ObjectId;
   description?: string;
   reference?: string;
+  session?: ClientSession | null;
 }) {
   assertNonNegativeInt(params.lockPaise, "lockPaise");
   assertNonNegativeInt(params.totalPayablePaise, "totalPayablePaise");
@@ -224,7 +233,8 @@ export async function releaseSettlementEscrow(params: {
     description:
       params.description ??
       `Escrow released for settlement (${params.totalPayablePaise} paise unlocked; ${excessReturnPaise} paise returned)`,
-    reference: ref
+    reference: ref,
+    session: params.session
   });
 }
 
@@ -235,6 +245,7 @@ export async function refundEscrow(params: {
   invoiceId?: Types.ObjectId | null;
   description?: string;
   reference?: string;
+  session?: ClientSession | null;
 }) {
   assertNonNegativeInt(params.lockPaise, "lockPaise");
   const ref = params.reference ?? `REF-${params.collaborationId.toString().slice(-6).toUpperCase()}`;
@@ -250,7 +261,8 @@ export async function refundEscrow(params: {
     collaborationId: params.collaborationId,
     invoiceId: params.invoiceId ?? null,
     description: params.description ?? "Escrow refunded to available wallet",
-    reference: ref
+    reference: ref,
+    session: params.session
   });
 }
 

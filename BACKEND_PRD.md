@@ -12,11 +12,11 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 > This tracker starts strictly at **0** before backend implementation begins and must be upgraded incrementally as each step passes its automated tests and verification gate.
 
 ### Summary Counters
-- **Overall Progress**: **`36%`** (`[███████░░░░░░░░░░░░░]`)
-- **Steps Completed**: **`14 / 39`**
-- **Phases Completed**: **`4 / 11`** (Phases `0` – `10`)
-- **Current Active Step**: `Phase 3 Complete · Next: Step 4.1 (Cloudflare R2 S3 Client & Cover Upload Presigner)`
-- **Tracker Last Updated**: `2026-12-28 (Phase 3 completed in d:\Verve\backend)`
+- **Overall Progress**: **`54%`** (`[███████████░░░░░░░░░]`)
+- **Steps Completed**: **`21 / 39`**
+- **Phases Completed**: **`6 / 11`** (Phases `0` – `5`)
+- **Current Active Step**: `Phase 5 Complete · Next: Step 6.1 (Draft MP4 Presigner & Upload Completion Endpoint)`
+- **Tracker Last Updated**: `2026-12-28 (Phase 5 completed in d:\Verve\backend)`
 
 ### Phase-by-Phase Progress Table
 
@@ -26,14 +26,14 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | **Phase 1** | Shared Domain Contracts & Mongoose Schemas | `4 / 4` | `100%` | `DONE` |
 | **Phase 2** | Authentication, Sessions, Invites & Team RBAC | `4 / 4` | `100%` | `DONE` |
 | **Phase 3** | Transactional Wallet, Escrow Ledger & Simulated Funding | `3 / 3` | `100%` | `DONE` |
-| **Phase 4** | Campaign Creation, R2 Cover Assets & Marketplace Discovery | `0 / 4` | `0%` | `NOT_STARTED` |
-| **Phase 5** | Creator Applications, Screening & Collaboration State Machine | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 4** | Campaign Creation, R2 Cover Assets & Marketplace Discovery | `4 / 4` | `100%` | `DONE` |
+| **Phase 5** | Creator Applications, Screening & Collaboration State Machine | `3 / 3` | `100%` | `DONE` |
 | **Phase 6** | Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 7** | High-Speed Redirect, Redis Attribution & Click Flushing | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 8** | Live Post Verification, Settlement, PDFs & Deadline Watchdog | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 9** | Real-Time Notifications, Dashboards & Creator Profile APIs | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 10** | Seed Data, Frontend Wiring, Full Test Suite & Deployment | `0 / 4` | `0%` | `NOT_STARTED` |
-| **TOTAL** | **Full Verve Backend** | **`14 / 39`** | **`36%`** | **`IN_PROGRESS`** |
+| **TOTAL** | **Full Verve Backend** | **`21 / 39`** | **`54%`** | **`IN_PROGRESS`** |
 
 ### How to Upgrade This Tracker (Rules)
 1. Work phases and steps **in order (`0.1` → `10.4`)** unless unblocked parallel work inside the same phase is complete.
@@ -133,41 +133,41 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 
 ---
 
-### Phase 4: Campaign Creation, R2 Cover Assets & Marketplace Discovery (`0 / 4` · `0%`)
+### Phase 4: Campaign Creation, R2 Cover Assets & Marketplace Discovery (`4 / 4` · `100%` · `DONE`)
 
-- [ ] **Step 4.1 — Cloudflare R2 S3 Client & Cover Upload Presigner**
+- [x] **Step 4.1 — Cloudflare R2 S3 Client & Cover Upload Presigner** (`DONE` · `2026-12-28`)
   - **Goal**: Replace client DataURL uploads in `/brand/campaigns/new` with R2 storage while preserving preset category image URLs.
-  - **Tasks**: Create `apps/api/src/integrations/r2.ts` (`@aws-sdk/client-s3`, presigned PUT/GET), `POST /api/v1/campaigns/cover-upload-url` validating MIME `image/jpeg | image/png` and `.jpeg/.jpg/.png` filename only (`<= 5 MB`), returning `{ uploadUrl, key, publicUrl }`.
-  - **Verification**: `.gif`/`.webp`/oversized cover requests fail with HTTP `400`.
-- [ ] **Step 4.2 — Brand Campaign CRUD, Publish & Close Endpoints**
+  - **Tasks**: Implemented `backend/apps/api/src/integrations/r2.ts` (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, SigV4 upload/download presigning, `headObject`, `deleteObject`) and `POST /api/v1/campaigns/cover-upload-url` enforcing `.jpeg`/`.jpg`/`.png` `<= 5 MB`.
+  - **Verification**: `phase4.test.ts` verified `.webp`, `.gif`, and `> 5MB` failures (`400`) and SigV4 signed R2 URLs.
+- [x] **Step 4.2 — Brand Campaign CRUD, Publish & Close Endpoints** (`DONE` · `2026-12-28`)
   - **Goal**: Power `/brand/campaigns` and the 4-step `/brand/campaigns/new` wizard (`Draft` & `Publish`).
-  - **Tasks**: Implement `POST /api/v1/campaigns`, `GET /api/v1/campaigns?status=&q=`, `GET /api/v1/campaigns/:id`, `PATCH /api/v1/campaigns/:id` (full edits in `DRAFT`, safe limited edits in `OPEN`), `POST /campaigns/:id/publish` (`DRAFT -> OPEN`), `POST /campaigns/:id/close` (`OPEN -> ACTIVE`).
-  - **Verification**: Creating with `?edit=`, publishing to `OPEN`, and budget/slot commitment math tests pass.
-- [ ] **Step 4.3 — Creator Marketplace Filtering & Brief Endpoint**
+  - **Tasks**: Implemented `modules/campaigns/{campaign.service.ts,campaign.routes.ts}` supporting `POST/GET/PATCH /api/v1/campaigns*`, `DRAFT->OPEN` (`publish`), `OPEN->ACTIVE` (`close`), limited `OPEN` field locks, and `OWNER`/`CAMPAIGN_MANAGER` write isolation.
+  - **Verification**: `phase4.test.ts` verified CRUD, immutable-field `409` on `OPEN` campaigns, `FINANCE_REVIEWER` read-only isolation (`403` write, `200` list), and `conversionKey` hiding.
+- [x] **Step 4.3 — Creator Marketplace Filtering & Brief Endpoint** (`DONE` · `2026-12-28`)
   - **Goal**: Power `/creator/marketplace` (search, niche, compensation, deadline filters) and `/creator/campaigns/[campaignId]`.
-  - **Tasks**: Implement `GET /api/v1/marketplace/campaigns?q=&niche=&compensationType=&deadlineBefore=&page=&limit=` returning slots left, cover image, payout/bonus summary, and whether current creator already applied (`appliedByMe`); implement `GET /api/v1/marketplace/campaigns/:id`.
-  - **Verification**: Search, niche, and payout filters return accurate subsets; draft campaigns remain hidden (`404`).
-- [ ] **Step 4.4 — Brand Campaign Analytics & Timeseries Endpoints**
+  - **Tasks**: Implemented `modules/marketplace/{marketplace.service.ts,marketplace.routes.ts}` serving `GET /api/v1/marketplace/campaigns` (`q`, `niche`, `compensationType`, `deadlineBefore`, pagination, `appliedByMe`, `slotsLeft`) and `GET /marketplace/campaigns/:id`.
+  - **Verification**: `phase4.test.ts` verified niche/search/compensation filters and `404` hiding for `DRAFT` campaigns.
+- [x] **Step 4.4 — Brand Campaign Analytics & Timeseries Endpoints** (`DONE` · `2026-12-28`)
   - **Goal**: Power the `Analytics & ROI` tab in `/brand/campaigns/[campaignId]`.
-  - **Tasks**: Implement `GET /api/v1/campaigns/:id/analytics` (per-creator clicks, conversions, blended CPC, ROI summary) and `GET /api/v1/campaigns/:id/analytics/timeseries?interval=day` aggregating `ClickEvent`.
-  - **Verification**: Aggregations accurately combine unique non-bot clicks and committed escrow figures.
+  - **Tasks**: Implemented `GET /api/v1/campaigns/:id/analytics` (per-creator unique non-bot clicks, conversions, blended CPC, ROI utilization) and `GET /api/v1/campaigns/:id/analytics/timeseries?interval=day`.
+  - **Verification**: `phase4.test.ts` verified click/bot/conversion aggregation accuracy, daily sorted series, and Creator `403` block (all `23` workspace tests passing).
 
 ---
 
-### Phase 5: Creator Applications, Screening & Collaboration State Machine (`0 / 3` · `0%`)
+### Phase 5: Creator Applications, Screening & Collaboration State Machine (`3 / 3` · `100%` · `DONE`)
 
-- [ ] **Step 5.1 — `collaboration.service.ts` State Machine Engine**
+- [x] **Step 5.1 — `collaboration.service.ts` State Machine Engine** (`DONE` · `2026-12-28`)
   - **Goal**: Enforce strict state transitions across the entire lifecycle.
-  - **Tasks**: Implement `transitionCollaboration(collabId, toStatus, actor, meta)` validating `ALLOWED_TRANSITIONS`, appending audit events, saving atomically, and emitting Socket.IO/notification events. Disallowed transitions throw `InvalidTransitionError` (HTTP `409`).
-  - **Verification**: Unit test matrix covering every valid & invalid pair across all 10 `CollaborationStatus` values passes.
-- [ ] **Step 5.2 — Creator Application Submission & Collaboration Listing**
-  - **Goal**: Persist the rich 8-spec Creator application form from `/creator/campaigns/[campaignId]` and list active deals.
-  - **Tasks**: Implement `POST /api/v1/campaigns/:id/apply` validating all specification fields + custom quote (ensuring `status === OPEN`, slots open, unique creator+campaign), plus `GET /api/v1/creator/collaborations` and role-scoped `GET /api/v1/collaborations/:id`.
-  - **Verification**: Duplicate apply returns `409`; counter-quote stored cleanly in paise; full spec visible to brand applicant drawer.
-- [ ] **Step 5.3 — Brand Applicant Screening, Accept (Escrow Lock) & Reject**
+  - **Tasks**: Implemented `InvalidTransitionError` (HTTP `409`), `transitionCollaboration` in `modules/collaborations/collaboration.service.ts` (conditional atomic status update validating `ALLOWED_TRANSITIONS`, `auditTrail` append, notifications), `integrations/realtime.ts` publisher bridge, and session passthrough in `wallet.service.ts`.
+  - **Verification**: `phase5.test.ts` verified every valid & invalid pair across the entire 10×10 `CollaborationStatus` matrix (100 pairs) + realtime events.
+- [x] **Step 5.2 — Creator Application Submission & Collaboration Listing** (`DONE` · `2026-12-28`)
+  - **Goal**: Persist the rich 10-spec Creator application form from `/creator/campaigns/[campaignId]` and list active deals.
+  - **Tasks**: Implemented `POST /api/v1/campaigns/:id/apply` (`ApplyCampaignSchema` 10-spec payload + `OPEN`/deadline/slot/duplicate guards + `applicantCount`), `GET /api/v1/creator/collaborations`, and role-scoped `GET /api/v1/collaborations/:id` (`collaboration.routes.ts`).
+  - **Verification**: `phase5.test.ts` verified duplicate `409`, `COUNTER_QUOTE` paise persistence, `appliedByMe` sync, `403` isolation, and brand/creator projection boundaries.
+- [x] **Step 5.3 — Brand Applicant Screening, Accept (Escrow Lock) & Reject** (`DONE` · `2026-12-28`)
   - **Goal**: Power the Applicants tab, Slide-Over Media Kit Drawer, and Collaborations tab on `/brand/campaigns/[campaignId]`.
-  - **Tasks**: Implement `GET /api/v1/campaigns/:id/applicants` (filtering `followerTier`, `status`, `minReliability`, `sort`), `GET /api/v1/creators/:id/public-profile`, `POST /api/v1/collaborations/:id/accept` (locks `payoutPerCreator + maxBonusPerCreator`, creates `LOCKED` `Invoice`, sets `acceptedAt` & `draftDueAt`, rejects if slots full or wallet insufficient), and `POST /api/v1/collaborations/:id/reject`.
-  - **Verification**: Insufficient wallet returns `400`; slots increment atomically; concurrent accepts cannot oversell campaign slots.
+  - **Tasks**: Implemented `GET /api/v1/campaigns/:id/applicants` (`niche`, `followerTier`, `minEngagement`, `minReliability`, `status`, `sort`), `GET /api/v1/campaigns/:id/collaborations`, `GET /api/v1/creators/:id/public-profile`, `POST /api/v1/collaborations/:id/accept` (atomic campaign slot/budget `$expr` claim, `lockEscrow` integration + standalone rollback compensation, `LOCKED` invoice, `accepted` notification), and `POST /api/v1/collaborations/:id/reject` (`RejectCollaborationSchema`).
+  - **Verification**: `phase5.test.ts` verified `FINANCE_REVIEWER`/`CREATOR` `403` blocks, `INSUFFICIENT_FUNDS` `400` rollback, public profile payout masking, and concurrent 1-slot accept race safety (`26` total workspace tests passing).
 
 ---
 

@@ -1,11 +1,11 @@
 # Verve Backend
 
-Phases 0–3 workspace inside `d:\Verve\backend` matching [`BACKEND_PRD.md`](../BACKEND_PRD.md).
+Phases 0–4 workspace inside `d:\Verve\backend` matching [`BACKEND_PRD.md`](../BACKEND_PRD.md).
 
 ## Workspace Layout
 
 - `packages/shared` — Domain enums, `ALLOWED_TRANSITIONS` collaboration state machine, integer paise & Sec 194J math helpers, and Zod schemas.
-- `apps/api` — Express API (`src/server.ts`), BullMQ worker bootstrap (`src/worker.ts`), strict Zod config (`src/config/env.ts`), MongoDB & Redis connections (`src/db/*`), 10 Mongoose schemas & indexes (`src/models/*`), Auth (`src/modules/auth`), Invites (`src/modules/invites`), Orgs (`src/modules/orgs`), Atomic Escrow Wallet (`src/modules/wallet`), Invoices (`src/modules/invoices`), rate limiters, and `/health`.
+- `apps/api` — Express API (`src/server.ts`), BullMQ worker bootstrap (`src/worker.ts`), strict Zod config (`src/config/env.ts`), MongoDB & Redis connections (`src/db/*`), 10 Mongoose schemas & indexes (`src/models/*`), Cloudflare R2 S3 presigner (`src/integrations/r2.ts`), Auth (`src/modules/auth`), Invites (`src/modules/invites`), Orgs (`src/modules/orgs`), Atomic Escrow Wallet (`src/modules/wallet`), Invoices (`src/modules/invoices`), Campaigns & Analytics (`src/modules/campaigns`), Creator Marketplace (`src/modules/marketplace`), rate limiters, and `/health`.
 - `docker-compose.yml` & `Caddyfile` — Local Redis (AOF enabled), MongoDB 7, and reverse proxy configuration.
 
 ## Commands

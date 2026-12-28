@@ -254,3 +254,13 @@ export const ApplicantFilterQuerySchema = z.object({
   status: z.enum(COLLABORATION_STATUSES).optional(),
   sort: z.enum(["newest", "reliability", "followers"]).optional()
 });
+
+export const ListCollaborationsQuerySchema = z.object({
+  status: z.enum(COLLABORATION_STATUSES).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20)
+});
+
+export const RejectCollaborationSchema = z.object({
+  reason: z.string().trim().min(2).max(500).optional()
+});
