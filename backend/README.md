@@ -1,11 +1,11 @@
 # Verve Backend
 
-Phase 0 monorepo workspace inside `d:\Verve\backend` matching [`BACKEND_PRD.md`](../BACKEND_PRD.md).
+Phase 0 & Phase 1 workspace inside `d:\Verve\backend` matching [`BACKEND_PRD.md`](../BACKEND_PRD.md).
 
 ## Workspace Layout
 
-- `packages/shared` — Shared types & Zod envelopes (expanded in Phase 1).
-- `apps/api` — Express API (`src/server.ts`), BullMQ worker bootstrap (`src/worker.ts`), strict Zod config (`src/config/env.ts`), MongoDB & Redis connections (`src/db/*`), and `/health`.
+- `packages/shared` — Domain enums, `ALLOWED_TRANSITIONS` collaboration state machine, integer paise & Sec 194J math helpers, and Zod schemas.
+- `apps/api` — Express API (`src/server.ts`), BullMQ worker bootstrap (`src/worker.ts`), strict Zod config (`src/config/env.ts`), MongoDB & Redis connections (`src/db/*`), 10 Mongoose schemas & indexes (`src/models/*`), and `/health`.
 - `docker-compose.yml` & `Caddyfile` — Local Redis (AOF enabled), MongoDB 7, and reverse proxy configuration.
 
 ## Commands

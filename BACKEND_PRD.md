@@ -12,18 +12,18 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 > This tracker starts strictly at **0** before backend implementation begins and must be upgraded incrementally as each step passes its automated tests and verification gate.
 
 ### Summary Counters
-- **Overall Progress**: **`8%`** (`[██░░░░░░░░░░░░░░░░░░]`)
-- **Steps Completed**: **`3 / 39`**
-- **Phases Completed**: **`1 / 11`** (Phases `0` – `10`)
-- **Current Active Step**: `Phase 0 Complete · Next: Step 1.1 (packages/shared Enums & Schemas)`
-- **Tracker Last Updated**: `2026-12-28 (Phase 0 completed in d:\Verve\backend)`
+- **Overall Progress**: **`18%`** (`[████░░░░░░░░░░░░░░░░]`)
+- **Steps Completed**: **`7 / 39`**
+- **Phases Completed**: **`2 / 11`** (Phases `0` – `10`)
+- **Current Active Step**: `Phase 1 Complete · Next: Step 2.1 (Auth Register, Login, Logout, Me & Socket Token)`
+- **Tracker Last Updated**: `2026-12-28 (Phase 1 completed in d:\Verve\backend)`
 
 ### Phase-by-Phase Progress Table
 
 | Phase | Phase Name | Completed Steps | Progress % | Status |
 | :--- | :--- | :---: | :---: | :--- |
 | **Phase 0** | Monorepo Workspace & Infrastructure Bootstrapping | `3 / 3` | `100%` | `DONE` |
-| **Phase 1** | Shared Domain Contracts & Mongoose Schemas | `0 / 4` | `0%` | `NOT_STARTED` |
+| **Phase 1** | Shared Domain Contracts & Mongoose Schemas | `4 / 4` | `100%` | `DONE` |
 | **Phase 2** | Authentication, Sessions, Invites & Team RBAC | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 3** | Transactional Wallet, Escrow Ledger & Simulated Funding | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 4** | Campaign Creation, R2 Cover Assets & Marketplace Discovery | `0 / 4` | `0%` | `NOT_STARTED` |
@@ -33,7 +33,7 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | **Phase 8** | Live Post Verification, Settlement, PDFs & Deadline Watchdog | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 9** | Real-Time Notifications, Dashboards & Creator Profile APIs | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 10** | Seed Data, Frontend Wiring, Full Test Suite & Deployment | `0 / 4` | `0%` | `NOT_STARTED` |
-| **TOTAL** | **Full Verve Backend** | **`3 / 39`** | **`8%`** | **`IN_PROGRESS`** |
+| **TOTAL** | **Full Verve Backend** | **`7 / 39`** | **`18%`** | **`IN_PROGRESS`** |
 
 ### How to Upgrade This Tracker (Rules)
 1. Work phases and steps **in order (`0.1` → `10.4`)** unless unblocked parallel work inside the same phase is complete.
@@ -74,24 +74,24 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 
 ---
 
-### Phase 1: Shared Domain Contracts & Mongoose Schemas (`0 / 4` · `0%`)
+### Phase 1: Shared Domain Contracts & Mongoose Schemas (`4 / 4` · `100%` · `DONE`)
 
-- [ ] **Step 1.1 — `packages/shared` Enums, Transitions & Zod Schemas**
+- [x] **Step 1.1 — `packages/shared` Enums, Transitions & Zod Schemas** (`DONE` · `2026-12-28`)
   - **Goal**: Export single-source TypeScript types, enums, and Zod schemas shared by `apps/api` and `frontend/`.
-  - **Tasks**: Define enums (`AccountType`, `OrgRole`, `CampaignStatus`, `CompensationType`, `DeliverableType`, `FollowerTier`, `CollaborationStatus`, `InvoiceStatus`, `WalletTxType`), `ALLOWED_TRANSITIONS` map, and request schemas including `RegisterBrandSchema`, `RegisterCreatorSchema`, `CreateCampaignSchema`, and `ApplyCampaignSchema` (including `pitch`, `selectedPlatform`, `contentFormat`, `proposedTurnaroundDays`, `publishWindow`, `featuredClipId`, `shippingPreference`, `ratePreference`, `counterQuotePaise`, `usageRightsAccepted`, `complianceConfirmed`).
-  - **Verification**: Unit tests pass for schema edge cases and `ALLOWED_TRANSITIONS` completeness.
-- [ ] **Step 1.2 — User, CreatorProfile, Organization & Invite Schemas**
+  - **Tasks**: Implemented `backend/packages/shared/src/{enums.ts,transitions.ts,currency.ts,schemas.ts,index.ts}` covering all domain enums, `ALLOWED_TRANSITIONS`, integer paise & TDS math, `CreateCampaignSchema`, `ApplyCampaignSchema` (all 10 creator specs), and query/mutation schemas.
+  - **Verification**: `domain.test.ts` (4 tests) + `smoke.test.ts` (1 test) passed.
+- [x] **Step 1.2 — User, CreatorProfile, Organization & Invite Schemas** (`DONE` · `2026-12-28`)
   - **Goal**: Persist multi-tenant accounts and creator media kits matching `/creator/profile` and `/invite/[token]`.
-  - **Tasks**: Implement Mongoose models with indexes: `User` (`email` unique lowercase), `CreatorProfile` (`displayName`, `tagline`, `bio`, `niches[]`, `handles[]`, `audience` `{ topCities[], ageSplit[], genderSplit[] }`, `portfolio[]`, `reliabilityScore`, `stats`, `payoutDetails`), `Organization` (`slug` unique, `walletBalance`, `lockedBalance`, `members[]`), `Invite` (`tokenHash`, `expiresAt`, `acceptedAt`).
-  - **Verification**: Unique index conflict & payout-mask serialization tests pass on `mongodb-memory-server`.
-- [ ] **Step 1.3 — Campaign, Collaboration & Invoice Schemas**
+  - **Tasks**: Implemented `User.model.ts` (lowercase unique email, `toJSON` password strip & UPI masking, single-line audience demographic arrays), `Organization.model.ts` (unique slug & integer balances), and `Invite.model.ts` (unique `tokenHash`).
+  - **Verification**: Live MongoDB 8.0.13 index & serialization assertions in `models.test.ts` passed.
+- [x] **Step 1.3 — Campaign, Collaboration & Invoice Schemas** (`DONE` · `2026-12-28`)
   - **Goal**: Persist campaign briefs (`coverImage`, `code`), 10-stage collaborations, and statutory Sec 194J invoices.
-  - **Tasks**: Implement `Campaign`, `Collaboration` (storing applicant specs, `drafts[]`, `comments[]`, `trackingSlug` unique sparse, `verificationLogs[]`, `breach`), and `Invoice` (`CF-YYYY-XXXX` numbering, `baseAmount`, `clickBonusAmount`, `totalAmount`, `tdsRate`, `tdsAmount`, `netAmount`, `pdfKey`, `auditLog[]`) + compound indexes `(campaignId, creatorId)`, `(orgId, status)`, `nextCheckAt`.
-  - **Verification**: Duplicate `(campaignId, creatorId)` application rejected cleanly at schema level.
-- [ ] **Step 1.4 — WalletTransaction, ClickEvent, Notification & ConversionEvent Schemas**
+  - **Tasks**: Implemented `Campaign.model.ts`, `Collaboration.model.ts` (storing 10 creator specs, `drafts[]`, `comments[]`, partial-unique `trackingSlug`, `verificationLogs[]`, `breach`, `auditTrail[]`, unique `(campaignId, creatorId)`), and `Invoice.model.ts`.
+  - **Verification**: Duplicate `(campaignId, creatorId)`, invoice uniqueness, and partial `trackingSlug` assertions in `models.test.ts` passed.
+- [x] **Step 1.4 — WalletTransaction, ClickEvent, Notification & ConversionEvent Schemas** (`DONE` · `2026-12-28`)
   - **Goal**: Persist financial audit trails, click analytics, notifications, and optional P2 order conversions.
-  - **Tasks**: Implement `WalletTransaction`, `ClickEvent` (with 90-day TTL index on `ts`), `Notification` (`userId`, `type` `revision | verify | payout | accepted | breach | draft | settle`, `title`, `body`, `actionLabel`, `link`, `readAt`), and `ConversionEvent`.
-  - **Verification**: TTL index creation verified in test run.
+  - **Tasks**: Implemented `WalletTransaction.model.ts`, `ClickEvent.model.ts` (90-day TTL index `7,776,000s` on `ts`), `Notification.model.ts`, `ConversionEvent.model.ts`, and `models/index.ts` (`syncAllModelIndexes`).
+  - **Verification**: Collection TTL index & conversion deduplication assertions verified in `models.test.ts` (all 16 workspace tests passing).
 
 ---
 
