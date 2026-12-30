@@ -5,9 +5,18 @@ import helmet from "helmet";
 import pinoHttp from "pino-http";
 import type { AppEnv } from "./config/env";
 import { createLogger } from "./config/logger";
+import { getRedis } from "./db/redis";
 import { createR2Service, type R2Service } from "./integrations/r2";
 import { correlationIdMiddleware } from "./middleware/correlationId";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
+import {
+  createRedirectRouter,
+  createTrackingLinkRouter
+} from "./modules/attribution/attribution.routes";
+import {
+  createRedisAttributionStore,
+  type AttributionCacheStore
+} from "./modules/attribution/attribution.store";
 import { createAuthRouter } from "./modules/auth/auth.routes";
 import { createCampaignsRouter } from "./modules/campaigns/campaign.routes";
 import { createCollaborationRouter } from "./modules/collaborations/collaboration.routes";
@@ -25,16 +34,37 @@ export interface CreateAppOptions {
   healthDeps?: HealthCheckerDeps;
   r2Service?: R2Service;
   mediaQueue?: MediaQueueDispatcher;
+  attributionStore?: AttributionCacheStore;
+  redirectRateThresholdPerMin?: number;
 }
 
 /** Configures the Express application with security, CORS, structured logging, and routes. */
-export function createApp({ env, healthDeps, r2Service, mediaQueue }: CreateAppOptions): Express {
+export function createApp({
+  env,
+  healthDeps,
+  r2Service,
+  mediaQueue,
+  attributionStore,
+  redirectRateThresholdPerMin
+}: CreateAppOptions): Express {
   const app = express();
   const httpLogger = createLogger(env.NODE_ENV);
   const resolvedR2 = r2Service ?? createR2Service(env);
   const resolvedMediaQueue = mediaQueue ?? createBullMediaQueue(env.REDIS_URL);
+  const resolvedAttributionStore =
+    attributionStore ?? createRedisAttributionStore(getRedis);
 
   app.disable("x-powered-by");
+
+  // Mount public redirects BEFORE heavy middleware for sub-25ms cached redirect latency
+  app.use(
+    createRedirectRouter({
+      store: resolvedAttributionStore,
+      rateThresholdPerMin: redirectRateThresholdPerMin,
+      deferClickRecording: env.NODE_ENV !== "test"
+    })
+  );
+
   app.use(helmet());
   app.use(
     cors({
@@ -65,6 +95,7 @@ export function createApp({ env, healthDeps, r2Service, mediaQueue }: CreateAppO
   app.use("/api/v1/marketplace", createMarketplaceRouter(env));
   app.use("/api/v1/invoices", createInvoiceRouter(env));
   app.use("/api/v1", createDraftRouter({ env, r2: resolvedR2, mediaQueue: resolvedMediaQueue }));
+  app.use("/api/v1", createTrackingLinkRouter({ env, store: resolvedAttributionStore }));
   app.use("/api/v1", createCollaborationRouter(env));
 
   app.use(notFoundHandler);

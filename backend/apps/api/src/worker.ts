@@ -1,8 +1,10 @@
 import { loadEnv } from "./config/env";
 import { logger } from "./config/logger";
 import { connectMongo, disconnectMongo } from "./db/mongo";
-import { connectRedis, disconnectRedis } from "./db/redis";
+import { connectRedis, disconnectRedis, getRedis } from "./db/redis";
 import { createR2Service } from "./integrations/r2";
+import { createRedisAttributionStore } from "./modules/attribution/attribution.store";
+import { startClickFlusherWorker } from "./workers/clickFlusher.worker";
 import { startMediaWorker } from "./workers/media.worker";
 
 async function startWorkers(): Promise<void> {
@@ -12,7 +14,9 @@ async function startWorkers(): Promise<void> {
   await connectRedis(env.REDIS_URL);
 
   const r2 = createR2Service(env);
+  const attributionStore = createRedisAttributionStore(getRedis);
   const mediaWorkerHandle = startMediaWorker({ env, r2 });
+  const clickFlusherHandle = startClickFlusherWorker({ env, store: attributionStore });
 
   logger.info(
     {
@@ -20,7 +24,7 @@ async function startWorkers(): Promise<void> {
       watchdogIntervalMs: env.WATCHDOG_INTERVAL_MS,
       demoMode: env.DEMO_MODE
     },
-    "Verve worker process booted (BullMQ media worker active)"
+    "Verve worker process booted (BullMQ media & click-flusher workers active)"
   );
 
   let shuttingDown = false;
@@ -29,6 +33,7 @@ async function startWorkers(): Promise<void> {
     shuttingDown = true;
     logger.info({ signal }, "Shutting down Verve worker process gracefully");
 
+    await clickFlusherHandle.close();
     await mediaWorkerHandle.close();
     await disconnectRedis();
     await disconnectMongo();

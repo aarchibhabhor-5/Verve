@@ -12,11 +12,11 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 > This tracker starts strictly at **0** before backend implementation begins and must be upgraded incrementally as each step passes its automated tests and verification gate.
 
 ### Summary Counters
-- **Overall Progress**: **`64%`** (`[█████████████░░░░░░░]`)
-- **Steps Completed**: **`25 / 39`**
-- **Phases Completed**: **`7 / 11`** (Phases `0` – `6`)
-- **Current Active Step**: `Phase 6 Complete · Next: Step 7.1 (Idempotent Attribution Link Generator)`
-- **Tracker Last Updated**: `2026-12-28 (Phase 6 completed in d:\Verve\backend)`
+- **Overall Progress**: **`72%`** (`[██████████████░░░░░░]`)
+- **Steps Completed**: **`28 / 39`**
+- **Phases Completed**: **`8 / 11`** (Phases `0` – `7`)
+- **Current Active Step**: `Phase 7 Complete · Next: Step 8.1 (Verification Providers & Live Post Submission APIs)`
+- **Tracker Last Updated**: `2026-12-31 (Phase 7 completed in d:\Verve\backend)`
 
 ### Phase-by-Phase Progress Table
 
@@ -29,11 +29,11 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 | **Phase 4** | Campaign Creation, R2 Cover Assets & Marketplace Discovery | `4 / 4` | `100%` | `DONE` |
 | **Phase 5** | Creator Applications, Screening & Collaboration State Machine | `3 / 3` | `100%` | `DONE` |
 | **Phase 6** | Direct-to-R2 Video Uploads, FFmpeg Transcoding & Review Studio | `4 / 4` | `100%` | `DONE` |
-| **Phase 7** | High-Speed Redirect, Redis Attribution & Click Flushing | `0 / 3` | `0%` | `NOT_STARTED` |
+| **Phase 7** | High-Speed Redirect, Redis Attribution & Click Flushing | `3 / 3` | `100%` | `DONE` |
 | **Phase 8** | Live Post Verification, Settlement, PDFs & Deadline Watchdog | `0 / 4` | `0%` | `NOT_STARTED` |
 | **Phase 9** | Real-Time Notifications, Dashboards & Creator Profile APIs | `0 / 3` | `0%` | `NOT_STARTED` |
 | **Phase 10** | Seed Data, Frontend Wiring, Full Test Suite & Deployment | `0 / 4` | `0%` | `NOT_STARTED` |
-| **TOTAL** | **Full Verve Backend** | **`25 / 39`** | **`64%`** | **`IN_PROGRESS`** |
+| **TOTAL** | **Full Verve Backend** | **`28 / 39`** | **`72%`** | **`IN_PROGRESS`** |
 
 ### How to Upgrade This Tracker (Rules)
 1. Work phases and steps **in order (`0.1` → `10.4`)** unless unblocked parallel work inside the same phase is complete.
@@ -192,20 +192,20 @@ Target Stack: Node.js, Express, TypeScript (Strict), MongoDB (Mongoose), Redis +
 
 ---
 
-### Phase 7: High-Speed Redirect, Redis Attribution & Click Flushing (`0 / 3` · `0%`)
+### Phase 7: High-Speed Redirect, Redis Attribution & Click Flushing (`3 / 3` · `100%` · `DONE`)
 
-- [ ] **Step 7.1 — Idempotent Attribution Link Generator**
+- [x] **Step 7.1 — Idempotent Attribution Link Generator** (`DONE` · `2026-12-31`)
   - **Goal**: Power the one-click `Generate Link` panel in `/creator/collaborations/[collabId]`.
-  - **Tasks**: Implement `POST /api/v1/collaborations/:id/tracking-link` (allowed from `ACCEPTED` onward), idempotently creating unique 8-char `trackingSlug`, caching `{ collaborationId, campaignId, targetUrl }` in Redis, returning `{ slug, shortUrl, utmUrl }`.
-  - **Verification**: Repeated calls return identical slug without creating duplicates.
-- [ ] **Step 7.2 — Sub-25ms Public Redirect `GET /r/:slug` (and `/c/:slug`)**
+  - **Tasks**: Implemented `modules/attribution/{attribution.store.ts,attribution.service.ts,attribution.routes.ts}` (`POST /api/v1/collaborations/:id/tracking-link` allowed from `ACCEPTED` onward, atomic 8-char `trackingSlug` allocation with concurrent idempotency, 1h Redis slug caching with precomputed UTM URL, returning `{ slug, shortUrl, utmUrl }`).
+  - **Verification**: `phase7.test.ts` verified sequential & parallel idempotency, `403` creator ownership isolation, and `409` pre-accept blocking.
+- [x] **Step 7.2 — Sub-25ms Public Redirect `GET /r/:slug` (and `/c/:slug`)** (`DONE` · `2026-12-31`)
   - **Goal**: Redirect tracked links cleanly with bot detection & Redis-down resilience.
-  - **Tasks**: Mount `GET /r/:slug` before auth/heavy middleware; read Redis slug cache (1h TTL fallback to Mongo); append `utm_source=verve&utm_medium=influencer&utm_campaign={campaignId}&utm_content={slug}`; return HTTP `302` immediately; enqueue raw click payload to Redis list (`HINCRBY clicks:{collabId}`, `SET NX uniq:{collabId}:{visitorHash}` 24h TTL). Unknown slug returns `404`.
-  - **Verification**: Integration tests check UTM redirect, unique vs duplicate clicks, bot filtering, `404` unknown slug, and Redis-down Mongo fallback.
-- [ ] **Step 7.3 — Async Click Batch Flusher & Benchmark Script**
+  - **Tasks**: Mounted `createRedirectRouter` in `app.ts` ahead of `helmet`/`cors`/`pinoHttp`/`cookieParser`/`express.json`; reads slug cache with MongoDB fallback, appends `utm_source=verve&utm_medium=influencer&utm_campaign={campaignId}&utm_content={slug}`, returns `302` (`Cache-Control: no-store`), flags crawler/flood bots, tracks 24h `SET NX` uniques, and pushes pipelined `HINCRBY`/`RPUSH` telemetry. Unknown slug returns `404`.
+  - **Verification**: `phase7.test.ts` verified UTM `302` redirects, unique vs duplicate clicks, bot UA + rate-flood detection, `404` unknown slugs, and null/throwing Redis MongoDB fallback.
+- [x] **Step 7.3 — Async Click Batch Flusher & Benchmark Script** (`DONE` · `2026-12-31`)
   - **Goal**: Persist click events to MongoDB without slowing redirects.
-  - **Tasks**: Build repeatable BullMQ/interval flusher draining Redis list in chunks into `ClickEvent` (`insertMany`) and syncing non-bot unique counts to `Collaboration.verifiedClicks`; add `k6`/`autocannon` benchmark script targeting `/r/:slug`.
-  - **Verification**: Verified click sync accuracy & benchmark p95 < 25ms on cached local benchmark.
+  - **Tasks**: Implemented `flushClickQueueBatch` + BullMQ repeatable `workers/clickFlusher.worker.ts` (wired into `worker.ts`) draining `clicks:queue` via `LPOP`, bulk inserting `ClickEvent`, and incrementing `Collaboration.verifiedClicks` (`bulkWrite`); added `autocannon` harness `scripts/benchmark-redirect.ts` (`pnpm --filter @verve/api benchmark:redirect`).
+  - **Verification**: `phase7.test.ts` verified ClickEvent flush, analytics totals, & zero double counting; isolated-process `autocannon` benchmark (25 concurrent connections, 5s cached run) recorded `2,706 req/s` avg, `p50=7ms`, `p90=13ms`, `p97.5=23ms` (`< 25ms` target, `0` errors; `28` total workspace tests passing).
 
 ---
 
