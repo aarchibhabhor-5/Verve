@@ -3,7 +3,7 @@
 Version 1.2 · December 2026 · Master Specification (`FRONTEND_PRD.md` + `BACKEND_PRD.md`)
 
 > [!NOTE]
-> The Frontend specification matching the implemented Next.js 14.2.18 UI lives in [`FRONTEND_PRD.md`](./FRONTEND_PRD.md), and the step-by-step Backend build plan + live tracker (**Phases 0–7 complete · `28 / 39` steps · `72%`**) live in [`BACKEND_PRD.md`](./BACKEND_PRD.md).
+> The Frontend specification matching the implemented Next.js 14.2.18 UI lives in [`FRONTEND_PRD.md`](./FRONTEND_PRD.md), and the step-by-step Backend build plan + live tracker (**Phases 0–10 complete · `39 / 39` steps · `100%`**) live in [`BACKEND_PRD.md`](./BACKEND_PRD.md).
 
 ## 1. How to use this document
 
@@ -342,7 +342,7 @@ Environment variables (validate at startup with zod and fail fast):
 
 ## 16. Testing
 
-- Unit and integration tests (Vitest, supertest, standalone local `mongod` or `mongodb-memory-server`) run across workspaces (`pnpm test`) and in CI on every push with a Redis service container for BullMQ. Phases 0–7 currently pass `28` tests across `@verve/shared` and `@verve/api`.
+- Unit and integration tests (Vitest, supertest, standalone local `mongod` or `mongodb-memory-server`) run across workspaces (`pnpm test`) and in CI on every push with a Redis service container for BullMQ. Phases 0–8 currently pass `32` tests across `@verve/shared` and `@verve/api`.
 - State machine: every allowed transition succeeds, every disallowed transition throws, and role checks are enforced.
 - Escrow: lock on accept, insufficient-funds rejection, release with bonus capped and unused amount returned, refund on breach, no negative balances, no double release.
 - Verification worker with a fake clock and mocked provider responses:
@@ -392,15 +392,15 @@ Provide a Check now button and a Simulate deletion button (demo mode only) so th
 
 ## 19. Milestones and backend build tracker
 
-Execution is decomposed into **11 Backend Phases (`0–10`, `39` tracked steps)** in [`BACKEND_PRD.md`](./BACKEND_PRD.md). Current live status: **`28 / 39` steps complete (`72%`)** — Phases `0–7` are `DONE` and verified; Phases `8–10` remain `NOT_STARTED`.
+Execution is decomposed into **11 Backend Phases (`0–10`, `39` tracked steps)** in [`BACKEND_PRD.md`](./BACKEND_PRD.md). Current live status: **`39 / 39` steps complete (`100%`)** — all Phases `0–10` are `DONE` and verified.
 
 1. **Foundation & Schemas (Phases 0–2 · `DONE` `11 / 11`)**: `backend/` pnpm workspace, `@verve/shared` package, 10 Mongoose models + indexes, Redis/Mongo bootstrap, `bcryptjs` + JWT cookie auth, Next.js `jose` middleware + rewrites, org creation, invites, and RBAC (`Owner`/`Campaign Manager`/`Finance Reviewer`).
 2. **Wallet, Escrow & Campaigns (Phases 3–4 · `DONE` `7 / 7`)**: Atomic wallet & escrow transactions (`runWithOptionalTransaction`), simulated deposits, invoices & mark-paid, Cloudflare R2 presigned campaign covers (`.jpeg/.jpg/.png`), campaign CRUD/publish/close, marketplace filtering, and campaign analytics/timeseries.
 3. **Applications & Collaboration State Machine (Phase 5 · `DONE` `3 / 3`)**: `collaboration.service.ts` transition engine (`InvalidTransitionError` HTTP `409`), 10-field creator application submission (`appliedByMe` sync), applicant screening filters, public creator profiles, atomic escrow-locking accept, and reject.
 4. **Media Pipeline & Video Review Studio (Phase 6 · `DONE` `4 / 4`)**: Presigned `.mp4` uploads, BullMQ `media` FFmpeg 720p `+faststart` transcoding & thumbnail worker (`ffmpeg-static`/`ffprobe-static`), signed playback URLs, timestamped comments, request changes, and approve to post.
 5. **High-Speed Attribution (Phase 7 · `DONE` `3 / 3`)**: Idempotent 8-char tracking link generator, sub-25ms `GET /r/:slug` + `/c/:slug` redirect mounted before heavy middleware (with UTM parameters, bot filtering, 24h unique tracking, and MongoDB fallback), BullMQ `click-flusher` syncing `ClickEvent` & `verifiedClicks`, and `autocannon` benchmark (`2,706 req/s` avg, `p97.5=23ms`).
-6. **Live Verification, Settlement, PDFs & Watchdog (Phase 8 · `NOT_STARTED` `0 / 4`)**: `YouTubeProvider`, `DemoProvider`, flagged `InstagramProvider`, BullMQ verification & breach worker, settlement escrow unlock, server-side `pdfkit` Sec 194J invoice PDFs, creator withdrawal, and deadline watchdog worker.
-7. **Notifications, Dashboards, Seed, Wiring & Delivery (Phases 9–10 · `NOT_STARTED` `0 / 7`)**: Socket.IO gateway, Resend emailer, notification APIs, Brand/Creator dashboard & profile endpoints, idempotent `pnpm seed`, full frontend API/Socket.IO wiring (replacing `brandMockData.ts` / `creatorMockData.ts` / `localStorage` and removing `creator_notifications.tsx`), CI test suite, and free-tier deployment.
+6. **Live Verification, Settlement, PDFs & Watchdog (Phase 8 · `DONE` `4 / 4`)**: `YouTubeProvider` (Shorts + 30s cache), `DemoProvider`, flagged `InstagramProvider`, BullMQ verification & 60s confirm breach worker (`verify-now`, `resolve-breach`, `DEMO_MODE`), transactional settlement unlock with capped click bonus & Sec 194J TDS, server-side `pdfkit` `%PDF-1.4` R2 archiving, signed `/invoices/:id/pdf` redirect (`?download=1` direct PDF stream), creator withdrawal, and deadline watchdog worker (`48h` reminder, `72h` overdue slot release, `72h` brand nudge).
+7. **Notifications, Dashboards, Seed, Wiring & Delivery (Phases 9–10 · `DONE` `7 / 7`)**: Socket.IO gateway (`integrations/socket.ts`), Resend transactional emails, notification APIs, Brand/Creator dashboard & profile APIs + P2 `/conversions`, idempotent `pnpm seed` (2 orgs, 20 creators, 10 campaigns), full frontend `apiClient.ts` + `socketClient.ts` integration (legacy `creator_notifications.tsx` removed), `phase9.test.ts` + `phase10.test.ts` E2E Vitest suites (`35 / 35` workspace tests), CI/CD workflows (`.github/workflows/{ci.yml, deploy.yml}`), `Dockerfile` + Compose stack, `README.md`, and `DECISIONS.md`.
 
 ## 20. Acceptance checklist
 

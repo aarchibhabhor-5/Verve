@@ -1,15 +1,61 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
+import { apiGet, apiPost, ApiError, downloadInvoicePdf } from "@/lib/apiClient";
+import { subscribeRealtime } from "@/lib/socketClient";
 import {
   INITIAL_CREATOR_DEALS,
   INITIAL_CREATOR_PAYOUTS,
+  CreatorDealRecord,
   CreatorPayoutRecord,
   formatINR
 } from "@/lib/creatorMockData";
 import { downloadTdsReceiptPdf } from "@/lib/tdsPdfGenerator";
+
+interface BackendCreatorEarnings {
+  totals: {
+    escrowLockedNetPaise: number;
+    unlockedReadyNetPaise: number;
+    paidNetPaise: number;
+    totalTdsDeductedPaise: number;
+  };
+  deals: Array<{
+    collaborationId: string;
+    campaignId: string;
+    campaignTitle: string;
+    brandName: string;
+    compensationType: "FIXED" | "AFFILIATE_CPC";
+    selectedPlatform: string;
+    status: CreatorDealRecord["status"];
+    milestoneLabel: string;
+    daysVerified: number;
+    contractedDays: number;
+    verifiedClicks: number;
+    cpcRatePaise: number;
+    maxBonusPerCreatorPaise: number;
+    projectedBonusPaise: number;
+    baseAmountPaise: number;
+    tdsAmountPaise: number;
+    netAmountPaise: number;
+    shortUrl: string | null;
+    livePostUrl: string | null;
+    invoiceNumber: string | null;
+  }>;
+  invoices: Array<{
+    id: string;
+    number: string;
+    collaborationId: string;
+    campaignTitle: string;
+    brandName: string;
+    totalAmount: number;
+    tdsAmount: number;
+    netAmount: number;
+    status: "LOCKED" | "UNLOCKED" | "PAID" | "VOID";
+    paidAt: string | null;
+  }>;
+}
 import {
   Banknote,
   ShieldCheck,
@@ -31,31 +77,134 @@ function getCollabStep(status: string): number {
 }
 
 export default function CreatorEarningsPage() {
+  const [deals, setDeals] = useState<CreatorDealRecord[]>(INITIAL_CREATOR_DEALS);
   const [payouts, setPayouts] = useState<CreatorPayoutRecord[]>(INITIAL_CREATOR_PAYOUTS);
+  const [backendTotals, setBackendTotals] = useState<BackendCreatorEarnings["totals"] | null>(null);
   const [receiptModal, setReceiptModal] = useState<CreatorPayoutRecord | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [withdrawing, setWithdrawing] = useState(false);
 
-  const lockedTotal = payouts
-    .filter((p) => p.state === "UPCOMING_LOCKED")
-    .reduce((acc, p) => acc + p.netPaise, 0);
-  const unlockedTotal = payouts
-    .filter((p) => p.state === "UNLOCKED")
-    .reduce((acc, p) => acc + p.netPaise, 0);
-  const paidTotal = payouts
-    .filter((p) => p.state === "PAID")
-    .reduce((acc, p) => acc + p.netPaise, 0);
+  const loadEarnings = useCallback(async () => {
+    try {
+      const res = await apiGet<BackendCreatorEarnings>("/api/v1/creator/earnings");
+      setBackendTotals(res.totals);
+      setDeals(
+        res.deals.map((d) => ({
+          id: d.collaborationId,
+          collabId: d.collaborationId,
+          campaignId: d.campaignId,
+          brandName: d.brandName,
+          campaignTitle: d.campaignTitle,
+          deliverableSummary: `${d.selectedPlatform} · ${d.milestoneLabel}`,
+          status: d.status,
+          compensationType: d.compensationType === "AFFILIATE_CPC" ? "AFFILIATE_CPC" : "FIXED",
+          basePayoutPaise: d.baseAmountPaise,
+          cpcRatePaise: d.cpcRatePaise,
+          earnedBonusPaise: d.projectedBonusPaise,
+          maxBonusPaise: d.maxBonusPerCreatorPaise,
+          uniqueClicks: d.verifiedClicks,
+          requiredLiveDays: d.contractedDays,
+          verifiedDaysCount: d.daysVerified,
+          nextAuditIn: d.milestoneLabel,
+          draftVersionCount: 1,
+          revisionPins: [],
+          trackingShortUrl: d.shortUrl ?? undefined,
+          livePostUrl: d.livePostUrl ?? undefined,
+          invoiceNumber: d.invoiceNumber ?? undefined,
+          tdsAmountPaise: d.tdsAmountPaise,
+          netPayoutPaise: d.netAmountPaise
+        }))
+      );
+      setPayouts(
+        res.invoices
+          .filter((inv) => inv.status !== "VOID")
+          .map((inv) => ({
+            id: inv.id,
+            invoiceNumber: inv.number,
+            campaignTitle: inv.campaignTitle,
+            brandName: inv.brandName,
+            grossPaise: inv.totalAmount,
+            tdsPaise: inv.tdsAmount,
+            netPaise: inv.netAmount,
+            state:
+              inv.status === "PAID"
+                ? "PAID"
+                : inv.status === "UNLOCKED"
+                ? "UNLOCKED"
+                : "UPCOMING_LOCKED",
+            etaLabel:
+              inv.status === "PAID"
+                ? "Settled via UPI"
+                : inv.status === "UNLOCKED"
+                ? "Ready for instant payout"
+                : "Escrow locked until verification",
+            payoutChannel: "Verified UPI"
+          }))
+      );
+    } catch {
+      // Fallback when unauthenticated preview
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadEarnings();
+    const unsub = subscribeRealtime((eventName) => {
+      if (
+        eventName === "collaboration.updated" ||
+        eventName === "verification.checked" ||
+        eventName === "notification.created"
+      ) {
+        void loadEarnings();
+      }
+    });
+    return unsub;
+  }, [loadEarnings]);
+
+  const lockedTotal =
+    backendTotals?.escrowLockedNetPaise ??
+    payouts
+      .filter((p) => p.state === "UPCOMING_LOCKED")
+      .reduce((acc, p) => acc + p.netPaise, 0);
+  const unlockedTotal =
+    backendTotals?.unlockedReadyNetPaise ??
+    payouts
+      .filter((p) => p.state === "UNLOCKED")
+      .reduce((acc, p) => acc + p.netPaise, 0);
+  const paidTotal =
+    backendTotals?.paidNetPaise ??
+    payouts
+      .filter((p) => p.state === "PAID")
+      .reduce((acc, p) => acc + p.netPaise, 0);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3200);
   };
 
-  const handleWithdrawUnlocked = () => {
-    const unlocked = payouts.find((p) => p.state === "UNLOCKED");
-    if (!unlocked) {
+  const handleWithdrawUnlocked = async () => {
+    const unlockedList = payouts.filter((p) => p.state === "UNLOCKED");
+    if (unlockedList.length === 0) {
       showToast("All unlocked payouts have already been settled to UPI.");
       return;
     }
+
+    const first = unlockedList[0]!;
+    if (/^[a-f0-9]{24}$/i.test(first.id)) {
+      setWithdrawing(true);
+      try {
+        for (const item of unlockedList) {
+          await apiPost(`/api/v1/creator/payouts/${encodeURIComponent(item.id)}/withdraw`);
+        }
+        await loadEarnings();
+        showToast(`Settled ${formatINR(unlockedTotal)} net payout via UPI!`);
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Withdrawal failed.");
+      } finally {
+        setWithdrawing(false);
+      }
+      return;
+    }
+
     setPayouts((prev) =>
       prev.map((p) =>
         p.state === "UNLOCKED"
@@ -63,10 +212,20 @@ export default function CreatorEarningsPage() {
           : p
       )
     );
-    showToast(`Settled ${formatINR(unlocked.netPaise)} net payout via UPI!`);
+    showToast(`Settled ${formatINR(first.netPaise)} net payout via UPI!`);
   };
 
-  const handleDownloadPdfSummary = (pay: CreatorPayoutRecord) => {
+  const handleDownloadPdfSummary = async (pay: CreatorPayoutRecord) => {
+    if (/^[a-f0-9]{24}$/i.test(pay.id)) {
+      try {
+        await downloadInvoicePdf(pay.id, `TDS-Receipt-${pay.invoiceNumber}.pdf`);
+        showToast(`Downloaded TDS-Receipt-${pay.invoiceNumber}.pdf`);
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "PDF unlocks after verification.");
+        return;
+      }
+    }
     const filename = downloadTdsReceiptPdf(pay);
     showToast(`Downloaded ${filename}`);
   };
@@ -98,11 +257,18 @@ export default function CreatorEarningsPage() {
 
           <button
             type="button"
-            onClick={handleWithdrawUnlocked}
-            className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-5 py-3 flex items-center gap-2 shrink-0"
+            disabled={withdrawing}
+            onClick={() => void handleWithdrawUnlocked()}
+            className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-5 py-3 flex items-center gap-2 shrink-0 disabled:opacity-60"
           >
             <Banknote className="w-4 h-4 text-[#6EE7B7]" />
-            <span>{unlockedTotal > 0 ? `Withdraw ${formatINR(unlockedTotal)} →` : "All Unlocked Settled ✓"}</span>
+            <span>
+              {withdrawing
+                ? "Settling..."
+                : unlockedTotal > 0
+                ? `Withdraw ${formatINR(unlockedTotal)} →`
+                : "All Unlocked Settled ✓"}
+            </span>
           </button>
         </div>
 
@@ -145,8 +311,9 @@ export default function CreatorEarningsPage() {
         <CreatorSectionHeading title="Deal Milestones & Projected Bonus" />
 
         <div className="space-y-4">
-          {INITIAL_CREATOR_DEALS.map((deal) => {
+          {deals.map((deal) => {
             const payRecord = payouts.find((p) => p.invoiceNumber === deal.invoiceNumber) || payouts[0];
+            if (!payRecord) return null;
             const activeStep = getCollabStep(deal.status);
             const cpcPct =
               deal.maxBonusPaise > 0

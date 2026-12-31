@@ -3,12 +3,18 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { apiGet, apiPatch, apiPost, ApiError } from "@/lib/apiClient";
+import { subscribeRealtime } from "@/lib/socketClient";
 import {
   INITIAL_COLLABORATIONS,
   DraftVersion,
   DraftComment,
   CollaborationStatus
 } from "@/lib/brandMockData";
+
+interface DraftVersionWithMedia extends DraftVersion {
+  previewUrl?: string;
+}
 import {
   ArrowLeft,
   Play,
@@ -51,8 +57,14 @@ export default function BrandVideoReviewStudioPage({
     INITIAL_COLLABORATIONS.find((c) => c.drafts.length > 0) ||
     INITIAL_COLLABORATIONS[0];
 
+  const [meta, setMeta] = useState({
+    campaignId: initialCollab.campaignId,
+    campaignTitle: initialCollab.campaignTitle,
+    creatorName: initialCollab.creatorName,
+    creatorHandle: initialCollab.creatorHandle
+  });
   const [collabStatus, setCollabStatus] = useState<CollaborationStatus>(initialCollab.status);
-  const [drafts, setDrafts] = useState<DraftVersion[]>(
+  const [drafts, setDrafts] = useState<DraftVersionWithMedia[]>(
     initialCollab.drafts.length > 0
       ? initialCollab.drafts
       : [
@@ -77,22 +89,146 @@ export default function BrandVideoReviewStudioPage({
   const duration = activeDraft.durationSec || 36;
   const fps = activeDraft.fps || 30;
 
-  const [currentTime, setCurrentTime] = useState<number>(14.2);
+  const [currentTime, setCurrentTime] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [hoveredComment, setHoveredComment] = useState<DraftComment | null>(null);
   const [unresolvedOnly, setUnresolvedOnly] = useState<boolean>(false);
 
   const [composerText, setComposerText] = useState<string>("");
-  const [pinnedTimestamp, setPinnedTimestamp] = useState<number>(14.2);
+  const [pinnedTimestamp, setPinnedTimestamp] = useState<number>(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3400);
   };
+
+  const loadCollaboration = useCallback(async () => {
+    if (!/^[a-f0-9]{24}$/i.test(collabId)) return;
+    try {
+      const col = await apiGet<{
+        campaignId: string;
+        status: CollaborationStatus;
+        campaign?: { id: string; title: string };
+        creator?: { displayName?: string; primaryHandle?: string };
+        drafts?: Array<{
+          version: number;
+          processingStatus: DraftVersion["processingStatus"];
+          durationSec?: number;
+          fps?: number;
+          uploadedAt: string;
+          decision: DraftVersion["decision"];
+          previewUrl?: string;
+          comments?: Array<{
+            _id?: string;
+            id?: string;
+            timestampSec: number;
+            authorName: string;
+            authorRole: string;
+            text: string;
+            resolved: boolean;
+            createdAt: string;
+          }>;
+        }>;
+      }>(`/api/v1/collaborations/${encodeURIComponent(collabId)}`);
+
+      setMeta({
+        campaignId: col.campaign?.id || col.campaignId,
+        campaignTitle: col.campaign?.title || "Campaign Review",
+        creatorName: col.creator?.displayName || "Creator",
+        creatorHandle: col.creator?.primaryHandle || "@creator"
+      });
+      setCollabStatus(col.status);
+
+      if (Array.isArray(col.drafts) && col.drafts.length > 0) {
+        const mapped: DraftVersionWithMedia[] = col.drafts.map((d) => ({
+          version: d.version,
+          processingStatus: d.processingStatus,
+          durationSec: d.durationSec ?? 36,
+          fps: d.fps ?? 30,
+          uploadedAt: d.uploadedAt,
+          decision: d.decision,
+          previewUrl: d.previewUrl,
+          comments: (d.comments ?? []).map((cm) => ({
+            id: cm._id || cm.id || `cm-${Math.random()}`,
+            timestampSec: cm.timestampSec,
+            authorName: cm.authorName,
+            authorRole: cm.authorRole,
+            text: cm.text,
+            resolved: cm.resolved,
+            createdAt: cm.createdAt
+          }))
+        }));
+        setDrafts(mapped);
+        setSelectedVersion(mapped[mapped.length - 1]!.version);
+      }
+    } catch {
+      // Unauthenticated fallback uses sample review data
+    }
+  }, [collabId]);
+
+  useEffect(() => {
+    void loadCollaboration();
+    const unsub = subscribeRealtime((eventName, payload) => {
+      if (
+        (eventName === "draft.processed" || eventName === "collaboration.updated") &&
+        (!payload.collaborationId || payload.collaborationId === collabId)
+      ) {
+        void loadCollaboration();
+      }
+    });
+    return unsub;
+  }, [collabId, loadCollaboration]);
+
+  useEffect(() => {
+    if (!/^[a-f0-9]{24}$/i.test(collabId) || !selectedVersion) return;
+    void apiGet<{
+      draft: {
+        version: number;
+        processingStatus: DraftVersion["processingStatus"];
+        durationSec?: number;
+        fps?: number;
+        decision: DraftVersion["decision"];
+        previewUrl?: string;
+        comments: DraftComment[];
+      };
+    }>(`/api/v1/collaborations/${encodeURIComponent(collabId)}/drafts/${selectedVersion}`)
+      .then((res) => {
+        setDrafts((prev) =>
+          prev.map((d) =>
+            d.version === res.draft.version
+              ? {
+                  ...d,
+                  processingStatus: res.draft.processingStatus,
+                  durationSec: res.draft.durationSec ?? d.durationSec,
+                  fps: res.draft.fps ?? d.fps,
+                  decision: res.draft.decision,
+                  previewUrl: res.draft.previewUrl ?? d.previewUrl,
+                  comments: res.draft.comments
+                }
+              : d
+          )
+        );
+      })
+      .catch(() => undefined);
+  }, [collabId, selectedVersion]);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (isPlaying) {
+      void vid.play().catch(() => undefined);
+    } else {
+      vid.pause();
+      if (Math.abs(vid.currentTime - currentTime) > 0.04) {
+        vid.currentTime = currentTime;
+      }
+    }
+  }, [isPlaying, currentTime]);
 
   // Playback loop at ~30fps
   useEffect(() => {
@@ -158,11 +294,38 @@ export default function BrandVideoReviewStudioPage({
     }
   };
 
-  const handleAddComment = (e: React.FormEvent) => {
+  const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isLatestVersion) return;
     const trimmed = composerText.trim();
     if (!trimmed) return;
+
+    if (/^[a-f0-9]{24}$/i.test(collabId)) {
+      try {
+        const res = await apiPost<{ comment: DraftComment }>(
+          `/api/v1/collaborations/${encodeURIComponent(collabId)}/drafts/${activeDraft.version}/comments`,
+          { timestampSec: Number(pinnedTimestamp.toFixed(2)), text: trimmed }
+        );
+        setDrafts((prev) =>
+          prev.map((d) =>
+            d.version === activeDraft.version
+              ? {
+                  ...d,
+                  comments: [...d.comments, res.comment].sort(
+                    (a, b) => a.timestampSec - b.timestampSec
+                  )
+                }
+              : d
+          )
+        );
+        setComposerText("");
+        showToast(`Pinned feedback marker @ ${formatTimecode(pinnedTimestamp, fps)}`);
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Failed to pin comment.");
+        return;
+      }
+    }
 
     const newComment: DraftComment = {
       id: `c-${Date.now()}`,
@@ -190,14 +353,29 @@ export default function BrandVideoReviewStudioPage({
     showToast(`Pinned feedback marker @ ${formatTimecode(pinnedTimestamp, fps)}`);
   };
 
-  const toggleResolved = (commentId: string) => {
+  const toggleResolved = async (commentId: string) => {
+    const existing = activeDraft.comments.find((c) => c.id === commentId);
+    const nextResolved = existing ? !existing.resolved : true;
+
+    if (/^[a-f0-9]{24}$/i.test(collabId) && /^[a-f0-9]{24}$/i.test(commentId)) {
+      try {
+        await apiPatch(
+          `/api/v1/collaborations/${encodeURIComponent(collabId)}/drafts/${activeDraft.version}/comments/${encodeURIComponent(commentId)}`,
+          { resolved: nextResolved }
+        );
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Failed to update comment.");
+        return;
+      }
+    }
+
     setDrafts((prev) =>
       prev.map((d) =>
         d.version === activeDraft.version
           ? {
               ...d,
               comments: d.comments.map((c) =>
-                c.id === commentId ? { ...c, resolved: !c.resolved } : c
+                c.id === commentId ? { ...c, resolved: nextResolved } : c
               )
             }
           : d
@@ -205,12 +383,24 @@ export default function BrandVideoReviewStudioPage({
     );
   };
 
-  const handleRequestChanges = () => {
+  const handleRequestChanges = async () => {
     if (!isLatestVersion) return;
     if (activeDraft.comments.length === 0) {
       showToast("Add at least one timestamped comment before requesting changes.");
       return;
     }
+
+    if (/^[a-f0-9]{24}$/i.test(collabId)) {
+      try {
+        await apiPost(
+          `/api/v1/collaborations/${encodeURIComponent(collabId)}/drafts/${activeDraft.version}/request-changes`
+        );
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Could not request changes.");
+        return;
+      }
+    }
+
     setDrafts((prev) =>
       prev.map((d) =>
         d.version === activeDraft.version ? { ...d, decision: "CHANGES_REQUESTED" } : d
@@ -220,8 +410,19 @@ export default function BrandVideoReviewStudioPage({
     showToast("Changes requested. Creator notified with pinned timeline markers.");
   };
 
-  const handleApproveToPost = () => {
+  const handleApproveToPost = async () => {
     if (!isLatestVersion) return;
+    if (/^[a-f0-9]{24}$/i.test(collabId)) {
+      try {
+        await apiPost(
+          `/api/v1/collaborations/${encodeURIComponent(collabId)}/drafts/${activeDraft.version}/approve`
+        );
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Could not approve draft.");
+        return;
+      }
+    }
+
     setDrafts((prev) =>
       prev.map((d) =>
         d.version === activeDraft.version ? { ...d, decision: "APPROVED" } : d
@@ -250,16 +451,16 @@ export default function BrandVideoReviewStudioPage({
       <div className="bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 sm:p-6 shadow-retro flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <Link
-            href={`/brand/campaigns/${initialCollab.campaignId}`}
+            href={`/brand/campaigns/${meta.campaignId}`}
             className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#5E1015] hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to {initialCollab.campaignTitle}</span>
+            <span>Back to {meta.campaignTitle}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="font-instrument text-3xl sm:text-4xl text-[#1C1715]">
-              {initialCollab.creatorName}{" "}
-              <span className="text-[#766E6A] text-2xl">({initialCollab.creatorHandle})</span>
+              {meta.creatorName}{" "}
+              <span className="text-[#766E6A] text-2xl">({meta.creatorHandle})</span>
             </h2>
             <span className="text-[11px] font-mono font-bold bg-[#FFF4DD] text-[#B8780E] border border-[#EAA023] px-2.5 py-0.5 rounded-full">
               [{collabStatus}]
@@ -319,20 +520,33 @@ export default function BrandVideoReviewStudioPage({
         <div className="lg:col-span-7 bg-[#FFFDF9] border-2 border-[#1C1715] rounded-retro-xl p-5 shadow-retro-lg space-y-4">
           {/* 720p Preview Canvas */}
           <div className="relative aspect-video w-full rounded-xl border-2 border-[#1C1715] bg-[#1C1715] overflow-hidden flex flex-col items-center justify-center text-[#FAF6EE] select-none">
-            {/* Simulated 720p H.264 Preview Visual */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#173020] via-[#1C1715] to-[#5E1015] opacity-90" />
-            <div className="relative z-10 text-center space-y-3 px-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF6EE]/10 border border-[#FAF6EE]/25 text-[11px] font-mono">
-                <Video className="w-3.5 h-3.5 text-[#EAA023]" />
-                <span>720p H.264 PREVIEW · DRAFT v{activeDraft.version}</span>
-              </div>
-              <p className="font-instrument italic text-4xl sm:text-5xl text-[#FAF6EE]">
-                {initialCollab.campaignTitle}
-              </p>
-              <p className="font-mono text-xs text-[#FAF6EE]/75">
-                {formatTimecode(currentTime, fps)} · Frame #{currentFrame} ({fps} fps)
-              </p>
-            </div>
+            {activeDraft.previewUrl && activeDraft.processingStatus === "READY" ? (
+              <video
+                ref={videoRef}
+                src={activeDraft.previewUrl}
+                playsInline
+                muted
+                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                onEnded={() => setIsPlaying(false)}
+                className="absolute inset-0 w-full h-full object-contain bg-black"
+              />
+            ) : (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-br from-[#173020] via-[#1C1715] to-[#5E1015] opacity-90" />
+                <div className="relative z-10 text-center space-y-3 px-6">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF6EE]/10 border border-[#FAF6EE]/25 text-[11px] font-mono">
+                    <Video className="w-3.5 h-3.5 text-[#EAA023]" />
+                    <span>720p H.264 PREVIEW · DRAFT v{activeDraft.version}</span>
+                  </div>
+                  <p className="font-instrument italic text-4xl sm:text-5xl text-[#FAF6EE]">
+                    {meta.campaignTitle}
+                  </p>
+                  <p className="font-mono text-xs text-[#FAF6EE]/75">
+                    {formatTimecode(currentTime, fps)} · Frame #{currentFrame} ({fps} fps)
+                  </p>
+                </div>
+              </>
+            )}
 
             {/* Center Play Overlay Button */}
             <button

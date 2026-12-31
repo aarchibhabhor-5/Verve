@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
+import { apiGet } from "@/lib/apiClient";
+import { resolveCategoryCoverImage } from "@/lib/brandMockData";
 import {
   MARKETPLACE_CAMPAIGNS,
   MarketplaceCampaignRecord,
@@ -10,6 +12,90 @@ import {
   formatINR,
   getAllMarketplaceCampaigns
 } from "@/lib/creatorMockData";
+
+interface BackendMarketplaceCampaign {
+  id: string;
+  code: string;
+  brandName: string;
+  title: string;
+  productCategory: string;
+  niches: string[];
+  coverImage?: string;
+  briefMarkdown: string;
+  deliverables: Array<{ type: "REEL" | "SHORT" | "STORY" | "POST"; count: number }>;
+  requiredTags: { mentions: string[]; hashtags: string[] };
+  compensationType: CompensationType;
+  payoutPerCreatorPaise: number;
+  cpcRatePaise: number;
+  maxBonusPerCreatorPaise: number;
+  barterDescription?: string;
+  targetUrl: string;
+  liveDurationDays: number;
+  draftTurnaroundDays: number;
+  applicationDeadline: string;
+  slotsTotal: number;
+  slotsFilled: number;
+  appliedByMe?: boolean;
+}
+
+function normalizeNicheLabel(niches: string[], category: string): MarketplaceCampaignRecord["niche"] {
+  const joined = `${niches.join(" ")} ${category}`.toLowerCase();
+  if (joined.includes("street") || joined.includes("apparel")) return "Streetwear";
+  if (joined.includes("fit") || joined.includes("nutri")) return "Fitness";
+  if (joined.includes("tech") || joined.includes("audio")) return "Tech";
+  if (joined.includes("life") || joined.includes("coffee") || joined.includes("food")) return "Lifestyle";
+  return "Skincare";
+}
+
+function mapMarketplaceRow(row: BackendMarketplaceCampaign): MarketplaceCampaignRecord {
+  const deadlineDays = Math.max(
+    1,
+    Math.ceil((new Date(row.applicationDeadline).getTime() - Date.now()) / 86_400_000)
+  );
+  const bullets = row.briefMarkdown
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith("-"))
+    .map((l) => l.replace(/^-\s*/, ""));
+
+  return {
+    id: row.id,
+    code: row.code,
+    brandName: row.brandName,
+    title: row.title,
+    niche: normalizeNicheLabel(row.niches, row.productCategory),
+    coverImage: row.coverImage || resolveCategoryCoverImage(row.productCategory),
+    compensationType: row.compensationType,
+    payoutPerCreatorPaise: row.payoutPerCreatorPaise,
+    cpcRatePaise: row.cpcRatePaise ?? 0,
+    maxBonusPerCreatorPaise: row.maxBonusPerCreatorPaise ?? 0,
+    barterSummary: row.barterDescription,
+    deliverables: row.deliverables.map((d) => ({
+      type: d.type,
+      count: d.count,
+      durationNote: "High-retention vertical deliverable"
+    })),
+    escrowVerified: true,
+    liveDurationDays: row.liveDurationDays,
+    draftTurnaroundDays: row.draftTurnaroundDays,
+    deadlineDays,
+    deadlineLabel: `${deadlineDays} days left`,
+    slotsTotal: row.slotsTotal,
+    slotsFilled: row.slotsFilled,
+    appliedInitially: Boolean(row.appliedByMe),
+    requiredMentions: row.requiredTags?.mentions ?? [],
+    requiredHashtags: row.requiredTags?.hashtags ?? ["#ad"],
+    briefSections: {
+      overview: row.briefMarkdown.split("\n").find((l) => l.trim() && !l.startsWith("#")) || row.briefMarkdown,
+      hookRequirements: bullets.length > 0 ? bullets : [row.briefMarkdown],
+      complianceRules: [
+        `Maintain public visibility for all ${row.liveDurationDays} verification days`,
+        "Include #ad disclosure clearly in post caption"
+      ]
+    },
+    targetUrl: row.targetUrl
+  };
+}
 import {
   Search,
   Clock,
@@ -41,7 +127,27 @@ export default function CreatorMarketplacePage() {
   const [deadlineFilter, setDeadlineFilter] = useState<DeadlineFilter>("ALL");
 
   useEffect(() => {
-    setCampaigns(getAllMarketplaceCampaigns());
+    let active = true;
+    async function load() {
+      try {
+        const res = await apiGet<{ items: BackendMarketplaceCampaign[] }>(
+          "/api/v1/marketplace/campaigns?limit=50"
+        );
+        if (active && Array.isArray(res.items)) {
+          setCampaigns(res.items.map(mapMarketplaceRow));
+          return;
+        }
+      } catch {
+        // Fallback when unauthenticated
+      }
+      if (active) {
+        setCampaigns(getAllMarketplaceCampaigns());
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filtered = campaigns.filter((cmp) => {

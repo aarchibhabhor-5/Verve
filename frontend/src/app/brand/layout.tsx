@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { apiGet, apiPost, type AuthSessionPayload } from "@/lib/apiClient";
+import { disconnectRealtimeSocket, subscribeRealtime } from "@/lib/socketClient";
 import {
   resetInMemoryBrandIntroGuard,
   clearBrandLoginIntroPending
@@ -23,12 +25,21 @@ import {
 
 interface NotificationItem {
   id: string;
-  type: "breach" | "verify" | "draft" | "settle";
+  type: "breach" | "verify" | "draft" | "settle" | "payout" | "revision" | "accepted";
   title: string;
   detail: string;
   time: string;
   read: boolean;
   link: string;
+}
+
+function formatAgo(iso?: string): string {
+  if (!iso) return "Just now";
+  const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (sec < 60) return "Just now";
+  if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)}h ago`;
+  return `${Math.floor(sec / 86400)}d ago`;
 }
 
 const INITIAL_NOTIFICATIONS: NotificationItem[] = [
@@ -76,18 +87,116 @@ export default function BrandLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const [sessionOrgName, setSessionOrgName] = useState("SkinCare Co");
+  const [sessionUserName, setSessionUserName] = useState("Arun Mehta");
+  const [sessionRoleLabel, setSessionRoleLabel] = useState("[BRAND_ADMIN]");
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      const feed = await apiGet<{
+        items: Array<{
+          id: string;
+          type: NotificationItem["type"];
+          title: string;
+          body: string;
+          link: string;
+          readAt: string | null;
+          createdAt: string;
+        }>;
+      }>("/api/v1/notifications");
+      if (Array.isArray(feed.items)) {
+        setNotifications(
+          feed.items.map((item) => ({
+            id: item.id,
+            type: item.type,
+            title: item.title,
+            detail: item.body,
+            time: formatAgo(item.createdAt),
+            read: item.readAt !== null,
+            link: item.link || "/brand/dashboard"
+          }))
+        );
+      }
+    } catch {
+      // Unauthenticated preview keeps demo notifications
+    }
+  }, []);
+
+  useEffect(() => {
+    if (pathname === "/brand/login" || pathname === "/brand/opening") return;
+
+    void apiGet<AuthSessionPayload>("/api/v1/auth/me")
+      .then((me) => {
+        if (me.organization?.name) setSessionOrgName(me.organization.name);
+        if (me.user?.name) setSessionUserName(me.user.name);
+        if (me.orgRole) setSessionRoleLabel(`[${me.orgRole}]`);
+      })
+      .catch(() => undefined);
+
+    void loadNotifications();
+
+    const unsub = subscribeRealtime((eventName, payload) => {
+      if (eventName === "notification.created") {
+        const id = typeof payload.id === "string" ? payload.id : `rt-${Date.now()}`;
+        setNotifications((prev) => {
+          if (prev.some((n) => n.id === id)) return prev;
+          return [
+            {
+              id,
+              type: (typeof payload.type === "string"
+                ? payload.type
+                : "verify") as NotificationItem["type"],
+              title: typeof payload.title === "string" ? payload.title : "Live Update",
+              detail: typeof payload.body === "string" ? payload.body : "",
+              time: "Just now",
+              read: false,
+              link: typeof payload.link === "string" ? payload.link : "/brand/dashboard"
+            },
+            ...prev
+          ];
+        });
+      } else if (
+        eventName === "breach.detected" ||
+        eventName === "draft.processed" ||
+        eventName === "collaboration.updated"
+      ) {
+        void loadNotifications();
+      }
+    });
+
+    return unsub;
+  }, [pathname, loadNotifications]);
 
   if (pathname === "/brand/login" || pathname === "/brand/opening") {
     return <>{children}</>;
   }
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const markAllRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    void apiPost("/api/v1/notifications/read-all").catch(() => undefined);
+  };
+
+  const handleMarkItemRead = (item: NotificationItem) => {
+    setNotifications((prev) => prev.map((n) => (n.id === item.id ? { ...n, read: true } : n)));
+    if (/^[a-f0-9]{24}$/i.test(item.id)) {
+      void apiPost(`/api/v1/notifications/${encodeURIComponent(item.id)}/read`).catch(() => undefined);
+    }
+    setNotificationsOpen(false);
+    router.push(item.link);
+  };
+
+  const handleLogout = async () => {
+    resetInMemoryBrandIntroGuard();
+    clearBrandLoginIntroPending();
+    disconnectRealtimeSocket();
+    await apiPost("/api/v1/auth/logout").catch(() => undefined);
+    router.push("/brand/login");
   };
 
   const navIcons: Record<string, typeof LayoutDashboard> = {
@@ -137,7 +246,7 @@ export default function BrandLayout({
               <div className="flex items-center gap-1.5 mt-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span className="text-[11px] font-mono text-[#766E6A]">
-                  SkinCare Co · <span className="text-[#173020] font-bold">[VERIFIED]</span>
+                  {sessionOrgName} · <span className="text-[#173020] font-bold">[VERIFIED]</span>
                 </span>
               </div>
             </div>
@@ -193,25 +302,22 @@ export default function BrandLayout({
           <div className="p-3 bg-[#FFFDF9] rounded-xl border-2 border-[#1C1715] flex items-center justify-between shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-[#5E1015] text-[#FAF6EE] flex items-center justify-center font-bold text-xs border border-[#1C1715]">
-                SC
+                {sessionOrgName.slice(0, 2).toUpperCase()}
               </div>
               <div>
-                <p className="text-xs font-bold font-mono text-[#1C1715]">Arun Mehta</p>
-                <p className="text-[10px] text-[#5E1015] font-mono font-bold">[BRAND_ADMIN]</p>
+                <p className="text-xs font-bold font-mono text-[#1C1715]">{sessionUserName}</p>
+                <p className="text-[10px] text-[#5E1015] font-mono font-bold">{sessionRoleLabel}</p>
               </div>
             </div>
-            <Link
-              href="/brand/login"
-              onClick={() => {
-                resetInMemoryBrandIntroGuard();
-                clearBrandLoginIntroPending();
-              }}
+            <button
+              type="button"
+              onClick={handleLogout}
               title="Log out to Brand Login"
               aria-label="Log out to Brand Login"
               className="p-1.5 rounded-lg border border-[#1C1715]/20 hover:border-[#5E1015] hover:bg-[#F8ECEE] text-[#766E6A] hover:text-[#5E1015] transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
-            </Link>
+            </button>
           </div>
         </div>
       </aside>
@@ -299,9 +405,11 @@ export default function BrandLayout({
 
                     <div className="max-h-80 overflow-y-auto divide-y divide-[#1C1715]/10">
                       {notifications.map((item) => (
-                        <div
+                        <button
                           key={item.id}
-                          className={`p-3.5 transition-colors ${
+                          type="button"
+                          onClick={() => handleMarkItemRead(item)}
+                          className={`w-full text-left p-3.5 transition-colors hover:bg-[#FAF6EE] ${
                             item.read ? "bg-[#FFFDF9]" : "bg-[#FAF6EE]/80"
                           }`}
                         >
@@ -324,7 +432,7 @@ export default function BrandLayout({
                           <p className="text-xs text-[#453E3B] font-sans mt-1 leading-snug">
                             {item.detail}
                           </p>
-                        </div>
+                        </button>
                       ))}
                     </div>
 

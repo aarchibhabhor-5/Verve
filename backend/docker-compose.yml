@@ -43,6 +43,52 @@ services:
       - redis
     restart: unless-stopped
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: verve-api
+    profiles: ["app"]
+    env_file:
+      - .env
+    environment:
+      PORT: "4000"
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/verve}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+    ports:
+      - "4000:4000"
+    command: ["pnpm", "--filter", "@verve/api", "start"]
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r => { if (!r.ok) process.exit(1); })"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: verve-worker
+    profiles: ["app"]
+    env_file:
+      - .env
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/verve}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+    command: ["pnpm", "--filter", "@verve/api", "start:worker"]
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   verve_redis_data:
   verve_mongo_data:

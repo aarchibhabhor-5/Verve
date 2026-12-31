@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { apiGet, apiPost, ApiError } from "@/lib/apiClient";
 import {
   INITIAL_CAMPAIGNS,
   CampaignRecord,
@@ -11,6 +12,67 @@ import {
   resolveCategoryCoverImage,
   saveCustomCampaign
 } from "@/lib/brandMockData";
+
+interface BackendCampaignDoc {
+  _id?: string;
+  id?: string;
+  code: string;
+  title: string;
+  productCategory: string;
+  targetAudience: string;
+  niches: string[];
+  briefMarkdown: string;
+  deliverables: Array<{ type: "REEL" | "SHORT" | "STORY" | "POST"; count: number }>;
+  requiredTags: { mentions: string[]; hashtags: string[] };
+  compensationType: CampaignRecord["compensationType"];
+  payoutPerCreator: number;
+  cpcRate?: number;
+  maxBonusPerCreator?: number;
+  barterDescription?: string;
+  targetUrl: string;
+  liveDurationDays: number;
+  draftTurnaroundDays: number;
+  applicationDeadline: string;
+  slots: number;
+  slotsFilled: number;
+  applicantCount: number;
+  budgetTotal: number;
+  budgetCommitted: number;
+  status: CampaignStatus;
+  coverImage?: string;
+  createdAt: string;
+}
+
+function mapBackendCampaign(doc: BackendCampaignDoc): CampaignRecord {
+  return {
+    id: doc._id || doc.id || doc.code,
+    code: doc.code,
+    title: doc.title,
+    productCategory: doc.productCategory,
+    targetAudience: doc.targetAudience,
+    niches: doc.niches ?? [],
+    briefMarkdown: doc.briefMarkdown,
+    deliverables: doc.deliverables ?? [],
+    requiredTags: doc.requiredTags ?? { mentions: [], hashtags: [] },
+    compensationType: doc.compensationType,
+    payoutPerCreatorPaise: doc.payoutPerCreator,
+    cpcRatePaise: doc.cpcRate ?? 0,
+    maxBonusPerCreatorPaise: doc.maxBonusPerCreator ?? 0,
+    barterDescription: doc.barterDescription,
+    targetUrl: doc.targetUrl,
+    liveDurationDays: doc.liveDurationDays,
+    draftTurnaroundDays: doc.draftTurnaroundDays,
+    applicationDeadline: String(doc.applicationDeadline).slice(0, 10),
+    slots: doc.slots,
+    slotsFilled: doc.slotsFilled,
+    applicantCount: doc.applicantCount,
+    budgetTotalPaise: doc.budgetTotal,
+    budgetCommittedPaise: doc.budgetCommitted,
+    status: doc.status,
+    coverImage: doc.coverImage,
+    createdAt: String(doc.createdAt).slice(0, 10)
+  };
+}
 import {
   Plus,
   Search,
@@ -37,14 +99,30 @@ export default function BrandCampaignsPage() {
   const [campaigns, setCampaigns] = useState<CampaignRecord[]>(INITIAL_CAMPAIGNS);
 
   useEffect(() => {
-    const custom = getCustomCampaigns();
-    if (custom.length > 0) {
-      const merged = [
-        ...custom,
-        ...INITIAL_CAMPAIGNS.filter((base) => !custom.some((c) => c.id === base.id))
-      ];
-      setCampaigns(merged);
+    let active = true;
+    async function load() {
+      try {
+        const res = await apiGet<{ items: BackendCampaignDoc[] }>("/api/v1/campaigns?limit=50");
+        if (active && Array.isArray(res.items)) {
+          setCampaigns(res.items.map(mapBackendCampaign));
+          return;
+        }
+      } catch {
+        // Fallback when previewing unauthenticated
+      }
+
+      const custom = getCustomCampaigns();
+      if (active && custom.length > 0) {
+        setCampaigns([
+          ...custom,
+          ...INITIAL_CAMPAIGNS.filter((base) => !custom.some((c) => c.id === base.id))
+        ]);
+      }
     }
+    void load();
+    return () => {
+      active = false;
+    };
   }, []);
   const [statusFilter, setStatusFilter] = useState<"ALL" | CampaignStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -57,7 +135,15 @@ export default function BrandCampaignsPage() {
     setTimeout(() => setToastMessage(null), 3200);
   };
 
-  const handlePublishDraft = (id: string) => {
+  const handlePublishDraft = async (id: string) => {
+    try {
+      await apiPost(`/api/v1/campaigns/${encodeURIComponent(id)}/publish`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status !== 401 && err.status !== 404) {
+        showToast(err.message);
+        return;
+      }
+    }
     setCampaigns((prev) =>
       prev.map((c) => {
         if (c.id !== id) return c;
@@ -69,7 +155,15 @@ export default function BrandCampaignsPage() {
     showToast("Campaign published to Creator Marketplace (DRAFT → OPEN).");
   };
 
-  const handleCloseApplications = (id: string) => {
+  const handleCloseApplications = async (id: string) => {
+    try {
+      await apiPost(`/api/v1/campaigns/${encodeURIComponent(id)}/close`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status !== 401 && err.status !== 404) {
+        showToast(err.message);
+        return;
+      }
+    }
     setCampaigns((prev) =>
       prev.map((c) => (c.id === id ? { ...c, status: "ACTIVE" } : c))
     );

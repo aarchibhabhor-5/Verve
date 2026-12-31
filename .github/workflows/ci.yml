@@ -1,0 +1,104 @@
+name: Verve CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend Build, Typecheck, Seed & Vitest
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: backend/pnpm-lock.yaml
+
+      - name: Install backend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build & Typecheck backend packages
+        run: pnpm build && pnpm typecheck
+
+      - name: Run full Vitest suite (Phases 0-10)
+        env:
+          NODE_ENV: test
+          MONGODB_URI: mongodb://127.0.0.1:27017/verve_ci_test
+          REDIS_URL: redis://127.0.0.1:6379
+          JWT_SECRET: ci-verve-jwt-secret-key-minimum-32-chars
+        run: pnpm test
+
+      - name: Verify idempotent database seed (2x)
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/verve_ci_seed
+        run: pnpm seed && pnpm seed
+
+  frontend:
+    name: Frontend Typecheck, Lint & Production Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run TypeScript typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Run Next.js lint
+        run: pnpm lint
+
+      - name: Run Next.js production build
+        env:
+          NEXT_PUBLIC_DEMO_MODE: "true"
+        run: pnpm build

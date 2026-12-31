@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
+import { apiGet, apiPost, ApiError } from "@/lib/apiClient";
+import { resolveCategoryCoverImage } from "@/lib/brandMockData";
 import {
   INITIAL_CREATOR_PROFILE,
   MARKETPLACE_CAMPAIGNS,
@@ -50,12 +52,104 @@ export default function CreatorCampaignDetailPage() {
   );
 
   useEffect(() => {
-    const matched = getAllMarketplaceCampaigns().find((c) => c.id === campaignId);
-    if (matched) setCampaign(matched);
-    const idToCheck = matched?.id || campaignId;
-    if (idToCheck && getAppliedCampaignIds().includes(idToCheck)) {
-      setAppliedState(true);
+    let active = true;
+    async function loadBrief() {
+      if (campaignId && /^[a-f0-9]{24}$/i.test(campaignId)) {
+        try {
+          const res = await apiGet<{
+            campaign: {
+              id: string;
+              code: string;
+              brandName: string;
+              title: string;
+              productCategory: string;
+              niches: string[];
+              coverImage?: string;
+              briefMarkdown: string;
+              deliverables: Array<{ type: "REEL" | "SHORT" | "STORY" | "POST"; count: number }>;
+              requiredTags: { mentions: string[]; hashtags: string[] };
+              compensationType: MarketplaceCampaignRecord["compensationType"];
+              payoutPerCreatorPaise: number;
+              cpcRatePaise: number;
+              maxBonusPerCreatorPaise: number;
+              barterDescription?: string;
+              targetUrl: string;
+              liveDurationDays: number;
+              draftTurnaroundDays: number;
+              applicationDeadline: string;
+              slotsTotal: number;
+              slotsFilled: number;
+              appliedByMe?: boolean;
+            };
+          }>(`/api/v1/marketplace/campaigns/${encodeURIComponent(campaignId)}`);
+          if (!active) return;
+          const c = res.campaign;
+          const deadlineDays = Math.max(
+            1,
+            Math.ceil((new Date(c.applicationDeadline).getTime() - Date.now()) / 86_400_000)
+          );
+          const bullets = c.briefMarkdown
+            .split("\n")
+            .map((l) => l.trim())
+            .filter((l) => l.startsWith("-"))
+            .map((l) => l.replace(/^-\s*/, ""));
+          setCampaign({
+            id: c.id,
+            code: c.code,
+            brandName: c.brandName,
+            title: c.title,
+            niche: "Skincare",
+            coverImage: c.coverImage || resolveCategoryCoverImage(c.productCategory),
+            compensationType: c.compensationType,
+            payoutPerCreatorPaise: c.payoutPerCreatorPaise,
+            cpcRatePaise: c.cpcRatePaise ?? 0,
+            maxBonusPerCreatorPaise: c.maxBonusPerCreatorPaise ?? 0,
+            barterSummary: c.barterDescription,
+            deliverables: c.deliverables.map((d) => ({
+              type: d.type,
+              count: d.count,
+              durationNote: "Vertical short deliverable"
+            })),
+            escrowVerified: true,
+            liveDurationDays: c.liveDurationDays,
+            draftTurnaroundDays: c.draftTurnaroundDays,
+            deadlineDays,
+            deadlineLabel: `${deadlineDays} days left`,
+            slotsTotal: c.slotsTotal,
+            slotsFilled: c.slotsFilled,
+            appliedInitially: Boolean(c.appliedByMe),
+            requiredMentions: c.requiredTags?.mentions ?? [],
+            requiredHashtags: c.requiredTags?.hashtags ?? ["#ad"],
+            briefSections: {
+              overview: c.briefMarkdown.split("\n").find((l) => l.trim() && !l.startsWith("#")) || c.briefMarkdown,
+              hookRequirements: bullets.length > 0 ? bullets : [c.briefMarkdown],
+              complianceRules: [
+                `Keep post live for ${c.liveDurationDays} consecutive verification days`,
+                "Must include mandatory #ad disclosure in caption"
+              ]
+            },
+            targetUrl: c.targetUrl
+          });
+          setDeliveryDays(String(c.draftTurnaroundDays));
+          if (c.appliedByMe) setAppliedState(true);
+          return;
+        } catch {
+          // Fallback to mock brief if unauthenticated
+        }
+      }
+
+      if (!active) return;
+      const matched = getAllMarketplaceCampaigns().find((c) => c.id === campaignId);
+      if (matched) setCampaign(matched);
+      const idToCheck = matched?.id || campaignId;
+      if (idToCheck && getAppliedCampaignIds().includes(idToCheck)) {
+        setAppliedState(true);
+      }
     }
+    void loadBrief();
+    return () => {
+      active = false;
+    };
   }, [campaignId]);
 
   const [appliedState, setAppliedState] = useState(false);
@@ -95,7 +189,9 @@ export default function CreatorCampaignDetailPage() {
     }, 350);
   };
 
-  const handleApplySubmit = (e: React.FormEvent) => {
+  const [submittingApply, setSubmittingApply] = useState(false);
+
+  const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (pitchText.trim().length < 10) {
       setFormError("Please write a short pitch (at least 10 characters) for the brand before applying.");
@@ -110,6 +206,37 @@ export default function CreatorCampaignDetailPage() {
       return;
     }
     setFormError(null);
+
+    if (/^[a-f0-9]{24}$/i.test(campaign.id)) {
+      setSubmittingApply(true);
+      try {
+        await apiPost(`/api/v1/campaigns/${encodeURIComponent(campaign.id)}/apply`, {
+          pitch: pitchText.trim(),
+          selectedPlatform: selectedPlatform.split(" ")[0] || "YOUTUBE",
+          contentFormat,
+          proposedTurnaroundDays: Math.min(30, Math.max(1, Number(deliveryDays) || 4)),
+          publishWindow,
+          ...(portfolioRef ? { featuredClipId: portfolioRef } : {}),
+          shippingPreference: shippingOption,
+          ratePreference,
+          ...(ratePreference === "COUNTER_QUOTE"
+            ? { counterQuotePaise: Math.round(Number(counterQuoteInr) * 100) }
+            : {}),
+          usageRightsAccepted: usageRightsOk,
+          complianceConfirmed: true
+        });
+        setAppliedState(true);
+        return;
+      } catch (err) {
+        if (err instanceof ApiError && err.status !== 401) {
+          setFormError(err.message);
+          return;
+        }
+      } finally {
+        setSubmittingApply(false);
+      }
+    }
+
     markCampaignApplied(campaign.id);
     setAppliedState(true);
   };
@@ -656,10 +783,11 @@ export default function CreatorCampaignDetailPage() {
 
                 <button
                   type="submit"
-                  className="clay-btn clay-btn-coral font-spaceGrotesk font-bold text-sm px-7 py-4 flex items-center justify-center gap-2 shrink-0 sm:min-w-[180px]"
+                  disabled={submittingApply}
+                  className="clay-btn clay-btn-coral font-spaceGrotesk font-bold text-sm px-7 py-4 flex items-center justify-center gap-2 shrink-0 sm:min-w-[180px] disabled:opacity-60"
                 >
                   <Send className="w-4 h-4 text-[#F7BE54]" />
-                  <span>Apply Now</span>
+                  <span>{submittingApply ? "Applying..." : "Apply Now"}</span>
                 </button>
               </div>
             </div>

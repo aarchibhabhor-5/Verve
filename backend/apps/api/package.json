@@ -11,6 +11,7 @@
     "start:worker": "node dist/worker.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "seed": "tsx src/scripts/seed.ts",
     "benchmark:redirect": "tsx scripts/benchmark-redirect.ts",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
   },
@@ -35,6 +36,7 @@
     "pdfkit": "^0.21.0",
     "pino": "^9.6.0",
     "pino-http": "^10.4.0",
+    "socket.io": "^4.8.4",
     "zod": "^3.24.2"
   },
   "devDependencies": {
@@ -49,6 +51,7 @@
     "@types/pdfkit": "^0.17.7",
     "@types/supertest": "^6.0.2",
     "autocannon": "^9.0.0",
+    "socket.io-client": "^4.8.4",
     "supertest": "^7.0.0",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3",

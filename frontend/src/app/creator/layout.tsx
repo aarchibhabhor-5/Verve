@@ -2,7 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { apiGet, apiPost, type AuthSessionPayload } from "@/lib/apiClient";
+import { disconnectRealtimeSocket } from "@/lib/socketClient";
 import { CREATOR_PORTAL_PAGES, getCreatorHeaderMeta } from "./creator_pages";
 import {
   CreatorNotificationsProvider,
@@ -26,10 +28,31 @@ import {
 
 function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const notificationsRef = useRef<HTMLDivElement | null>(null);
   const { notifications, unreadCount, markAsRead, markAllRead } = useCreatorNotifications();
+  const [creatorDisplayName, setCreatorDisplayName] = useState("Aarchi Bhabhor");
+  const [creatorHandle, setCreatorHandle] = useState("@aarchicreates");
+
+  useEffect(() => {
+    if (pathname === "/creator/login") return;
+    void apiGet<AuthSessionPayload>("/api/v1/auth/me")
+      .then((me) => {
+        const display = me.user?.creatorProfile?.displayName ?? me.user?.name;
+        const handle = me.user?.creatorProfile?.handles?.[0]?.handle;
+        if (display) setCreatorDisplayName(display);
+        if (handle) setCreatorHandle(handle);
+      })
+      .catch(() => undefined);
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    disconnectRealtimeSocket();
+    await apiPost("/api/v1/auth/logout").catch(() => undefined);
+    router.push("/creator/login");
+  };
 
   useEffect(() => {
     setNotificationsOpen(false);
@@ -103,7 +126,7 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-1.5 mt-2.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] animate-pulse" />
                 <span className="text-[11px] font-jetbrains text-[#766E6A]">
-                  @aarchicreates · <span className="text-[#881A20] font-bold">TIER 1</span>
+                  {creatorHandle} · <span className="text-[#881A20] font-bold">TIER 1</span>
                 </span>
               </div>
             </div>
@@ -168,23 +191,31 @@ function CreatorWorkspaceShell({ children }: { children: React.ReactNode }) {
           <div className="p-3 clay-well rounded-[20px] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-full clay-btn-coral flex items-center justify-center font-syne font-bold text-xs text-white shrink-0">
-                AB
+                {creatorDisplayName
+                  .split(" ")
+                  .map((p) => p[0] ?? "")
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase() || "AB"}
               </div>
               <div>
-                <p className="text-xs font-bold font-spaceGrotesk text-[#1C1715]">Aarchi Bhabhor</p>
+                <p className="text-xs font-bold font-spaceGrotesk text-[#1C1715]">
+                  {creatorDisplayName}
+                </p>
                 <p className="text-[10px] text-[#173020] font-jetbrains font-bold">
                   ACTIVE CREATOR
                 </p>
               </div>
             </div>
-            <Link
-              href="/creator/login"
+            <button
+              type="button"
+              onClick={handleLogout}
               title="Log out to Creator Login"
               aria-label="Log out to Creator Login"
               className="clay-btn clay-btn-white p-2 text-[#766E6A] hover:text-[#881A20]"
             >
               <LogOut className="w-3.5 h-3.5" />
-            </Link>
+            </button>
           </div>
         </div>
       </aside>

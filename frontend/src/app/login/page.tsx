@@ -3,32 +3,53 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, ArrowRight, Building2, Sparkles, Lock, Mail } from "lucide-react";
-import { markBrandLoginIntroPending } from "@/lib/brandSession";
+import { ShieldCheck, ArrowRight, Building2, Sparkles, Lock, Mail, AlertCircle } from "lucide-react";
+import { apiPost, ApiError, type AuthSessionPayload } from "@/lib/apiClient";
+import { clearBrandLoginIntroPending, markBrandLoginIntroPending } from "@/lib/brandSession";
 
 type AccountRole = "brand" | "creator";
 
 export default function LoginPage() {
   const router = useRouter();
   const [role, setRole] = useState<AccountRole>("brand");
-  const [email, setEmail] = useState("arun@skincare.co");
-  const [password, setPassword] = useState("••••••••••••");
+  const [email, setEmail] = useState("owner@demo.com");
+  const [password, setPassword] = useState("Demo@1234");
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleRoleSwitch = (nextRole: AccountRole) => {
     setRole(nextRole);
-    setEmail(nextRole === "brand" ? "arun@skincare.co" : "pooja@creators.in");
+    setErrorMsg(null);
+    setEmail(nextRole === "brand" ? "owner@demo.com" : "creator@demo.com");
+    setPassword("Demo@1234");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setErrorMsg(null);
 
-    if (role === "brand") {
-      markBrandLoginIntroPending();
-      router.push("/brand/opening");
-    } else {
-      router.push("/creator/dashboard");
+    try {
+      const res = await apiPost<AuthSessionPayload>("/api/v1/auth/login", {
+        email,
+        password
+      });
+
+      if (res.user.accountType === "BRAND") {
+        if (res.showBrandOpening === false) {
+          clearBrandLoginIntroPending();
+          router.push("/brand/dashboard");
+        } else {
+          markBrandLoginIntroPending();
+          router.push("/brand/opening");
+        }
+      } else {
+        router.push("/creator/dashboard");
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : "Unable to sign in. Check API server.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -97,6 +118,16 @@ export default function LoginPage() {
               <span>Creator Portal</span>
             </button>
           </div>
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[#F9ECEC] border-2 border-[#881A20] text-[#881A20] font-mono text-xs flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">

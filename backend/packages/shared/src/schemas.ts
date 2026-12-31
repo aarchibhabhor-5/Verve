@@ -253,9 +253,32 @@ export const UpdateCreatorProfileSchema = z.object({
       upiId: z.string().trim().max(100).optional(),
       accountHolder: z.string().trim().max(100).optional(),
       accountLast4: z.string().trim().regex(/^\d{4}$/).optional(),
-      ifsc: z.string().trim().max(20).optional()
+      ifsc: z.string().trim().max(20).optional(),
+      panMasked: z.string().trim().max(15).optional()
     })
     .optional()
+});
+
+export const PortfolioUploadUrlSchema = z.object({
+  filename: z.string().trim().min(1).max(200),
+  contentType: z.enum(["video/mp4", "image/jpeg", "image/png"]),
+  sizeBytes: z.number().int().min(1).max(100 * 1024 * 1024)
+});
+
+export const AddPortfolioClipSchema = z.object({
+  title: z.string().trim().min(2).max(140),
+  platform: z.enum(SOCIAL_PLATFORMS),
+  views: z.string().trim().max(40).optional(),
+  ctrLabel: z.string().trim().max(40).optional(),
+  videoUrl: z.string().trim().max(1000).optional(),
+  thumbUrl: z.string().trim().max(1000).optional()
+});
+
+export const RecordConversionSchema = z.object({
+  slug: z.string().trim().min(4).max(32),
+  conversionKey: z.string().trim().min(8).max(128),
+  orderId: z.string().trim().min(1).max(120),
+  orderValuePaise: NonNegativeIntPaise
 });
 
 export const MarketplaceQuerySchema = z.object({

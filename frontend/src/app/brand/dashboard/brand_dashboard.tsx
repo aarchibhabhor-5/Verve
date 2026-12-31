@@ -1,7 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import CircularCarousel from "@/components/CircularCarousel/CircularCarousel";
+import { apiGet, apiPost, ApiError } from "@/lib/apiClient";
+import { formatINR } from "@/lib/brandMockData";
+import { subscribeRealtime } from "@/lib/socketClient";
 import {
   FolderKanban,
   Video,
@@ -28,6 +32,83 @@ interface AlertItem {
   badge: string;
   actionLabel?: string;
   actionHref?: string;
+}
+
+interface BrandDashboardResponse {
+  organization: { id: string; name: string; slug: string; orgRole: string | null };
+  kpis: {
+    activeCampaigns: number;
+    openCampaigns: number;
+    lockedEscrowPaise: number;
+    availableWalletPaise: number;
+    totalReservePaise: number;
+    pendingDraftReviews: number;
+    verifiedClicks: number;
+    liveMonitoringDeals: number;
+    breachedDeals: number;
+  };
+  campaigns: Array<{
+    id: string;
+    code: string;
+    title: string;
+    coverImage?: string;
+    productCategory: string;
+    compensationType: string;
+    payoutPerCreator: number;
+    slots: number;
+    slotsFilled: number;
+    applicantCount: number;
+    budgetTotal: number;
+    budgetCommitted: number;
+    applicationDeadline: string;
+    status: string;
+  }>;
+  pendingReviews: Array<{
+    collaborationId: string;
+    campaignId: string;
+    campaignTitle: string;
+    creatorName: string;
+    latestVersion: number;
+    uploadedAt: string;
+  }>;
+  monitoringDeals: Array<{
+    collaborationId: string;
+    campaignTitle: string;
+    creatorName: string;
+    status: "LIVE_MONITORING" | "BREACHED";
+    daysVerified: number;
+    contractedDays: number;
+    verifiedClicks: number;
+    breach?: { reason: string | null };
+  }>;
+  notifications: {
+    items: Array<{
+      id: string;
+      type: string;
+      title: string;
+      body: string;
+      actionLabel: string;
+      link: string;
+      createdAt: string;
+    }>;
+    unreadCount: number;
+  };
+}
+
+function mapAlertType(rawType: string): AlertItem["type"] {
+  if (rawType === "breach") return "breach";
+  if (rawType === "draft" || rawType === "revision") return "draft";
+  if (rawType === "payout" || rawType === "settle") return "settle";
+  return "verify";
+}
+
+function formatCompactAgo(iso?: string): string {
+  if (!iso) return "Just now";
+  const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (sec < 60) return "Just now";
+  if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)}h ago`;
+  return `${Math.floor(sec / 86400)}d ago`;
 }
 
 const INITIAL_ALERTS: AlertItem[] = [
@@ -98,6 +179,55 @@ export default function BrandDashboardPage() {
   const [isCarouselRotating, setIsCarouselRotating] = useState(false);
   const carouselWrapperRef = useRef<HTMLDivElement | null>(null);
   const [alerts, setAlerts] = useState<AlertItem[]>(INITIAL_ALERTS);
+  const [dashboard, setDashboard] = useState<BrandDashboardResponse | null>(null);
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      const data = await apiGet<BrandDashboardResponse>("/api/v1/brand/dashboard");
+      setDashboard(data);
+      if (Array.isArray(data.notifications?.items) && data.notifications.items.length > 0) {
+        setAlerts(
+          data.notifications.items.map((n) => ({
+            id: n.id,
+            type: mapAlertType(n.type),
+            title: n.title,
+            campaign: data.organization.name,
+            creator: data.organization.name,
+            detail: n.body,
+            time: formatCompactAgo(n.createdAt),
+            badge:
+              n.type === "breach"
+                ? "[ESCROW_FROZEN]"
+                : n.type === "draft"
+                ? "[REVIEW_READY]"
+                : n.type === "payout" || n.type === "settle"
+                ? "[SETTLED]"
+                : "[AUDIT_PASS]",
+            actionLabel: n.actionLabel || "Inspect",
+            actionHref: n.link || "/brand/dashboard"
+          }))
+        );
+      }
+    } catch {
+      // Unauthenticated preview keeps demo showcase payload
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDashboard();
+    const unsubscribe = subscribeRealtime((eventName) => {
+      if (
+        eventName === "notification.created" ||
+        eventName === "collaboration.updated" ||
+        eventName === "verification.checked" ||
+        eventName === "breach.detected" ||
+        eventName === "draft.processed"
+      ) {
+        void loadDashboard();
+      }
+    });
+    return unsubscribe;
+  }, [loadDashboard]);
 
   useEffect(() => {
     const checkScrollAndVisibility = () => {
@@ -151,10 +281,21 @@ export default function BrandDashboardPage() {
     return true;
   });
 
-  const handleSimulateCheck = () => {
+  const handleSimulateCheck = async (targetCollabId?: string) => {
+    const targetId =
+      targetCollabId ||
+      dashboard?.monitoringDeals?.find((d) => d.status === "LIVE_MONITORING")?.collaborationId;
+
     setIsSimulating(true);
-    showToast("BullMQ worker queued: Instant YouTube Shorts compliance audit triggered...");
-    setTimeout(() => {
+    try {
+      if (targetId) {
+        await apiPost(`/api/v1/collaborations/${encodeURIComponent(targetId)}/verify-now`);
+        await loadDashboard();
+        showToast("Verification check passed and synced to live database.");
+        return;
+      }
+
+      showToast("BullMQ worker queued: Instant compliance audit simulated...");
       const newAlert: AlertItem = {
         id: `a-${Date.now()}`,
         type: "verify",
@@ -168,15 +309,34 @@ export default function BrandDashboardPage() {
         actionHref: "/brand/dashboard"
       };
       setAlerts((prev) => [newAlert, ...prev]);
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : "Could not run live verification.");
+    } finally {
       setIsSimulating(false);
-      showToast("Verification 200 OK! Payout settlement unlocked.");
-    }, 1200);
+    }
   };
 
-  const handleSimulateBreach = () => {
+  const handleSimulateBreach = async () => {
     setIsSimulating(true);
-    showToast("Simulating creator post deletion on live YouTube URL...");
-    setTimeout(() => {
+    try {
+      const liveDeal = dashboard?.monitoringDeals?.find((d) => d.status === "LIVE_MONITORING");
+      if (liveDeal) {
+        const detail = await apiGet<{
+          collaboration: { livePostUrl?: string };
+        }>(`/api/v1/collaborations/${encodeURIComponent(liveDeal.collaborationId)}`);
+        const postUrl = detail.collaboration.livePostUrl ?? "";
+        const match = postUrl.match(/\/demo-post\/([^/?#]+)/);
+        if (match?.[1]) {
+          await apiPost(`/api/v1/demo/posts/${encodeURIComponent(match[1])}/delete`);
+          await apiPost(
+            `/api/v1/collaborations/${encodeURIComponent(liveDeal.collaborationId)}/verify-now`
+          );
+          await loadDashboard();
+          showToast("Demo post deleted -> Breach detected & escrow frozen automatically!");
+          return;
+        }
+      }
+
       const newAlert: AlertItem = {
         id: `a-${Date.now()}`,
         type: "breach",
@@ -190,10 +350,19 @@ export default function BrandDashboardPage() {
         actionHref: "/brand/wallet"
       };
       setAlerts((prev) => [newAlert, ...prev]);
-      setIsSimulating(false);
       showToast("Breach confirmed! Escrow frozen in vault.");
-    }, 1200);
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : "Breach check failed.");
+    } finally {
+      setIsSimulating(false);
+    }
   };
+
+  const totalSlotsFilled =
+    dashboard?.campaigns.reduce((s, c) => s + c.slotsFilled, 0) ?? 17;
+  const totalSlotsMax =
+    dashboard?.campaigns.reduce((s, c) => s + c.slots, 0) ?? 20;
+  const slotsPct = totalSlotsMax > 0 ? Math.min(100, Math.round((totalSlotsFilled / totalSlotsMax) * 100)) : 85;
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -221,7 +390,7 @@ export default function BrandDashboardPage() {
           <div className="relative z-10 pt-4 border-t border-[#1C1715]/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={handleSimulateCheck}
+                onClick={() => void handleSimulateCheck()}
                 disabled={isSimulating}
                 className="retro-btn bg-[#173020] text-[#FAF6EE] font-mono font-bold text-xs px-4 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#0F2217] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               >
@@ -229,7 +398,7 @@ export default function BrandDashboardPage() {
                 <span>Verify Live Posts Now</span>
               </button>
               <button
-                onClick={handleSimulateBreach}
+                onClick={() => void handleSimulateBreach()}
                 disabled={isSimulating}
                 className="retro-btn bg-[#FAF6EE] text-[#5E1015] font-mono font-bold text-xs px-4 py-2.5 rounded-xl border-2 border-[#1C1715] shadow-retro hover:bg-[#F8ECEE] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               >
@@ -279,24 +448,28 @@ export default function BrandDashboardPage() {
             </div>
             <div className="flex items-baseline gap-2 mb-1.5">
               <span className="font-newsreader font-bold text-3xl sm:text-4xl text-[#1C1715] leading-none tabular-nums">
-                3
+                {dashboard ? dashboard.kpis.activeCampaigns : 3}
               </span>
               <span className="text-[10px] font-mono font-bold text-[#173020] bg-[#E8F1EC] border border-[#173020]/25 px-2 py-0.5 rounded uppercase">
                 RUNNING
               </span>
             </div>
             <p className="text-[11px] text-[#766E6A] font-mono truncate">
-              1 Draft · 1 Settled · 1 Live
+              {dashboard
+                ? `${dashboard.kpis.openCampaigns} Open · ${dashboard.kpis.liveMonitoringDeals} Live Audits`
+                : "1 Draft · 1 Settled · 1 Live"}
             </p>
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#1C1715]/10">
             <div className="flex justify-between text-[11px] font-mono mb-1.5">
               <span className="text-[#766E6A]">Creator Slots:</span>
-              <span className="font-bold text-[#173020] font-mono">[17/20 FILLED]</span>
+              <span className="font-bold text-[#173020] font-mono">
+                [{totalSlotsFilled}/{totalSlotsMax} FILLED]
+              </span>
             </div>
             <div className="w-full h-2 bg-[#FAF6EE] border border-[#1C1715] rounded-full overflow-hidden">
-              <div className="h-full bg-[#173020]" style={{ width: "85%" }}></div>
+              <div className="h-full bg-[#173020]" style={{ width: `${slotsPct}%` }}></div>
             </div>
           </div>
         </div>
@@ -312,7 +485,7 @@ export default function BrandDashboardPage() {
             </div>
             <div className="flex items-baseline gap-1.5 mb-1.5">
               <span className="font-newsreader font-bold text-2xl sm:text-3xl text-[#173020] leading-none tabular-nums tracking-tight">
-                ₹2,55,000
+                {dashboard ? formatINR(dashboard.kpis.lockedEscrowPaise) : "₹2,55,000"}
               </span>
             </div>
             <p className="text-[11px] text-[#766E6A] font-mono truncate">
@@ -322,7 +495,12 @@ export default function BrandDashboardPage() {
 
           <div className="mt-4 pt-3 border-t border-[#1C1715]/10 flex items-center justify-between text-[11px] font-mono">
             <span className="text-[#766E6A]">Wallet Free:</span>
-            <span className="font-bold text-[#173020] font-mono">[AVAIL]: ₹95k</span>
+            <span className="font-bold text-[#173020] font-mono">
+              [AVAIL]:{" "}
+              {dashboard
+                ? formatINR(dashboard.kpis.availableWalletPaise)
+                : "₹95k"}
+            </span>
           </div>
         </div>
 
@@ -335,7 +513,7 @@ export default function BrandDashboardPage() {
             </div>
             <div className="flex items-baseline gap-2 mb-1.5">
               <span className="font-newsreader font-bold text-3xl sm:text-4xl text-[#5E1015] leading-none tabular-nums">
-                2
+                {dashboard ? dashboard.kpis.pendingDraftReviews : 2}
               </span>
               <span className="text-[10px] font-mono font-bold text-[#5E1015] bg-[#F8ECEE] border border-[#5E1015]/30 px-2 py-0.5 rounded uppercase">
                 AWAITING
@@ -347,7 +525,11 @@ export default function BrandDashboardPage() {
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#1C1715]/10 flex items-center justify-between text-[11px] font-mono">
-            <span className="text-[#5E1015] font-bold font-mono">[ALERT]: 1 Nudge (&gt;48h)</span>
+            <span className="text-[#5E1015] font-bold font-mono">
+              {dashboard && dashboard.kpis.breachedDeals > 0
+                ? `[ALERT]: ${dashboard.kpis.breachedDeals} Breach Frozen`
+                : "[ALERT]: Ready for Review"}
+            </span>
             <span className="text-xs">⚡</span>
           </div>
         </div>
@@ -361,7 +543,7 @@ export default function BrandDashboardPage() {
             </div>
             <div className="flex items-baseline gap-1.5 mb-1.5">
               <span className="font-newsreader font-bold text-2xl sm:text-3xl text-[#1C1715] leading-none tabular-nums tracking-tight">
-                48,290
+                {(dashboard ? dashboard.kpis.verifiedClicks : 48290).toLocaleString("en-IN")}
               </span>
               <span className="text-[10px] font-mono text-[#766E6A]">CLICKS</span>
             </div>
@@ -396,7 +578,7 @@ export default function BrandDashboardPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[11px] font-mono text-[#173020] bg-[#E8F1EC] border border-[#173020]/25 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
-                    [3 CONTRACTS]
+                    [{dashboard ? dashboard.campaigns.length : 3} CONTRACTS]
                   </span>
                   <p className="text-xs font-mono text-[#766E6A]">
                     Active creator contracts under autonomous escrow protection
@@ -412,7 +594,7 @@ export default function BrandDashboardPage() {
                       : "text-[#766E6A] hover:text-[#1C1715]"
                       }`}
                   >
-                    [ALL (3)]
+                    [ALL ({dashboard ? dashboard.campaigns.length : 3})]
                   </button>
                   <button
                     onClick={() => setCampaignTab("ACTIVE")}
@@ -436,7 +618,120 @@ export default function BrandDashboardPage() {
               </div>
             </div>
 
-            {/* Campaign Cards List (Crisp White Paper Cards) */}
+            {/* Live Hydrated Backend Cards (when authenticated) */}
+            {dashboard ? (
+              <div className="space-y-4 mt-6">
+                {dashboard.pendingReviews
+                  .filter(() => campaignTab === "ALL" || campaignTab === "REVIEW")
+                  .map((rev) => (
+                    <div
+                      key={rev.collaborationId}
+                      className="p-4 sm:p-5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-mono font-bold text-amber-900 bg-amber-100 border border-amber-400 px-2.5 py-0.5 rounded-full">
+                          [DRAFT_v{rev.latestVersion} · REVIEW_READY]
+                        </span>
+                        <span className="text-xs font-mono text-[#766E6A]">
+                          {formatCompactAgo(rev.uploadedAt)}
+                        </span>
+                      </div>
+                      <h4 className="font-instrument text-2xl sm:text-3xl text-[#1C1715]">
+                        {rev.campaignTitle}
+                      </h4>
+                      <div className="bg-[#FAF6EE] p-3 rounded-lg border border-[#1C1715]/15 flex items-center justify-between gap-3 text-xs font-mono">
+                        <span className="font-bold text-[#1C1715]">{rev.creatorName}</span>
+                        <Link
+                          href={`/brand/collaborations/${rev.collaborationId}/review`}
+                          className="retro-btn px-3 py-1.5 rounded-lg border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-bold text-xs flex items-center gap-1.5 shadow-retro-sm"
+                        >
+                          <Video className="w-3.5 h-3.5" />
+                          <span>Review Draft →</span>
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+
+                {dashboard.monitoringDeals
+                  .filter(() => campaignTab === "ALL" || campaignTab === "ACTIVE")
+                  .map((deal) => (
+                    <div
+                      key={deal.collaborationId}
+                      className="p-4 sm:p-5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span
+                          className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+                            deal.status === "BREACHED"
+                              ? "bg-rose-100 text-rose-800 border-rose-400"
+                              : "bg-[#E8F1EC] text-[#173020] border-[#173020]/30"
+                          }`}
+                        >
+                          [{deal.status} · DAY {deal.daysVerified}/{deal.contractedDays}]
+                        </span>
+                        <span className="text-xs font-mono font-bold text-[#173020]">
+                          {deal.verifiedClicks.toLocaleString("en-IN")} verified clicks
+                        </span>
+                      </div>
+                      <h4 className="font-instrument text-2xl sm:text-3xl text-[#1C1715]">
+                        {deal.campaignTitle}
+                      </h4>
+                      <div className="bg-[#FAF6EE] p-3 rounded-lg border border-[#1C1715]/15 flex items-center justify-between gap-3 text-xs font-mono">
+                        <span className="font-bold text-[#1C1715]">{deal.creatorName}</span>
+                        {deal.status === "BREACHED" ? (
+                          <Link
+                            href="/brand/wallet"
+                            className="px-3 py-1.5 rounded-lg border border-[#1C1715] bg-rose-700 text-white font-bold text-xs shadow-retro-sm"
+                          >
+                            Resolve Breach →
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void handleSimulateCheck(deal.collaborationId)}
+                            className="px-3 py-1.5 rounded-lg border border-[#1C1715] bg-[#173020] text-[#FAF6EE] font-bold text-xs shadow-retro-sm flex items-center gap-1"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>Audit Now</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+
+                {dashboard.campaigns
+                  .filter((c) => campaignTab === "ALL" || c.status === "OPEN" || c.status === "ACTIVE")
+                  .slice(0, 4)
+                  .map((cmp) => (
+                    <div
+                      key={cmp.id}
+                      className="p-4 sm:p-5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] shadow-retro-sm hover:border-[#EAA023] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-mono font-bold bg-[#5E1015] text-[#FAF6EE] px-2 py-0.5 rounded">
+                            [{cmp.code}]
+                          </span>
+                          <span className="text-[11px] font-mono font-bold text-[#173020]">
+                            [{cmp.status}]
+                          </span>
+                        </div>
+                        <h4 className="font-instrument text-2xl text-[#1C1715]">{cmp.title}</h4>
+                        <p className="text-xs font-mono text-[#766E6A]">
+                          {cmp.slotsFilled}/{cmp.slots} Slots · {cmp.applicantCount} Applicants · Committed{" "}
+                          {formatINR(cmp.budgetCommitted)}
+                        </p>
+                      </div>
+                      <Link
+                        href={`/brand/campaigns/${cmp.id}`}
+                        className="retro-btn px-3.5 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono font-bold text-xs text-[#1C1715] hover:bg-[#F8ECEE] shrink-0"
+                      >
+                        Manage →
+                      </Link>
+                    </div>
+                  ))}
+              </div>
+            ) : (
             <div className="space-y-4 mt-6">
               {/* Campaign 1: Glow Hydration */}
               <div className="p-4 sm:p-5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] shadow-retro-sm hover:border-[#EAA023] hover:shadow-retro-mustard transition-all space-y-3 cursor-pointer">
@@ -495,7 +790,7 @@ export default function BrandDashboardPage() {
                       <span>Live Post</span>
                     </a>
                     <button
-                      onClick={handleSimulateCheck}
+                      onClick={() => void handleSimulateCheck()}
                       className="px-3 py-1.5 rounded-lg border border-[#1C1715] bg-[#173020] text-[#FAF6EE] font-bold text-xs hover:bg-[#0F2217] transition-colors flex items-center gap-1 shadow-retro-sm"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
@@ -615,6 +910,7 @@ export default function BrandDashboardPage() {
                 </div>
               </div>
             </div>
+            )}
           </div>
         </div>
 

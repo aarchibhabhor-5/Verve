@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   ArrowRight,
   AtSign,
   Eye,
@@ -14,6 +15,7 @@ import {
   User,
   UserPlus
 } from "lucide-react";
+import { apiPost, ApiError, type AuthSessionPayload } from "@/lib/apiClient";
 
 type AuthMode = "signin" | "signup";
 
@@ -22,8 +24,8 @@ export default function CreatorLoginForm() {
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
 
   // Sign In state
-  const [email, setEmail] = useState("aarchi@creators.in");
-  const [password, setPassword] = useState("creator-demo-pass");
+  const [email, setEmail] = useState("creator@demo.com");
+  const [password, setPassword] = useState("Demo@1234");
   const [showPassword, setShowPassword] = useState(false);
 
   // Sign Up state
@@ -35,11 +37,40 @@ export default function CreatorLoginForm() {
   const [showSignupPassword, setShowSignupPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    router.push("/creator/dashboard");
+    setErrorMsg(null);
+    try {
+      if (authMode === "signin") {
+        const res = await apiPost<AuthSessionPayload>("/api/v1/auth/login", {
+          email,
+          password
+        });
+        if (res.user.accountType !== "CREATOR") {
+          await apiPost("/api/v1/auth/logout").catch(() => undefined);
+          setErrorMsg("This email belongs to a Brand organization. Please use Brand Login.");
+          return;
+        }
+        router.push("/creator/dashboard");
+      } else {
+        await apiPost<AuthSessionPayload>("/api/v1/auth/register", {
+          accountType: "CREATOR",
+          name: fullName,
+          email: signupEmail,
+          password: signupPassword,
+          handle,
+          primaryNiche
+        });
+        router.push("/creator/dashboard");
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : "Authentication failed. Check API server.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -63,7 +94,10 @@ export default function CreatorLoginForm() {
       <div className="grid grid-cols-2 gap-2 p-1.5 rounded-full bg-black/15 shadow-[inset_0_3px_8px_rgba(120,18,26,0.35)] font-jetbrains text-xs">
         <button
           type="button"
-          onClick={() => setAuthMode("signin")}
+          onClick={() => {
+            setAuthMode("signin");
+            setErrorMsg(null);
+          }}
           className={`py-2.5 px-3 rounded-full font-bold flex items-center justify-center gap-1.5 transition-all ${
             authMode === "signin"
               ? "clay-btn-sunny text-[#1C1715]"
@@ -74,7 +108,10 @@ export default function CreatorLoginForm() {
         </button>
         <button
           type="button"
-          onClick={() => setAuthMode("signup")}
+          onClick={() => {
+            setAuthMode("signup");
+            setErrorMsg(null);
+          }}
           className={`py-2.5 px-3 rounded-full font-bold flex items-center justify-center gap-1.5 transition-all ${
             authMode === "signup"
               ? "clay-btn-sunny text-[#1C1715]"
@@ -85,6 +122,16 @@ export default function CreatorLoginForm() {
           <span>Sign Up</span>
         </button>
       </div>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="p-3 rounded-2xl bg-[#FFFDF9] border-2 border-[#1C1715] text-[#881A20] font-jetbrains text-xs flex items-center gap-2"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
 
       {authMode === "signin" ? (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -256,10 +303,10 @@ export default function CreatorLoginForm() {
                 id="creator-signup-password"
                 type={showSignupPassword ? "text" : "password"}
                 required
-                minLength={6}
+                minLength={8}
                 value={signupPassword}
                 onChange={(e) => setSignupPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 8 characters"
                 className="clay-input w-full pl-10 pr-10 py-2.5 font-jetbrains text-xs text-[#1C1715] placeholder:text-[#766E6A]"
               />
               <button
@@ -285,9 +332,9 @@ export default function CreatorLoginForm() {
       )}
 
       <div className="pt-3 border-t border-white/25 flex items-center justify-between text-[11px] font-jetbrains text-white/85">
-        <span>Frontend preview · No backend needed</span>
-        <Link href="/creator/dashboard" className="font-bold text-[#F7BE54] hover:underline">
-          Direct Dashboard →
+        <span>Demo: creator@demo.com · Demo@1234</span>
+        <Link href="/brand/login" className="font-bold text-[#F7BE54] hover:underline">
+          Brand Login →
         </Link>
       </div>
     </div>

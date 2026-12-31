@@ -20,6 +20,8 @@ import {
 import { createAuthRouter } from "./modules/auth/auth.routes";
 import { createCampaignsRouter } from "./modules/campaigns/campaign.routes";
 import { createCollaborationRouter } from "./modules/collaborations/collaboration.routes";
+import { createCreatorRouter } from "./modules/creators/creator.routes";
+import { createDashboardRouter } from "./modules/dashboards/dashboard.routes";
 import { createDraftRouter } from "./modules/drafts/draft.routes";
 import {
   createCreatorPayoutsRouter,
@@ -28,6 +30,7 @@ import {
 } from "./modules/invoices/invoice.routes";
 import { createInviteRouter } from "./modules/invites/invite.routes";
 import { createMarketplaceRouter } from "./modules/marketplace/marketplace.routes";
+import { createNotificationsRouter } from "./modules/notifications/notification.routes";
 import { createOrgRouter } from "./modules/orgs/org.routes";
 import type { ProviderRegistry } from "./modules/verification/providers";
 import {
@@ -74,6 +77,9 @@ export function createApp({
     lifecycleQueues ?? createBullLifecycleQueues(env.REDIS_URL);
 
   app.disable("x-powered-by");
+  if (env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+  }
 
   // Mount public redirects BEFORE heavy middleware for sub-25ms cached redirect latency
   app.use(
@@ -115,6 +121,9 @@ export function createApp({
   app.use("/api/v1/marketplace", createMarketplaceRouter(env));
   app.use("/api/v1/invoices", createInvoiceRouter(env, resolvedR2));
   app.use("/api/v1/creator/payouts", createCreatorPayoutsRouter(env));
+  app.use("/api/v1/creators", createCreatorRouter(env, resolvedR2));
+  app.use("/api/v1/notifications", createNotificationsRouter(env));
+  app.use("/api/v1", createDashboardRouter(env));
   app.use("/api/v1", createDraftRouter({ env, r2: resolvedR2, mediaQueue: resolvedMediaQueue }));
   app.use("/api/v1", createTrackingLinkRouter({ env, store: resolvedAttributionStore }));
   app.use(

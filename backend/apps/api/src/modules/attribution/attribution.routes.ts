@@ -1,11 +1,13 @@
 import { Router, type Request, type Response } from "express";
+import { RecordConversionSchema } from "@verve/shared";
 import type { AppEnv } from "../../config/env";
 import { createRequireAuth, requireCreator } from "../../middleware/auth";
 import { createWriteRateLimiter } from "../../middleware/rateLimit";
-import { asyncHandler } from "../../utils/http";
+import { asyncHandler, parseBody } from "../../utils/http";
 import {
   generateTrackingLink,
-  handlePublicRedirect
+  handlePublicRedirect,
+  recordConversionPostback
 } from "./attribution.service";
 import type { AttributionCacheStore } from "./attribution.store";
 
@@ -113,6 +115,16 @@ export function createTrackingLinkRouter({
         store
       });
       res.status(200).json(result);
+    })
+  );
+
+  router.post(
+    "/conversions",
+    writeLimiter,
+    asyncHandler(async (req, res) => {
+      const payload = parseBody(RecordConversionSchema, req.body);
+      const result = await recordConversionPostback(payload);
+      res.status(result.deduplicated ? 200 : 201).json(result);
     })
   );
 

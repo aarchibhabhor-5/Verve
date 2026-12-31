@@ -1,55 +1,122 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { markBrandLoginIntroPending } from "@/lib/brandSession";
+import { apiGet, apiPost, ApiError, type AuthSessionPayload } from "@/lib/apiClient";
+import { clearBrandLoginIntroPending, markBrandLoginIntroPending } from "@/lib/brandSession";
 import {
   AlertTriangle,
   ArrowRight,
   Building2,
   CheckCircle2,
   Lock,
+  Mail,
   ShieldCheck,
   User,
   UserPlus
 } from "lucide-react";
 
-type InviteState = "VALID" | "EXPIRED" | "USED";
+type InviteState = "VALID" | "EXPIRED" | "USED" | "NOT_FOUND";
 type AccountMode = "new_user" | "existing_user";
+
+interface InviteMeta {
+  organization: string;
+  invitedRole: string;
+  invitedBy: string;
+  email: string;
+}
 
 export default function InviteAcceptancePage() {
   const params = useParams();
   const router = useRouter();
-  const rawToken = typeof params?.token === "string" ? params.token : "demo-team-2026";
+  const rawToken = typeof params?.token === "string" ? params.token : "verve-demo-invite-2026";
 
-  const initialState: InviteState =
-    rawToken.toLowerCase().includes("expired")
-      ? "EXPIRED"
-      : rawToken.toLowerCase().includes("used")
-      ? "USED"
-      : "VALID";
-
-  const [inviteState, setInviteState] = useState<InviteState>(initialState);
+  const [inviteState, setInviteState] = useState<InviteState>("VALID");
   const [accountMode, setAccountMode] = useState<AccountMode>("new_user");
   const [fullName, setFullName] = useState("");
+  const [existingEmail, setExistingEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  const inviteMeta = {
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [inviteMeta, setInviteMeta] = useState<InviteMeta>({
     organization: "SkinCare Co.",
     invitedRole: rawToken.toLowerCase().includes("finance")
       ? "FINANCE_REVIEWER"
       : "CAMPAIGN_MANAGER",
     invitedBy: "Arun Mehta (Owner)",
-    email: "riya@skincare.co"
-  };
+    email: "new.manager@skincare.co"
+  });
 
-  const handleAcceptInvite = (e: React.FormEvent) => {
+  useEffect(() => {
+    let active = true;
+    async function loadInvite() {
+      try {
+        const res = await apiGet<{
+          status: InviteState;
+          organization: { name: string };
+          invitedRole: string;
+          invitedBy: string;
+          emailMasked: string;
+        }>(`/api/v1/invites/${encodeURIComponent(rawToken)}`);
+
+        if (!active) return;
+        setInviteState(res.status);
+        setInviteMeta({
+          organization: res.organization.name,
+          invitedRole: res.invitedRole,
+          invitedBy: res.invitedBy,
+          email: res.emailMasked
+        });
+      } catch (err) {
+        if (!active) return;
+        if (err instanceof ApiError && err.status === 404) {
+          setInviteState("NOT_FOUND");
+        }
+      }
+    }
+    void loadInvite();
+    return () => {
+      active = false;
+    };
+  }, [rawToken]);
+
+  const handleAcceptInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    markBrandLoginIntroPending();
-    router.push("/brand/dashboard");
+    setErrorMsg(null);
+    try {
+      let res: AuthSessionPayload;
+      if (accountMode === "new_user") {
+        res = await apiPost<AuthSessionPayload>(
+          `/api/v1/invites/${encodeURIComponent(rawToken)}/accept`,
+          { mode: "new_user", name: fullName, password }
+        );
+      } else {
+        if (existingEmail.trim() && password) {
+          await apiPost("/api/v1/auth/login", {
+            email: existingEmail.trim(),
+            password
+          });
+        }
+        res = await apiPost<AuthSessionPayload>(
+          `/api/v1/invites/${encodeURIComponent(rawToken)}/accept`,
+          { mode: "existing_user" }
+        );
+      }
+
+      if (res.showBrandOpening === false) {
+        clearBrandLoginIntroPending();
+        router.push("/brand/dashboard");
+      } else {
+        markBrandLoginIntroPending();
+        router.push("/brand/opening");
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : "Could not accept workspace invitation.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -96,15 +163,19 @@ export default function InviteAcceptancePage() {
             </p>
           </div>
 
-          {inviteState === "EXPIRED" ? (
+          {inviteState === "EXPIRED" || inviteState === "NOT_FOUND" ? (
             <div className="bg-[#F9ECEC] border-2 border-[#881A20] rounded-xl p-5 space-y-3">
               <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#881A20]">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>[INVITE_EXPIRED] · TOKEN NO LONGER VALID</span>
+                <span>
+                  {inviteState === "NOT_FOUND"
+                    ? "[INVITE_NOT_FOUND] · INVALID TOKEN"
+                    : "[INVITE_EXPIRED] · TOKEN NO LONGER VALID"}
+                </span>
               </div>
               <p className="text-xs font-sans text-[#453E3B] leading-relaxed">
-                This invitation link ({rawToken}) has expired after 7 days. Ask your organization
-                owner ({inviteMeta.invitedBy}) to resend a fresh invite from Team Settings.
+                This invitation link ({rawToken}) is invalid or expired. Ask your organization owner
+                ({inviteMeta.invitedBy}) to resend a fresh invite from Team Settings.
               </p>
               <div className="pt-1 flex flex-wrap gap-2">
                 <Link
@@ -175,8 +246,14 @@ export default function InviteAcceptancePage() {
                 </button>
               </div>
 
+              {errorMsg && (
+                <div className="p-3 rounded-xl bg-[#F9ECEC] border-2 border-[#881A20] text-[#881A20] font-mono text-xs">
+                  {errorMsg}
+                </div>
+              )}
+
               <div className="space-y-4">
-                {accountMode === "new_user" && (
+                {accountMode === "new_user" ? (
                   <div className="space-y-1.5">
                     <label
                       htmlFor="invite-name"
@@ -197,6 +274,27 @@ export default function InviteAcceptancePage() {
                       />
                     </div>
                   </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="invite-existing-email"
+                      className="block font-mono text-[11px] font-bold uppercase text-[#453E3B]"
+                    >
+                      Your Verve Account Email
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        id="invite-existing-email"
+                        type="email"
+                        required
+                        placeholder="name@company.com"
+                        value={existingEmail}
+                        onChange={(e) => setExistingEmail(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs text-[#1C1715]"
+                      />
+                    </div>
+                  </div>
                 )}
 
                 <div className="space-y-1.5">
@@ -204,7 +302,7 @@ export default function InviteAcceptancePage() {
                     htmlFor="invite-password"
                     className="block font-mono text-[11px] font-bold uppercase text-[#453E3B]"
                   >
-                    {accountMode === "new_user" ? "Set Account Password" : "Enter Account Password"}
+                    {accountMode === "new_user" ? "Set Account Password (min 8 chars)" : "Enter Account Password"}
                   </label>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-[#766E6A] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -212,7 +310,7 @@ export default function InviteAcceptancePage() {
                       id="invite-password"
                       type="password"
                       required
-                      minLength={6}
+                      minLength={8}
                       placeholder="••••••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}

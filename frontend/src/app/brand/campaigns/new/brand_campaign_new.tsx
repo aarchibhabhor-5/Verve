@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { apiGet, apiPatch, apiPost, ApiError, uploadPresignedFile } from "@/lib/apiClient";
 import {
   CAMPAIGN_CATEGORY_IMAGES,
   CampaignRecord,
@@ -73,38 +74,114 @@ function CampaignBuilderForm() {
   const [budgetINR, setBudgetINR] = useState(100000);
   const [imageMode, setImageMode] = useState<"PRESET" | "UPLOAD">("PRESET");
   const [coverImage, setCoverImage] = useState("/images/campaigns/skincare-cover.jpg");
+  const [localCoverPreview, setLocalCoverPreview] = useState<string | null>(null);
+  const [coverKey, setCoverKey] = useState<string | undefined>(undefined);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [availableWalletPaise, setAvailableWalletPaise] = useState(INITIAL_WALLET.walletBalancePaise);
+  const [submitting, setSubmitting] = useState(false);
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    void apiGet<{ kpis?: { availableWalletPaise?: number } }>("/api/v1/brand/dashboard")
+      .then((res) => {
+        if (typeof res.kpis?.availableWalletPaise === "number") {
+          setAvailableWalletPaise(res.kpis.availableWalletPaise);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
     if (!editId) return;
-    const found = INITIAL_CAMPAIGNS.find((c) => c.id === editId);
-    if (!found) return;
-    setTitle(found.title);
-    setProductCategory(found.productCategory);
-    setTargetAudience(found.targetAudience);
-    setNichesText(found.niches.join(", "));
-    setBriefMarkdown(found.briefMarkdown);
-    setDeliverables(found.deliverables);
-    setMentionsText(found.requiredTags.mentions.join(", "));
-    setHashtagsText(found.requiredTags.hashtags.join(", "));
-    setCompensationType(found.compensationType);
-    setPayoutINR(Math.round(found.payoutPerCreatorPaise / 100));
-    setCpcINR(found.cpcRatePaise / 100);
-    setMaxBonusINR(Math.round(found.maxBonusPerCreatorPaise / 100));
-    setBarterDescription(found.barterDescription || "");
-    setLiveDurationDays(found.liveDurationDays);
-    setDraftTurnaroundDays(found.draftTurnaroundDays);
-    setApplicationDeadline(found.applicationDeadline);
-    setSlots(found.slots);
-    setTargetUrl(found.targetUrl);
-    setBudgetINR(Math.round(found.budgetTotalPaise / 100));
-    if (found.coverImage) {
-      setCoverImage(found.coverImage);
+    let active = true;
+
+    async function loadDraftForEdit() {
+      try {
+        const res = await apiGet<{
+          campaign: {
+            title: string;
+            productCategory: string;
+            targetAudience: string;
+            niches: string[];
+            briefMarkdown: string;
+            deliverables: Array<{ type: DeliverableType; count: number }>;
+            requiredTags: { mentions: string[]; hashtags: string[] };
+            compensationType: CompensationType;
+            payoutPerCreator: number;
+            cpcRate: number;
+            maxBonusPerCreator: number;
+            barterDescription?: string;
+            liveDurationDays: number;
+            draftTurnaroundDays: number;
+            applicationDeadline: string;
+            slots: number;
+            targetUrl: string;
+            budgetTotal: number;
+            coverImage?: string;
+            coverKey?: string;
+          };
+        }>(`/api/v1/campaigns/${encodeURIComponent(editId!)}`);
+        if (!active) return;
+        const c = res.campaign;
+        setTitle(c.title);
+        setProductCategory(c.productCategory);
+        setTargetAudience(c.targetAudience);
+        setNichesText(c.niches.join(", "));
+        setBriefMarkdown(c.briefMarkdown);
+        setDeliverables(c.deliverables);
+        setMentionsText(c.requiredTags.mentions.join(", "));
+        setHashtagsText(c.requiredTags.hashtags.join(", "));
+        setCompensationType(c.compensationType);
+        setPayoutINR(Math.round(c.payoutPerCreator / 100));
+        setCpcINR(c.cpcRate / 100);
+        setMaxBonusINR(Math.round(c.maxBonusPerCreator / 100));
+        setBarterDescription(c.barterDescription || "");
+        setLiveDurationDays(c.liveDurationDays);
+        setDraftTurnaroundDays(c.draftTurnaroundDays);
+        setApplicationDeadline(String(c.applicationDeadline).slice(0, 10));
+        setSlots(c.slots);
+        setTargetUrl(c.targetUrl);
+        setBudgetINR(Math.round(c.budgetTotal / 100));
+        if (c.coverImage) setCoverImage(c.coverImage);
+        if (c.coverKey) setCoverKey(c.coverKey);
+        return;
+      } catch {
+        // Fallback to local sample data
+      }
+
+      const found = INITIAL_CAMPAIGNS.find((c) => c.id === editId);
+      if (!active || !found) return;
+      setTitle(found.title);
+      setProductCategory(found.productCategory);
+      setTargetAudience(found.targetAudience);
+      setNichesText(found.niches.join(", "));
+      setBriefMarkdown(found.briefMarkdown);
+      setDeliverables(found.deliverables);
+      setMentionsText(found.requiredTags.mentions.join(", "));
+      setHashtagsText(found.requiredTags.hashtags.join(", "));
+      setCompensationType(found.compensationType);
+      setPayoutINR(Math.round(found.payoutPerCreatorPaise / 100));
+      setCpcINR(found.cpcRatePaise / 100);
+      setMaxBonusINR(Math.round(found.maxBonusPerCreatorPaise / 100));
+      setBarterDescription(found.barterDescription || "");
+      setLiveDurationDays(found.liveDurationDays);
+      setDraftTurnaroundDays(found.draftTurnaroundDays);
+      setApplicationDeadline(found.applicationDeadline);
+      setSlots(found.slots);
+      setTargetUrl(found.targetUrl);
+      setBudgetINR(Math.round(found.budgetTotalPaise / 100));
+      if (found.coverImage) {
+        setCoverImage(found.coverImage);
+      }
     }
+
+    void loadDraftForEdit();
+    return () => {
+      active = false;
+    };
   }, [editId]);
 
   const showToast = (msg: string) => {
@@ -115,13 +192,15 @@ function CampaignBuilderForm() {
   const perCreatorLockINR =
     compensationType === "AFFILIATE_CPC" ? payoutINR + maxBonusINR : payoutINR;
   const totalRequiredEscrowINR = perCreatorLockINR * slots;
-  const availableWalletINR = Math.round(INITIAL_WALLET.walletBalancePaise / 100);
+  const availableWalletINR = Math.round(availableWalletPaise / 100);
   const hasSufficientPerSlot = availableWalletINR >= perCreatorLockINR;
   const hasSufficientTotal = availableWalletINR >= totalRequiredEscrowINR;
 
   const validate = () => {
     const nextErrors: Record<string, string> = {};
-    if (!title.trim()) nextErrors.title = "Campaign title is required.";
+    if (!title.trim() || title.trim().length < 3) {
+      nextErrors.title = "Campaign title must be at least 3 characters.";
+    }
     if (!targetUrl.trim().startsWith("http")) nextErrors.targetUrl = "Enter a valid http(s) URL.";
     if (liveDurationDays < 1 || liveDurationDays > 30) {
       nextErrors.liveDurationDays = "Must be between 1 and 30 days.";
@@ -134,18 +213,98 @@ function CampaignBuilderForm() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (mode: "DRAFT" | "PUBLISH") => {
+  const handleSubmit = async (mode: "DRAFT" | "PUBLISH") => {
     if (mode === "PUBLISH" && !validate()) {
-      setCurrentStep(!title.trim() ? 1 : 4);
+      setCurrentStep(!title.trim() || title.trim().length < 3 ? 1 : 4);
       showToast("Please fix highlighted fields before publishing.");
       return;
     }
-    if (mode === "DRAFT" && !title.trim()) {
-      setErrors({ title: "Enter a title to save draft." });
+    if (mode === "DRAFT" && (!title.trim() || title.trim().length < 3)) {
+      setErrors({ title: "Enter a title (at least 3 chars) to save draft." });
       setCurrentStep(1);
       showToast("Enter a Campaign Title before saving draft.");
       return;
     }
+
+    setSubmitting(true);
+    const niches = nichesText
+      .split(",")
+      .map((n) => n.trim())
+      .filter(Boolean);
+    const mentions = mentionsText
+      .split(",")
+      .map((m) => m.trim())
+      .filter(Boolean);
+    const hashtags = hashtagsText
+      .split(",")
+      .map((h) => h.trim())
+      .filter(Boolean);
+
+    const payload = {
+      title: title.trim(),
+      productCategory: productCategory.trim() || "D2C Skincare",
+      targetAudience: targetAudience.trim() || "Urban D2C buyers",
+      niches: niches.length > 0 ? niches : ["Skincare"],
+      briefMarkdown:
+        briefMarkdown.trim().length >= 10
+          ? briefMarkdown.trim()
+          : `${briefMarkdown.trim()} — Official Verve creator brief.`,
+      coverImage: coverImage.startsWith("data:")
+        ? resolveCategoryCoverImage(productCategory)
+        : coverImage || resolveCategoryCoverImage(productCategory),
+      ...(coverKey ? { coverKey } : {}),
+      deliverables,
+      requiredTags: {
+        mentions,
+        hashtags: hashtags.length > 0 ? hashtags : ["#ad"]
+      },
+      compensationType,
+      payoutPerCreator: Math.max(100, Math.round(payoutINR * 100)),
+      cpcRate: compensationType === "AFFILIATE_CPC" ? Math.round(cpcINR * 100) : 0,
+      maxBonusPerCreator:
+        compensationType === "AFFILIATE_CPC" ? Math.round(maxBonusINR * 100) : 0,
+      ...(compensationType === "BARTER_CASH" && barterDescription
+        ? { barterDescription }
+        : {}),
+      targetUrl: targetUrl.trim(),
+      liveDurationDays,
+      draftTurnaroundDays,
+      applicationDeadline: new Date(applicationDeadline).toISOString(),
+      slots,
+      budgetTotal: Math.max(Math.round(budgetINR * 100), Math.round(totalRequiredEscrowINR * 100))
+    };
+
+    try {
+      let savedId = editId;
+      if (editId && /^[a-f0-9]{24}$/i.test(editId)) {
+        await apiPatch(`/api/v1/campaigns/${encodeURIComponent(editId)}`, payload);
+      } else {
+        const created = await apiPost<{ campaign: { _id: string } }>(
+          "/api/v1/campaigns",
+          payload
+        );
+        savedId = created.campaign._id;
+      }
+
+      if (mode === "PUBLISH" && savedId) {
+        await apiPost(`/api/v1/campaigns/${encodeURIComponent(savedId)}/publish`);
+      }
+
+      showToast(
+        mode === "PUBLISH"
+          ? "Campaign published to Marketplace (DRAFT → OPEN)!"
+          : "Draft saved to Campaign Portfolio."
+      );
+      setTimeout(() => router.push("/brand/campaigns"), 700);
+      return;
+    } catch (err) {
+      if (err instanceof ApiError && err.status !== 401) {
+        showToast(err.message);
+        setSubmitting(false);
+        return;
+      }
+    }
+
     const newId = editId || `cmp-2026-${String(Date.now()).slice(-3)}`;
     const record: CampaignRecord = {
       id: newId,
@@ -153,22 +312,10 @@ function CampaignBuilderForm() {
       title: title.trim(),
       productCategory: productCategory.trim() || "D2C Product",
       targetAudience: targetAudience.trim(),
-      niches: nichesText
-        .split(",")
-        .map((n) => n.trim())
-        .filter(Boolean),
+      niches,
       briefMarkdown,
       deliverables,
-      requiredTags: {
-        mentions: mentionsText
-          .split(",")
-          .map((m) => m.trim())
-          .filter(Boolean),
-        hashtags: hashtagsText
-          .split(",")
-          .map((h) => h.trim())
-          .filter(Boolean)
-      },
+      requiredTags: { mentions, hashtags },
       compensationType,
       payoutPerCreatorPaise: payoutINR * 100,
       cpcRatePaise: compensationType === "AFFILIATE_CPC" ? Math.round(cpcINR * 100) : 0,
@@ -199,7 +346,7 @@ function CampaignBuilderForm() {
     }, 900);
   };
 
-  const handleProductFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleProductFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const isAllowedMime = file.type === "image/jpeg" || file.type === "image/png";
@@ -209,15 +356,39 @@ function CampaignBuilderForm() {
       showToast("Only .jpeg, .png, and .jpg image files are supported.");
       return;
     }
+
     setUploadedFileName(file.name);
+    setImageMode("UPLOAD");
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        setCoverImage(reader.result);
-        setImageMode("UPLOAD");
+        setLocalCoverPreview(reader.result);
       }
     };
     reader.readAsDataURL(file);
+
+    try {
+      const presigned = await apiPost<{
+        uploadUrl: string;
+        key: string;
+        publicUrl: string;
+      }>("/api/v1/campaigns/cover-upload-url", {
+        filename: file.name,
+        contentType: file.type === "image/png" ? "image/png" : "image/jpeg",
+        sizeBytes: file.size
+      });
+      const uploadResult = await uploadPresignedFile({
+        uploadUrl: presigned.uploadUrl,
+        file
+      });
+      setCoverKey(presigned.key);
+      if (uploadResult.uploadedDirectly) {
+        setCoverImage(presigned.publicUrl);
+      }
+      showToast("Product cover photo staged via R2 presigner.");
+    } catch {
+      // Unauthenticated fallback still previews locally
+    }
   };
 
   const addDeliverable = () => {
@@ -400,6 +571,8 @@ function CampaignBuilderForm() {
                           type="button"
                           onClick={() => {
                             setCoverImage(preset.src);
+                            setLocalCoverPreview(null);
+                            setCoverKey(undefined);
                             setProductCategory(preset.categoryLabel);
                           }}
                           className={`group text-left rounded-xl border-2 overflow-hidden transition-all bg-[#FAF6EE] ${
@@ -460,7 +633,7 @@ function CampaignBuilderForm() {
                   <div className="w-24 h-16 rounded-lg overflow-hidden border border-[#1C1715] shrink-0 bg-[#FFFDF9]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={coverImage}
+                      src={imageMode === "UPLOAD" && localCoverPreview ? localCoverPreview : coverImage}
                       alt="Selected campaign cover preview"
                       className="w-full h-full object-cover"
                     />
@@ -860,19 +1033,21 @@ function CampaignBuilderForm() {
           <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#1C1715]/15">
             <button
               type="button"
-              onClick={() => handleSubmit("DRAFT")}
-              className="retro-btn px-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] text-[#1C1715] font-mono font-bold text-xs hover:bg-[#E8F1EC] transition-all inline-flex items-center gap-2 shadow-retro-sm"
+              disabled={submitting}
+              onClick={() => void handleSubmit("DRAFT")}
+              className="retro-btn px-4 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FFFDF9] text-[#1C1715] font-mono font-bold text-xs hover:bg-[#E8F1EC] transition-all inline-flex items-center gap-2 shadow-retro-sm disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
-              <span>Draft Campaign</span>
+              <span>{submitting ? "Saving..." : "Draft Campaign"}</span>
             </button>
             <button
               type="button"
-              onClick={() => handleSubmit("PUBLISH")}
-              className="retro-btn px-5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] transition-all inline-flex items-center gap-2 shadow-retro"
+              disabled={submitting}
+              onClick={() => void handleSubmit("PUBLISH")}
+              className="retro-btn px-5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#5E1015] text-[#FAF6EE] font-mono font-bold text-xs hover:bg-[#490C10] transition-all inline-flex items-center gap-2 shadow-retro disabled:opacity-50"
             >
               <Rocket className="w-4 h-4" />
-              <span>Publish Campaign</span>
+              <span>{submitting ? "Publishing..." : "Publish Campaign"}</span>
             </button>
           </div>
         </div>
@@ -926,7 +1101,7 @@ function CampaignBuilderForm() {
                   <Wallet className="w-4 h-4" />
                   Available Wallet:
                 </span>
-                <span className="text-[#142B1D]">{formatINR(INITIAL_WALLET.walletBalancePaise)}</span>
+                <span className="text-[#142B1D]">{formatINR(availableWalletPaise)}</span>
               </div>
 
               {hasSufficientTotal ? (

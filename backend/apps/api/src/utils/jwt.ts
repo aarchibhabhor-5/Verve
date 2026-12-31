@@ -87,10 +87,18 @@ export function verifySocketToken(token: string, secret: string): SocketTokenCla
 }
 
 export function getAuthCookieOptions(env: AppEnv): CookieOptions {
+  let isCrossOriginProd = false;
+  if (env.NODE_ENV === "production") {
+    try {
+      isCrossOriginProd = new URL(env.WEB_ORIGIN).origin !== new URL(env.API_ORIGIN).origin;
+    } catch {
+      isCrossOriginProd = false;
+    }
+  }
   return {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: isCrossOriginProd ? "none" : "lax",
     path: "/",
     maxAge: SEVEN_DAYS_MS
   };

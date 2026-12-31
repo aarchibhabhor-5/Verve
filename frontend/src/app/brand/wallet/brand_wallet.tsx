@@ -1,8 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import DepositButtonArtwork from "@/components/Wallet/DepositButtonArtwork";
 import LedgerBridgeArtwork from "@/components/Wallet/LedgerBridgeArtwork";
+import {
+  apiGet,
+  apiPost,
+  ApiError,
+  downloadInvoicePdf,
+  extractOrgId,
+  type AuthSessionPayload
+} from "@/lib/apiClient";
 import {
   INITIAL_WALLET,
   INITIAL_TRANSACTIONS,
@@ -11,6 +19,49 @@ import {
   InvoiceRecord,
   formatINR
 } from "@/lib/brandMockData";
+
+interface BackendWalletSummary {
+  orgId: string;
+  orgName: string;
+  walletBalancePaise: number;
+  lockedBalancePaise: number;
+}
+
+interface BackendWalletTx {
+  _id?: string;
+  id?: string;
+  type: WalletTransactionRecord["type"];
+  amount: number;
+  balanceAfter: number;
+  description: string;
+  reference: string;
+  createdAt: string;
+}
+
+interface BackendInvoiceDoc {
+  _id?: string;
+  id?: string;
+  number: string;
+  baseAmount: number;
+  clickBonusAmount: number;
+  totalAmount: number;
+  tdsRate: number;
+  tdsAmount: number;
+  netAmount: number;
+  status: InvoiceRecord["status"];
+  paidAt?: string | null;
+  createdAt: string;
+  creatorId?: {
+    name?: string;
+    creatorProfile?: { displayName?: string; handles?: Array<{ handle?: string }> };
+  };
+  collaborationId?: {
+    _id?: string;
+    campaignId?: string;
+    status?: string;
+    breach?: { resolution?: string | null };
+  };
+}
 import {
   Wallet,
   Lock,
@@ -37,6 +88,8 @@ const WALLET_HIGHLIGHTS = [
 
 export default function BrandWalletPage() {
   const [headerHovered, setHeaderHovered] = useState(false);
+  const [orgId, setOrgId] = useState<string | null>(null);
+  const [orgDisplayName, setOrgDisplayName] = useState("SkinCare Co.");
   const [walletBalancePaise, setWalletBalancePaise] = useState(INITIAL_WALLET.walletBalancePaise);
   const [lockedBalancePaise, setLockedBalancePaise] = useState(INITIAL_WALLET.lockedBalancePaise);
   const [transactions, setTransactions] = useState<WalletTransactionRecord[]>(INITIAL_TRANSACTIONS);
@@ -53,10 +106,122 @@ export default function BrandWalletPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const handleDeposit = (e: React.FormEvent) => {
+  const refreshWalletData = useCallback(async (targetOrgId: string) => {
+    const [walletRes, txRes, invRes, cmpRes] = await Promise.all([
+      apiGet<{ wallet: BackendWalletSummary }>(
+        `/api/v1/orgs/${encodeURIComponent(targetOrgId)}/wallet`
+      ),
+      apiGet<{ items: BackendWalletTx[] }>(
+        `/api/v1/orgs/${encodeURIComponent(targetOrgId)}/wallet/transactions?limit=50`
+      ),
+      apiGet<{ items: BackendInvoiceDoc[] }>(
+        `/api/v1/orgs/${encodeURIComponent(targetOrgId)}/invoices?limit=50`
+      ),
+      apiGet<{ items: Array<{ _id: string; title: string }> }>(
+        "/api/v1/campaigns?limit=50"
+      ).catch(() => ({ items: [] }))
+    ]);
+
+    const campaignTitleMap = new Map(
+      (cmpRes.items ?? []).map((c) => [c._id, c.title])
+    );
+
+    setOrgDisplayName(walletRes.wallet.orgName);
+    setWalletBalancePaise(walletRes.wallet.walletBalancePaise);
+    setLockedBalancePaise(walletRes.wallet.lockedBalancePaise);
+
+    setTransactions(
+      txRes.items.map((t) => ({
+        id: t._id || t.id || t.reference,
+        type: t.type,
+        amountPaise: t.amount,
+        balanceAfterPaise: t.balanceAfter,
+        description: t.description,
+        reference: t.reference,
+        createdAt: t.createdAt
+      }))
+    );
+
+    setInvoices(
+      invRes.items.map((inv) => {
+        const collabObj = inv.collaborationId;
+        const collabId = collabObj?._id ? String(collabObj._id) : "";
+        const campTitle =
+          (collabObj?.campaignId && campaignTitleMap.get(String(collabObj.campaignId))) ||
+          "Escrow Campaign";
+        const creatorName =
+          inv.creatorId?.creatorProfile?.displayName ||
+          inv.creatorId?.name ||
+          "Creator";
+        const creatorHandle =
+          inv.creatorId?.creatorProfile?.handles?.[0]?.handle || "@creator";
+        const breachPending =
+          collabObj?.status === "BREACHED" &&
+          !collabObj.breach?.resolution &&
+          inv.status === "LOCKED";
+
+        return {
+          id: inv._id || inv.id || inv.number,
+          number: inv.number,
+          collaborationId: collabId,
+          campaignTitle: campTitle,
+          creatorName,
+          creatorHandle,
+          baseAmountPaise: inv.baseAmount,
+          clickBonusPaise: inv.clickBonusAmount,
+          totalAmountPaise: inv.totalAmount,
+          tdsRate: inv.tdsRate,
+          tdsAmountPaise: inv.tdsAmount,
+          netAmountPaise: inv.netAmount,
+          status: inv.status,
+          breachPendingResolution: breachPending,
+          issuedAt: inv.createdAt,
+          paidAt: inv.paidAt ?? undefined
+        };
+      })
+    );
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      try {
+        const me = await apiGet<AuthSessionPayload>("/api/v1/auth/me");
+        const resolvedOrgId = extractOrgId(me.organization);
+        if (!active || !me.organization || !resolvedOrgId) return;
+        setOrgId(resolvedOrgId);
+        setOrgDisplayName(me.organization.name);
+        await refreshWalletData(resolvedOrgId);
+      } catch {
+        // Fallback when unauthenticated preview
+      }
+    }
+    void init();
+    return () => {
+      active = false;
+    };
+  }, [refreshWalletData]);
+
+  const handleDeposit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (depositINR < 1000) return;
     const amountPaise = Math.round(depositINR * 100);
+
+    if (orgId) {
+      try {
+        await apiPost(`/api/v1/orgs/${encodeURIComponent(orgId)}/wallet/deposit`, {
+          amountPaise
+        });
+        await refreshWalletData(orgId);
+        setDepositOpen(false);
+        showToast(`Deposited ${formatINR(amountPaise)} into Available Wallet.`);
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Deposit failed.");
+        return;
+      }
+    }
+
     const nextBalance = walletBalancePaise + amountPaise;
     setWalletBalancePaise(nextBalance);
     setTransactions((prev) => [
@@ -75,8 +240,20 @@ export default function BrandWalletPage() {
     showToast(`Deposited ${formatINR(amountPaise)} into Available Wallet.`);
   };
 
-  const handleMarkPaid = (inv: InvoiceRecord) => {
+  const handleMarkPaid = async (inv: InvoiceRecord) => {
     if (inv.status !== "UNLOCKED") return;
+    if (orgId && /^[a-f0-9]{24}$/i.test(inv.id)) {
+      try {
+        await apiPost(`/api/v1/invoices/${encodeURIComponent(inv.id)}/mark-paid`);
+        await refreshWalletData(orgId);
+        showToast(`Invoice ${inv.number} marked PAID (${formatINR(inv.netAmountPaise)} net + 10% TDS).`);
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Failed to mark paid.");
+        return;
+      }
+    }
+
     setInvoices((prev) =>
       prev.map((i) =>
         i.id === inv.id
@@ -99,8 +276,27 @@ export default function BrandWalletPage() {
     showToast(`Invoice ${inv.number} marked PAID (${formatINR(inv.netAmountPaise)} net + 10% TDS).`);
   };
 
-  const handleResolveBreach = (inv: InvoiceRecord, action: "REFUND" | "RELEASE") => {
+  const handleResolveBreach = async (inv: InvoiceRecord, action: "REFUND" | "RELEASE") => {
     if (!inv.breachPendingResolution) return;
+    if (orgId && /^[a-f0-9]{24}$/i.test(inv.collaborationId)) {
+      try {
+        await apiPost(
+          `/api/v1/collaborations/${encodeURIComponent(inv.collaborationId)}/resolve-breach`,
+          { action }
+        );
+        await refreshWalletData(orgId);
+        showToast(
+          action === "REFUND"
+            ? `Breach resolved: ${inv.number} refunded to Available Wallet.`
+            : `Manual override: ${inv.number} unlocked for creator payout.`
+        );
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Could not resolve breach.");
+        return;
+      }
+    }
+
     const lockPaise = inv.totalAmountPaise;
     if (action === "REFUND") {
       const nextWallet = walletBalancePaise + lockPaise;
@@ -554,7 +750,7 @@ export default function BrandWalletPage() {
             <div className="space-y-2 text-xs font-mono bg-[#FAF6EE] p-4 rounded-xl border border-[#1C1715]/20">
               <div className="flex justify-between">
                 <span className="text-[#766E6A]">Brand Org:</span>
-                <strong>SkinCare Co.</strong>
+                <strong>{orgDisplayName}</strong>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#766E6A]">Creator:</span>
@@ -589,7 +785,21 @@ export default function BrandWalletPage() {
             </div>
 
             <button
-              onClick={() => {
+              onClick={async () => {
+                if (orgId && /^[a-f0-9]{24}$/i.test(previewInvoice.id)) {
+                  try {
+                    await downloadInvoicePdf(
+                      previewInvoice.id,
+                      `Invoice-${previewInvoice.number}-TDS.pdf`
+                    );
+                    showToast(`Downloaded Invoice-${previewInvoice.number}-TDS.pdf`);
+                    setPreviewInvoice(null);
+                    return;
+                  } catch (err) {
+                    showToast(err instanceof ApiError ? err.message : "PDF available once UNLOCKED/PAID.");
+                    return;
+                  }
+                }
                 showToast(`Downloaded ${previewInvoice.number}.pdf`);
                 setPreviewInvoice(null);
               }}

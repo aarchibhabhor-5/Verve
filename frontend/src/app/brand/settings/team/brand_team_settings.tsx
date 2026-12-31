@@ -1,6 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import {
+  apiDelete,
+  apiGet,
+  apiPatch,
+  apiPost,
+  ApiError,
+  extractOrgId,
+  type AuthSessionPayload
+} from "@/lib/apiClient";
 import {
   INITIAL_TEAM_MEMBERS,
   TeamMemberRecord,
@@ -17,8 +26,9 @@ import {
 } from "lucide-react";
 
 export default function BrandTeamSettingsPage() {
+  const [orgId, setOrgId] = useState<string | null>(null);
   const [orgName, setOrgName] = useState("SkinCare Co.");
-  const [planTier] = useState<"FREE" | "PRO" | "SCALE">("PRO");
+  const [planTier, setPlanTier] = useState<"FREE" | "PRO" | "SCALE">("PRO");
   const [members, setMembers] = useState<TeamMemberRecord[]>(INITIAL_TEAM_MEMBERS);
 
   const [inviteEmail, setInviteEmail] = useState("");
@@ -30,11 +40,86 @@ export default function BrandTeamSettingsPage() {
     setTimeout(() => setToastMessage(null), 3200);
   };
 
+  const loadWorkspaceTeam = async (resolvedOrgId: string) => {
+    const res = await apiGet<{
+      members: Array<{
+        userId: string;
+        name: string;
+        email: string;
+        role: OrgRole;
+        joinedAt: string;
+        status: "ACTIVE";
+      }>;
+      pendingInvites: Array<{
+        inviteId: string;
+        email: string;
+        role: OrgRole;
+        expiresAt: string;
+        status: "PENDING_INVITE";
+      }>;
+    }>(`/api/v1/orgs/${encodeURIComponent(resolvedOrgId)}/members`);
+
+    const activeRows: TeamMemberRecord[] = res.members.map((m) => ({
+      id: m.userId,
+      name: m.name,
+      email: m.email,
+      role: m.role,
+      joinedAt: m.joinedAt,
+      status: "ACTIVE"
+    }));
+    const pendingRows: TeamMemberRecord[] = res.pendingInvites.map((inv) => ({
+      id: inv.inviteId,
+      name: inv.email,
+      email: inv.email,
+      role: inv.role,
+      joinedAt: inv.expiresAt,
+      status: "PENDING_INVITE"
+    }));
+    setMembers([...activeRows, ...pendingRows]);
+  };
+
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      try {
+        const me = await apiGet<AuthSessionPayload>("/api/v1/auth/me");
+        const resolvedOrgId = extractOrgId(me.organization);
+        if (!active || !me.organization || !resolvedOrgId) return;
+        setOrgId(resolvedOrgId);
+        setOrgName(me.organization.name);
+        if (me.organization.planTier === "FREE" || me.organization.planTier === "PRO" || me.organization.planTier === "SCALE") {
+          setPlanTier(me.organization.planTier);
+        }
+        await loadWorkspaceTeam(resolvedOrgId);
+      } catch {
+        // Fallback when unauthenticated preview
+      }
+    }
+    void init();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const ownerCount = members.filter(
     (m) => m.role === "OWNER" && m.status === "ACTIVE"
   ).length;
 
-  const handleInvite = (e: React.FormEvent) => {
+  const handleSaveOrgName = async () => {
+    if (orgId) {
+      try {
+        await apiPatch(`/api/v1/orgs/${encodeURIComponent(orgId)}`, { name: orgName });
+        showToast("Organization name saved.");
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Failed to save organization name.");
+        return;
+      }
+    }
+    showToast("Organization name saved.");
+  };
+
+  const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     const email = inviteEmail.trim().toLowerCase();
     if (!email || !email.includes("@")) {
@@ -45,6 +130,27 @@ export default function BrandTeamSettingsPage() {
       showToast("This email is already a member or has a pending invite.");
       return;
     }
+
+    if (orgId) {
+      try {
+        const res = await apiPost<{ inviteUrl?: string }>(
+          `/api/v1/orgs/${encodeURIComponent(orgId)}/invites`,
+          { email, role: inviteRole }
+        );
+        await loadWorkspaceTeam(orgId);
+        setInviteEmail("");
+        showToast(
+          res.inviteUrl
+            ? `Invite created (${res.inviteUrl})`
+            : `Invite sent to ${email} as ${inviteRole}.`
+        );
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Could not send invite.");
+        return;
+      }
+    }
+
     setMembers((prev) => [
       ...prev,
       {
@@ -60,10 +166,21 @@ export default function BrandTeamSettingsPage() {
     showToast(`Invite sent to ${email} as ${inviteRole} (7-day token hashed).`);
   };
 
-  const handleRoleChange = (member: TeamMemberRecord, nextRole: OrgRole) => {
+  const handleRoleChange = async (member: TeamMemberRecord, nextRole: OrgRole) => {
     if (member.role === "OWNER" && nextRole !== "OWNER" && ownerCount <= 1) {
       showToast("Organization must always keep at least one active Owner.");
       return;
+    }
+    if (orgId && member.status === "ACTIVE") {
+      try {
+        await apiPatch(
+          `/api/v1/orgs/${encodeURIComponent(orgId)}/members/${encodeURIComponent(member.id)}`,
+          { role: nextRole }
+        );
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Failed to update role.");
+        return;
+      }
     }
     setMembers((prev) =>
       prev.map((m) => (m.id === member.id ? { ...m, role: nextRole } : m))
@@ -71,10 +188,20 @@ export default function BrandTeamSettingsPage() {
     showToast(`Updated ${member.name}'s role to ${nextRole}.`);
   };
 
-  const handleRemove = (member: TeamMemberRecord) => {
+  const handleRemove = async (member: TeamMemberRecord) => {
     if (member.role === "OWNER" && member.status === "ACTIVE" && ownerCount <= 1) {
       showToast("Cannot remove the sole Owner of the organization.");
       return;
+    }
+    if (orgId && member.status === "ACTIVE") {
+      try {
+        await apiDelete(
+          `/api/v1/orgs/${encodeURIComponent(orgId)}/members/${encodeURIComponent(member.id)}`
+        );
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Failed to remove member.");
+        return;
+      }
     }
     setMembers((prev) => prev.filter((m) => m.id !== member.id));
     showToast(`Removed ${member.email} from ${orgName}.`);
@@ -131,7 +258,7 @@ export default function BrandTeamSettingsPage() {
             />
           </div>
           <button
-            onClick={() => showToast("Organization name saved.")}
+            onClick={() => void handleSaveOrgName()}
             className="retro-btn px-4 py-2 rounded-xl border-2 border-[#1C1715] bg-[#173020] text-[#FAF6EE] font-mono font-bold text-xs shadow-retro-sm"
           >
             Save Organization

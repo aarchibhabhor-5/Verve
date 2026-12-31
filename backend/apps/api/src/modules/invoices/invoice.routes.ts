@@ -3,10 +3,12 @@ import { z } from "zod";
 import { INVOICE_STATUSES } from "@verve/shared";
 import type { AppEnv } from "../../config/env";
 import { createR2Service, type R2Service } from "../../integrations/r2";
+import { AppError } from "../../middleware/errorHandler";
 import { createRequireAuth, requireCreator, requireOrgRole } from "../../middleware/auth";
 import { createWriteRateLimiter } from "../../middleware/rateLimit";
 import { asyncHandler, parseBody } from "../../utils/http";
 import {
+  generateAndAttachInvoicePdf,
   getInvoicePdfSignedUrl,
   withdrawCreatorInvoice
 } from "../settlement/settlement.service";
@@ -61,8 +63,31 @@ export function createInvoiceRouter(env: AppEnv, r2?: R2Service): Router {
     "/:id/pdf",
     requireAuth,
     asyncHandler(async (req, res) => {
+      const invoiceId = String(req.params.id ?? "");
+      if (String(req.query.download ?? "") === "1" || String(req.query.mode ?? "") === "stream") {
+        const invoice = await getAuthorizedInvoice(invoiceId, req.auth!);
+        if (invoice.status !== "UNLOCKED" && invoice.status !== "PAID") {
+          throw new AppError(
+            409,
+            "PDF_NOT_AVAILABLE",
+            `Invoice PDF is only available once UNLOCKED or PAID (current: ${invoice.status})`
+          );
+        }
+        const { buffer } = await generateAndAttachInvoicePdf({
+          invoiceId: invoice._id,
+          r2: resolvedR2
+        });
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="Invoice-${invoice.number}-TDS.pdf"`
+        );
+        res.status(200).send(buffer);
+        return;
+      }
+
       const { signedUrl } = await getInvoicePdfSignedUrl({
-        invoiceIdRaw: String(req.params.id ?? ""),
+        invoiceIdRaw: invoiceId,
         auth: req.auth!,
         r2: resolvedR2
       });

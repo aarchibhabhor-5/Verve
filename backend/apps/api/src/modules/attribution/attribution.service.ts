@@ -5,7 +5,7 @@ import type { AppEnv } from "../../config/env";
 import { logger } from "../../config/logger";
 import type { AuthenticatedContext } from "../../middleware/auth";
 import { AppError } from "../../middleware/errorHandler";
-import { CampaignModel, ClickEventModel, CollaborationModel } from "../../models";
+import { CampaignModel, ClickEventModel, CollaborationModel, ConversionEventModel } from "../../models";
 import { assertObjectId } from "../../utils/http";
 import type { AttributionCacheStore, SlugCacheEntry } from "./attribution.store";
 
@@ -449,4 +449,61 @@ export async function flushClickQueueBatch(params: {
     flushed: docs.length,
     collaborationsUpdated: uniqueIncrementMap.size
   };
+}
+
+/** P2: Public conversion postback authenticated by `conversionKey` + `slug`, deduping by `orderId`. */
+export async function recordConversionPostback(input: {
+  slug: string;
+  conversionKey: string;
+  orderId: string;
+  orderValuePaise: number;
+}) {
+  const collab = await CollaborationModel.findOne({ trackingSlug: input.slug }).select(
+    "_id campaignId"
+  );
+  if (!collab) {
+    throw new AppError(404, "SLUG_NOT_FOUND", "Tracking link slug not found");
+  }
+
+  const campaign = await CampaignModel.findById(collab.campaignId).select("conversionKey");
+  if (!campaign) {
+    throw new AppError(404, "CAMPAIGN_NOT_FOUND", "Campaign not found");
+  }
+
+  const expectedBuf = Buffer.from(campaign.conversionKey, "utf8");
+  const actualBuf = Buffer.from(input.conversionKey, "utf8");
+  if (
+    expectedBuf.length !== actualBuf.length ||
+    !crypto.timingSafeEqual(expectedBuf, actualBuf)
+  ) {
+    throw new AppError(401, "INVALID_CONVERSION_KEY", "Invalid campaign conversionKey");
+  }
+
+  try {
+    const event = await ConversionEventModel.create({
+      collaborationId: collab._id,
+      orderId: input.orderId,
+      orderValue: input.orderValuePaise,
+      ts: new Date()
+    });
+
+    await CollaborationModel.updateOne(
+      { _id: collab._id },
+      { $inc: { conversions: 1 } }
+    );
+
+    return {
+      accepted: true,
+      deduplicated: false,
+      conversionId: event._id.toString()
+    };
+  } catch (err) {
+    if ((err as { code?: number }).code === 11000) {
+      return {
+        accepted: true,
+        deduplicated: true
+      };
+    }
+    throw err;
+  }
 }

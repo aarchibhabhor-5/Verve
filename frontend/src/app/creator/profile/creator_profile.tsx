@@ -1,8 +1,51 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
+import { apiGet, apiPost, apiPut, ApiError, uploadPresignedFile } from "@/lib/apiClient";
 import { INITIAL_CREATOR_PROFILE, CreatorProfileData } from "@/lib/creatorMockData";
+
+interface BackendOwnProfile {
+  id: string;
+  name: string;
+  email: string;
+  creatorProfile: {
+    displayName: string;
+    tagline: string;
+    bio: string;
+    niches: string[];
+    handles: Array<{
+      platform: "YOUTUBE" | "INSTAGRAM";
+      handle: string;
+      followers: number;
+      engagementRate: number;
+      verified: boolean;
+    }>;
+    audience: {
+      topCities: string[];
+      ageSplit: string[];
+      genderSplit: string[];
+    };
+    portfolio: Array<{
+      _id?: string;
+      title: string;
+      platform: "YOUTUBE" | "INSTAGRAM";
+      views?: string;
+      ctrLabel?: string;
+      videoUrl?: string;
+    }>;
+    reliabilityScore: number;
+    stats: { completed: number; breached: number; onTimeDrafts: number; totalDrafts: number };
+    payoutDetails: {
+      method: "UPI" | "BANK";
+      upiId?: string;
+      accountHolder?: string;
+      accountLast4?: string;
+      ifsc?: string;
+      panMasked?: string;
+    };
+  };
+}
 import {
   CheckCircle2,
   CreditCard,
@@ -28,11 +71,77 @@ export default function CreatorProfilePage() {
   const [savedToast, setSavedToast] = useState<string | null>(null);
   const [newClipTitle, setNewClipTitle] = useState("");
   const [newClipPlatform, setNewClipPlatform] = useState<"YOUTUBE" | "INSTAGRAM">("YOUTUBE");
+  const [clipFile, setClipFile] = useState<File | null>(null);
+  const [upiInput, setUpiInput] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const showToast = (msg: string) => {
     setSavedToast(msg);
     setTimeout(() => setSavedToast(null), 3000);
   };
+
+  useEffect(() => {
+    let active = true;
+    async function loadProfile() {
+      try {
+        const res = await apiGet<BackendOwnProfile>("/api/v1/creators/me/profile");
+        if (!active) return;
+        const cp = res.creatorProfile;
+        const onTimePct =
+          cp.stats.totalDrafts > 0
+            ? Math.round((cp.stats.onTimeDrafts / cp.stats.totalDrafts) * 100)
+            : 100;
+        setProfile({
+          displayName: cp.displayName,
+          handle: cp.handles[0]?.handle || "@creator",
+          tierLabel: `TIER 1 · ${cp.reliabilityScore >= 90 ? "VERIFIED CREATOR" : "ACTIVE CREATOR"}`,
+          tagline: cp.tagline || "Verified Verve Creator",
+          bio: cp.bio || "",
+          niches: cp.niches.length > 0 ? cp.niches : ["Skincare"],
+          handles: cp.handles.map((h) => ({
+            platform: h.platform,
+            handle: h.handle,
+            followers: h.followers >= 1000 ? `${Math.round(h.followers / 1000)}K` : String(h.followers),
+            engagementRate: `${h.engagementRate}%`,
+            verified: h.verified
+          })),
+          audience: {
+            topCities: cp.audience.topCities.join(", "),
+            ageSplit: cp.audience.ageSplit.join(", "),
+            genderSplit: cp.audience.genderSplit.join(" · ")
+          },
+          stats: {
+            completedDeals: cp.stats.completed,
+            breachedDeals: cp.stats.breached,
+            onTimeRate: `${onTimePct}%`,
+            complianceRate: cp.stats.breached === 0 ? "100%" : `${Math.max(0, 100 - cp.stats.breached * 10)}%`
+          },
+          reliabilityScore: cp.reliabilityScore,
+          payoutDetails: {
+            method: cp.payoutDetails.method,
+            upiId: cp.payoutDetails.upiId || "aarchi***@okhdfcbank",
+            accountHolder: cp.payoutDetails.accountHolder || cp.displayName,
+            accountLast4: cp.payoutDetails.accountLast4 || "4821",
+            ifsc: cp.payoutDetails.ifsc || "HDFC0000240",
+            panMasked: cp.payoutDetails.panMasked || "ABCPB***4F"
+          },
+          portfolio: cp.portfolio.map((clip, i) => ({
+            id: clip._id || `pf-${i}`,
+            title: clip.title,
+            platform: clip.platform,
+            views: clip.views || "Tracked Clip",
+            ctrLabel: clip.ctrLabel || "Portfolio"
+          }))
+        });
+      } catch {
+        // Fallback when previewing unauthenticated
+      }
+    }
+    void loadProfile();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleNiche = (niche: string) => {
     setProfile((prev) => {
@@ -42,9 +151,58 @@ export default function CreatorProfilePage() {
     });
   };
 
-  const handleAddPortfolioClip = (e: React.FormEvent) => {
+  const handleAddPortfolioClip = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newClipTitle.trim()) return;
+
+    try {
+      let videoUrl: string | undefined;
+      if (clipFile) {
+        const presigned = await apiPost<{
+          uploadUrl: string;
+          downloadUrl: string;
+        }>("/api/v1/creators/me/portfolio/upload-url", {
+          filename: clipFile.name,
+          contentType: (clipFile.type as "video/mp4" | "image/jpeg" | "image/png") || "video/mp4",
+          sizeBytes: clipFile.size
+        });
+        const uploaded = await uploadPresignedFile({
+          uploadUrl: presigned.uploadUrl,
+          file: clipFile
+        });
+        if (uploaded.uploadedDirectly) {
+          videoUrl = presigned.downloadUrl;
+        }
+      }
+
+      const updated = await apiPost<BackendOwnProfile>("/api/v1/creators/me/portfolio", {
+        title: newClipTitle.trim(),
+        platform: newClipPlatform,
+        views: "New Upload",
+        ctrLabel: "Featured",
+        ...(videoUrl ? { videoUrl } : {})
+      });
+      setProfile((prev) => ({
+        ...prev,
+        portfolio: updated.creatorProfile.portfolio.map((c, idx) => ({
+          id: c._id || `pf-${idx}`,
+          title: c.title,
+          platform: c.platform,
+          views: c.views || "Tracked Clip",
+          ctrLabel: c.ctrLabel || "Portfolio"
+        }))
+      }));
+      setNewClipTitle("");
+      setClipFile(null);
+      showToast("Portfolio clip synced to your public Media Kit.");
+      return;
+    } catch (err) {
+      if (err instanceof ApiError && err.status !== 401) {
+        showToast(err.message);
+        return;
+      }
+    }
+
     setProfile((prev) => ({
       ...prev,
       portfolio: [
@@ -62,8 +220,46 @@ export default function CreatorProfilePage() {
     showToast("Portfolio highlight added to public media kit.");
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSavingProfile(true);
+    try {
+      const updated = await apiPut<BackendOwnProfile>("/api/v1/creators/me/profile", {
+        displayName: profile.displayName,
+        tagline: profile.tagline,
+        bio: profile.bio,
+        niches: profile.niches,
+        audience: {
+          topCities: splitAudienceLines(profile.audience.topCities),
+          ageSplit: splitAudienceLines(profile.audience.ageSplit),
+          genderSplit: splitAudienceLines(profile.audience.genderSplit)
+        },
+        payoutDetails: {
+          method: profile.payoutDetails.method,
+          ...(upiInput.trim() ? { upiId: upiInput.trim() } : { upiId: profile.payoutDetails.upiId }),
+          panMasked: profile.payoutDetails.panMasked
+        }
+      });
+      if (updated.creatorProfile?.payoutDetails?.upiId) {
+        setProfile((prev) => ({
+          ...prev,
+          payoutDetails: {
+            ...prev.payoutDetails,
+            upiId: updated.creatorProfile.payoutDetails.upiId!
+          }
+        }));
+        setUpiInput("");
+      }
+      showToast("Creator Media Kit & masked payout settings saved to database.");
+      return;
+    } catch (err) {
+      if (err instanceof ApiError && err.status !== 401) {
+        showToast(err.message);
+        return;
+      }
+    } finally {
+      setSavingProfile(false);
+    }
     showToast("Creator Media Kit & masked payout settings saved.");
   };
 
@@ -287,6 +483,13 @@ export default function CreatorProfilePage() {
                   <>
                     <span className="text-[10px] text-[#766E6A]">VERIFIED UPI VPA (MASKED)</span>
                     <p className="font-bold text-[#1C1715]">{profile.payoutDetails.upiId}</p>
+                    <input
+                      type="text"
+                      value={upiInput}
+                      onChange={(e) => setUpiInput(e.target.value)}
+                      placeholder="Update raw UPI ID (e.g. name@okhdfcbank)"
+                      className="clay-input w-full mt-1 px-2.5 py-1.5 text-[11px] font-jetbrains text-[#1C1715]"
+                    />
                   </>
                 ) : (
                   <>
@@ -303,10 +506,11 @@ export default function CreatorProfilePage() {
 
               <button
                 type="submit"
-                className="w-full clay-btn clay-btn-coral font-spaceGrotesk font-bold text-xs py-3 flex items-center justify-center gap-2"
+                disabled={savingProfile}
+                className="w-full clay-btn clay-btn-coral font-spaceGrotesk font-bold text-xs py-3 flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>Save Media Kit &amp; Payout</span>
+                <span>{savingProfile ? "Saving..." : "Save Media Kit & Payout"}</span>
               </button>
             </div>
           </div>
@@ -338,6 +542,15 @@ export default function CreatorProfilePage() {
               <option value="YOUTUBE">YOUTUBE</option>
               <option value="INSTAGRAM">INSTAGRAM</option>
             </select>
+            <label className="cursor-pointer clay-btn clay-btn-white px-3.5 py-2.5 text-xs font-jetbrains font-bold text-[#1C1715] flex items-center">
+              <span>{clipFile ? clipFile.name.slice(0, 14) : "Attach MP4"}</span>
+              <input
+                type="file"
+                accept="video/mp4,image/jpeg,image/png"
+                className="hidden"
+                onChange={(e) => setClipFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
             <button
               type="submit"
               className="clay-btn clay-btn-mint font-spaceGrotesk font-bold text-xs px-5 py-2.5 flex items-center gap-1.5"

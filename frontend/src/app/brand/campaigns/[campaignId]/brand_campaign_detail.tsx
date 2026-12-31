@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { apiGet, apiPost, ApiError } from "@/lib/apiClient";
 import {
   INITIAL_CAMPAIGNS,
   INITIAL_APPLICANTS,
@@ -10,8 +11,16 @@ import {
   CLICK_TIMESERIES_DEMO,
   ApplicantRecord,
   CollaborationRecord,
+  CollaborationStatus,
+  CampaignStatus,
   formatINR
 } from "@/lib/brandMockData";
+
+interface TimeseriesPoint {
+  day: string;
+  clicks: number;
+  conversions: number;
+}
 import {
   ArrowLeft,
   Sparkles,
@@ -66,17 +75,237 @@ export default function CampaignDetailCommandCenter({
       : INITIAL_COLLABORATIONS
   );
 
+  const [analyticsSeries, setAnalyticsSeries] = useState<TimeseriesPoint[]>(CLICK_TIMESERIES_DEMO);
+  const [analyticsSummary, setAnalyticsSummary] = useState<{
+    totalVerifiedClicks: number;
+    totalConversions: number;
+    blendedCpcPaise: number;
+  } | null>(null);
+
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3200);
   };
 
+  const loadCommandCenter = useCallback(async () => {
+    if (!/^[a-f0-9]{24}$/i.test(campaignId)) return;
+    try {
+      const [cmpRes, appRes, colRes, anaRes, tsRes] = await Promise.all([
+        apiGet<{
+          campaign: {
+            _id: string;
+            code: string;
+            title: string;
+            productCategory: string;
+            targetAudience: string;
+            niches: string[];
+            briefMarkdown: string;
+            deliverables: Array<{ type: "REEL" | "SHORT" | "STORY" | "POST"; count: number }>;
+            requiredTags: { mentions: string[]; hashtags: string[] };
+            compensationType: "FIXED" | "AFFILIATE_CPC" | "BARTER_CASH";
+            payoutPerCreator: number;
+            cpcRate?: number;
+            maxBonusPerCreator?: number;
+            barterDescription?: string;
+            targetUrl: string;
+            liveDurationDays: number;
+            draftTurnaroundDays: number;
+            applicationDeadline: string;
+            slots: number;
+            slotsFilled: number;
+            applicantCount: number;
+            budgetTotal: number;
+            budgetCommitted: number;
+            status: CampaignStatus;
+            coverImage?: string;
+            createdAt: string;
+          };
+        }>(`/api/v1/campaigns/${encodeURIComponent(campaignId)}`),
+        apiGet<{
+          items: Array<{
+            id: string;
+            campaignId: string;
+            pitch: string;
+            status: "APPLIED" | "ACCEPTED" | "REJECTED";
+            createdAt: string;
+            creator: {
+              id: string;
+              displayName: string;
+              primaryHandle: string;
+              primaryPlatform: "YOUTUBE" | "INSTAGRAM";
+              totalFollowers: number;
+              followerTier: "NANO" | "MICRO" | "MID";
+              maxEngagementRate: number;
+              reliabilityScore: number;
+              niches: string[];
+              bio: string;
+              audience: { topCities: string[]; ageSplit: string[]; genderSplit: string[] };
+              stats: { completed: number; breached: number; onTimeDrafts: number; totalDrafts: number };
+              portfolio: Array<{ title: string; platform: string; views?: string }>;
+            };
+          }>;
+        }>(`/api/v1/campaigns/${encodeURIComponent(campaignId)}/applicants`),
+        apiGet<{
+          items: Array<{
+            id: string;
+            campaignId: string;
+            status: CollaborationStatus;
+            escrowLocked: number;
+            daysVerified: number;
+            contractedDays: number;
+            verifiedClicks: number;
+            conversions: number;
+            trackingSlug?: string;
+            livePostUrl?: string;
+            breach?: { reason: string | null };
+            selectedPlatform: "YOUTUBE" | "INSTAGRAM";
+            creator?: { displayName?: string; primaryHandle?: string };
+            drafts?: unknown[];
+          }>;
+        }>(`/api/v1/campaigns/${encodeURIComponent(campaignId)}/collaborations?limit=50`),
+        apiGet<{
+          summary: {
+            totalVerifiedClicks: number;
+            totalConversions: number;
+            blendedCpcPaise: number;
+          };
+        }>(`/api/v1/campaigns/${encodeURIComponent(campaignId)}/analytics`).catch(() => null),
+        apiGet<{
+          series: Array<{ date: string; uniqueClicks: number }>;
+        }>(`/api/v1/campaigns/${encodeURIComponent(campaignId)}/analytics/timeseries?interval=day`).catch(
+          () => null
+        )
+      ]);
+
+      const c = cmpRes.campaign;
+      setCampaign({
+        id: c._id,
+        code: c.code,
+        title: c.title,
+        productCategory: c.productCategory,
+        targetAudience: c.targetAudience,
+        niches: c.niches,
+        briefMarkdown: c.briefMarkdown,
+        deliverables: c.deliverables,
+        requiredTags: c.requiredTags,
+        compensationType: c.compensationType,
+        payoutPerCreatorPaise: c.payoutPerCreator,
+        cpcRatePaise: c.cpcRate ?? 0,
+        maxBonusPerCreatorPaise: c.maxBonusPerCreator ?? 0,
+        barterDescription: c.barterDescription,
+        targetUrl: c.targetUrl,
+        liveDurationDays: c.liveDurationDays,
+        draftTurnaroundDays: c.draftTurnaroundDays,
+        applicationDeadline: String(c.applicationDeadline).slice(0, 10),
+        slots: c.slots,
+        slotsFilled: c.slotsFilled,
+        applicantCount: c.applicantCount,
+        budgetTotalPaise: c.budgetTotal,
+        budgetCommittedPaise: c.budgetCommitted,
+        status: c.status,
+        coverImage: c.coverImage,
+        createdAt: String(c.createdAt).slice(0, 10)
+      });
+
+      setApplicants(
+        appRes.items.map((item) => ({
+          id: item.creator.id,
+          collabId: item.id,
+          campaignId: item.campaignId,
+          name: item.creator.displayName,
+          handle: item.creator.primaryHandle,
+          platform: item.creator.primaryPlatform,
+          followerCount: item.creator.totalFollowers,
+          followerTier: item.creator.followerTier,
+          engagementRate: item.creator.maxEngagementRate,
+          reliabilityScore: item.creator.reliabilityScore,
+          niche: item.creator.niches[0] || "Lifestyle",
+          bio: item.creator.bio,
+          pitch: item.pitch,
+          status:
+            item.status === "REJECTED"
+              ? "REJECTED"
+              : item.status === "APPLIED"
+              ? "APPLIED"
+              : "ACCEPTED",
+          appliedAt: item.createdAt,
+          audience: {
+            topCities: item.creator.audience.topCities,
+            ageSplit: item.creator.audience.ageSplit.join(", "),
+            genderSplit: item.creator.audience.genderSplit.join(" · ")
+          },
+          stats: item.creator.stats,
+          portfolio: item.creator.portfolio.map((p) => ({
+            title: p.title,
+            platform: p.platform,
+            views: p.views || "—"
+          }))
+        }))
+      );
+
+      setCollaborations(
+        colRes.items.map((col) => ({
+          id: col.id,
+          campaignId: col.campaignId,
+          campaignTitle: c.title,
+          creatorName: col.creator?.displayName || "Creator",
+          creatorHandle: col.creator?.primaryHandle || "@creator",
+          platform: col.selectedPlatform || "YOUTUBE",
+          status: col.status,
+          escrowLockedPaise: col.escrowLocked,
+          daysVerified: col.daysVerified,
+          contractedDays: col.contractedDays,
+          verifiedClicks: col.verifiedClicks,
+          conversions: col.conversions,
+          trackingSlug: col.trackingSlug || "",
+          livePostUrl: col.livePostUrl,
+          breachReason: col.breach?.reason ?? undefined,
+          drafts: []
+        }))
+      );
+
+      if (anaRes?.summary) {
+        setAnalyticsSummary(anaRes.summary);
+      }
+      if (tsRes?.series && tsRes.series.length > 0) {
+        setAnalyticsSeries(
+          tsRes.series.map((pt) => ({
+            day: pt.date.slice(5),
+            clicks: pt.uniqueClicks,
+            conversions: 0
+          }))
+        );
+      }
+    } catch {
+      // Retain sample fallback when unauthenticated
+    }
+  }, [campaignId]);
+
+  useEffect(() => {
+    void loadCommandCenter();
+  }, [loadCommandCenter]);
+
   const lockPerCreatorPaise =
     campaign.payoutPerCreatorPaise + campaign.maxBonusPerCreatorPaise;
 
-  const handleAcceptApplicant = (app: ApplicantRecord) => {
+  const handleAcceptApplicant = async (app: ApplicantRecord) => {
     if (app.status === "ACCEPTED") return;
+    if (/^[a-f0-9]{24}$/i.test(app.collabId)) {
+      try {
+        await apiPost(`/api/v1/collaborations/${encodeURIComponent(app.collabId)}/accept`);
+        await loadCommandCenter();
+        if (selectedApplicant?.collabId === app.collabId) {
+          setSelectedApplicant({ ...app, status: "ACCEPTED" });
+        }
+        showToast(`Accepted ${app.name}. Locked ${formatINR(lockPerCreatorPaise)} in Escrow Vault.`);
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Could not accept applicant.");
+        return;
+      }
+    }
+
     setApplicants((prev) =>
       prev.map((a) => (a.id === app.id ? { ...a, status: "ACCEPTED" } : a))
     );
@@ -110,8 +339,23 @@ export default function CampaignDetailCommandCenter({
     showToast(`Accepted ${app.name}. Locked ${formatINR(lockPerCreatorPaise)} in Escrow Vault.`);
   };
 
-  const handleRejectApplicant = (app: ApplicantRecord) => {
+  const handleRejectApplicant = async (app: ApplicantRecord) => {
     if (app.status === "REJECTED") return;
+    if (/^[a-f0-9]{24}$/i.test(app.collabId)) {
+      try {
+        await apiPost(`/api/v1/collaborations/${encodeURIComponent(app.collabId)}/reject`);
+        await loadCommandCenter();
+        if (selectedApplicant?.collabId === app.collabId) {
+          setSelectedApplicant({ ...app, status: "REJECTED" });
+        }
+        showToast(`Application from ${app.name} marked REJECTED.`);
+        return;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : "Could not reject applicant.");
+        return;
+      }
+    }
+
     setApplicants((prev) =>
       prev.map((a) => (a.id === app.id ? { ...a, status: "REJECTED" } : a))
     );
@@ -128,11 +372,20 @@ export default function CampaignDetailCommandCenter({
     return matchTier && matchStatus && matchRel;
   });
 
-  const totalClicks = collaborations.reduce((acc, c) => acc + c.verifiedClicks, 0);
-  const totalConversions = collaborations.reduce((acc, c) => acc + c.conversions, 0);
+  const totalClicks =
+    analyticsSummary?.totalVerifiedClicks ??
+    collaborations.reduce((acc, c) => acc + c.verifiedClicks, 0);
+  const totalConversions =
+    analyticsSummary?.totalConversions ??
+    collaborations.reduce((acc, c) => acc + c.conversions, 0);
   const totalCommitted = collaborations.reduce((acc, c) => acc + c.escrowLockedPaise, 0) || campaign.budgetCommittedPaise;
-  const blendedCpc = totalClicks > 0 ? totalCommitted / 100 / totalClicks : 0;
-  const maxDayClicks = Math.max(...CLICK_TIMESERIES_DEMO.map((d) => d.clicks), 1);
+  const blendedCpc =
+    analyticsSummary !== null
+      ? analyticsSummary.blendedCpcPaise / 100
+      : totalClicks > 0
+      ? totalCommitted / 100 / totalClicks
+      : 0;
+  const maxDayClicks = Math.max(...analyticsSeries.map((d) => d.clicks), 1);
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -164,7 +417,12 @@ export default function CampaignDetailCommandCenter({
             </Link>
             {campaign.status === "DRAFT" ? (
               <button
-                onClick={() => {
+                onClick={async () => {
+                  if (/^[a-f0-9]{24}$/i.test(campaign.id)) {
+                    await apiPost(`/api/v1/campaigns/${encodeURIComponent(campaign.id)}/publish`).catch(
+                      () => undefined
+                    );
+                  }
                   setCampaign((p) => ({ ...p, status: "OPEN" }));
                   showToast("Campaign published (DRAFT → OPEN).");
                 }}
@@ -175,7 +433,12 @@ export default function CampaignDetailCommandCenter({
               </button>
             ) : campaign.status === "OPEN" ? (
               <button
-                onClick={() => {
+                onClick={async () => {
+                  if (/^[a-f0-9]{24}$/i.test(campaign.id)) {
+                    await apiPost(`/api/v1/campaigns/${encodeURIComponent(campaign.id)}/close`).catch(
+                      () => undefined
+                    );
+                  }
                   setCampaign((p) => ({ ...p, status: "ACTIVE" }));
                   showToast("Applications closed (OPEN → ACTIVE).");
                 }}
@@ -619,7 +882,7 @@ export default function CampaignDetailCommandCenter({
                 </span>
               </div>
               <div className="h-52 flex items-end gap-3 pt-6 px-2 border-b-2 border-[#1C1715]">
-                {CLICK_TIMESERIES_DEMO.map((d) => {
+                {analyticsSeries.map((d) => {
                   const pct = Math.round((d.clicks / maxDayClicks) * 100);
                   return (
                     <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">

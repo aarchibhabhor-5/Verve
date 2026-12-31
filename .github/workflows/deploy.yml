@@ -1,0 +1,32 @@
+name: Verve Production Deploy (API + Worker + Redis)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy.yml"
+
+jobs:
+  deploy-backend:
+    name: Deploy Backend Stack via SSH Docker Compose
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_AUTO_DEPLOY == 'true'
+
+    steps:
+      - name: Deploy updated backend containers
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_PORT || 22 }}
+          script: |
+            set -euo pipefail
+            cd ${{ vars.DEPLOY_DIR || '/opt/verve' }}
+            git fetch origin main
+            git reset --hard origin/main
+            cd backend
+            docker compose --profile app --profile proxy up -d --build
+            docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health').then(r => { if (!r.ok) process.exit(1); })"

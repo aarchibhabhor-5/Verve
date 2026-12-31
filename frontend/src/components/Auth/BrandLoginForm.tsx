@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   ArrowRight,
   Building2,
   Eye,
@@ -14,7 +15,8 @@ import {
   User,
   UserPlus
 } from "lucide-react";
-import { markBrandLoginIntroPending } from "@/lib/brandSession";
+import { apiPost, ApiError, type AuthSessionPayload } from "@/lib/apiClient";
+import { clearBrandLoginIntroPending, markBrandLoginIntroPending } from "@/lib/brandSession";
 
 type AuthMode = "signin" | "signup";
 
@@ -31,8 +33,8 @@ export default function BrandLoginForm() {
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
 
   // Sign In state
-  const [email, setEmail] = useState("arun@skincare.co");
-  const [password, setPassword] = useState("verve-demo-pass");
+  const [email, setEmail] = useState("owner@demo.com");
+  const [password, setPassword] = useState("Demo@1234");
   const [showPassword, setShowPassword] = useState(false);
 
   // Sign Up state
@@ -45,19 +47,62 @@ export default function BrandLoginForm() {
   const [showSignupPassword, setShowSignupPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSignInSubmit = (e: React.FormEvent) => {
+  const handleSignInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    markBrandLoginIntroPending();
-    router.push("/brand/opening");
+    setErrorMsg(null);
+    try {
+      const res = await apiPost<AuthSessionPayload>("/api/v1/auth/login", {
+        email,
+        password
+      });
+      if (res.user.accountType !== "BRAND") {
+        await apiPost("/api/v1/auth/logout").catch(() => undefined);
+        setErrorMsg("This email belongs to a Creator account. Please use Creator Login.");
+        return;
+      }
+      if (res.showBrandOpening === false) {
+        clearBrandLoginIntroPending();
+        router.push("/brand/dashboard");
+      } else {
+        markBrandLoginIntroPending();
+        router.push("/brand/opening");
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : "Unable to reach Verve API.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleSignUpSubmit = (e: React.FormEvent) => {
+  const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    markBrandLoginIntroPending();
-    router.push("/brand/opening");
+    setErrorMsg(null);
+    try {
+      const res = await apiPost<AuthSessionPayload>("/api/v1/auth/register", {
+        accountType: "BRAND",
+        name: fullName,
+        email: signupEmail,
+        password: signupPassword,
+        orgName,
+        ...(orgSlug ? { orgSlug } : {}),
+        productCategory: orgCategory
+      });
+      if (res.showBrandOpening === false) {
+        clearBrandLoginIntroPending();
+        router.push("/brand/dashboard");
+      } else {
+        markBrandLoginIntroPending();
+        router.push("/brand/opening");
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : "Unable to register brand account.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -81,7 +126,10 @@ export default function BrandLoginForm() {
       <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#FAF6EE] border-2 border-[#1C1715] rounded-xl font-mono text-xs">
         <button
           type="button"
-          onClick={() => setAuthMode("signin")}
+          onClick={() => {
+            setAuthMode("signin");
+            setErrorMsg(null);
+          }}
           className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all ${
             authMode === "signin"
               ? "bg-[#5E1015] text-[#FAF6EE] shadow-retro-sm"
@@ -92,7 +140,10 @@ export default function BrandLoginForm() {
         </button>
         <button
           type="button"
-          onClick={() => setAuthMode("signup")}
+          onClick={() => {
+            setAuthMode("signup");
+            setErrorMsg(null);
+          }}
           className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all ${
             authMode === "signup"
               ? "bg-[#5E1015] text-[#FAF6EE] shadow-retro-sm"
@@ -103,6 +154,16 @@ export default function BrandLoginForm() {
           <span>Sign Up</span>
         </button>
       </div>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="p-3 rounded-xl bg-[#F9ECEC] border-2 border-[#881A20] text-[#881A20] font-mono text-xs flex items-center gap-2"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
 
       {authMode === "signin" ? (
         <form onSubmit={handleSignInSubmit} className="space-y-4">
@@ -281,10 +342,10 @@ export default function BrandLoginForm() {
                 id="brand-signup-password"
                 type={showSignupPassword ? "text" : "password"}
                 required
-                minLength={6}
+                minLength={8}
                 value={signupPassword}
                 onChange={(e) => setSignupPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 8 characters"
                 className="w-full pl-10 pr-10 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs text-[#1C1715] placeholder:text-[#766E6A] focus:outline-none focus:border-[#5E1015]"
               />
               <button
@@ -310,9 +371,9 @@ export default function BrandLoginForm() {
       )}
 
       <div className="pt-3 border-t border-[#1C1715]/15 flex items-center justify-between text-[11px] font-mono text-[#766E6A]">
-        <span>Frontend preview · No backend needed</span>
-        <Link href="/brand/dashboard" className="font-bold text-[#173020] hover:underline">
-          Direct Dashboard →
+        <span>Demo: owner@demo.com · Demo@1234</span>
+        <Link href="/creator/login" className="font-bold text-[#173020] hover:underline">
+          Creator Login →
         </Link>
       </div>
     </div>

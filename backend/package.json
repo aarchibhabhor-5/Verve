@@ -10,6 +10,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "seed": "pnpm --filter @verve/api seed",
     "clean": "pnpm -r clean"
   },
   "pnpm": {
