@@ -206,6 +206,19 @@ export const ResolveBreachSchema = z.object({
   action: z.enum(["REFUND", "RELEASE"])
 });
 
+export const DemoPostCreateSchema = z.object({
+  title: z.string().trim().min(1).max(160).default("Demo Sponsored Short"),
+  caption: z.string().trim().min(1).max(3000),
+  privacyStatus: z.enum(["public", "private"]).default("public")
+});
+
+export const DemoPostUpdateSchema = z.object({
+  title: z.string().trim().min(1).max(160).optional(),
+  caption: z.string().trim().min(1).max(3000).optional(),
+  privacyStatus: z.enum(["public", "private"]).optional(),
+  deleted: z.boolean().optional()
+});
+
 export const WalletDepositSchema = z.object({
   amountPaise: z.number().int().min(100_000, "Minimum simulated deposit is ₹1,000")
 });

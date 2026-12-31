@@ -21,11 +21,24 @@ import { createAuthRouter } from "./modules/auth/auth.routes";
 import { createCampaignsRouter } from "./modules/campaigns/campaign.routes";
 import { createCollaborationRouter } from "./modules/collaborations/collaboration.routes";
 import { createDraftRouter } from "./modules/drafts/draft.routes";
-import { createInvoiceRouter, createOrgInvoicesRouter } from "./modules/invoices/invoice.routes";
+import {
+  createCreatorPayoutsRouter,
+  createInvoiceRouter,
+  createOrgInvoicesRouter
+} from "./modules/invoices/invoice.routes";
 import { createInviteRouter } from "./modules/invites/invite.routes";
 import { createMarketplaceRouter } from "./modules/marketplace/marketplace.routes";
 import { createOrgRouter } from "./modules/orgs/org.routes";
+import type { ProviderRegistry } from "./modules/verification/providers";
+import {
+  createPublicDemoPostRouter,
+  createVerificationRouter
+} from "./modules/verification/verification.routes";
 import { createOrgWalletRouter } from "./modules/wallet/wallet.routes";
+import {
+  createBullLifecycleQueues,
+  type LifecycleQueueDispatcher
+} from "./queues/lifecycle.queues";
 import { createBullMediaQueue, type MediaQueueDispatcher } from "./queues/media.queue";
 import { createHealthRouter, type HealthCheckerDeps } from "./routes/health";
 
@@ -36,6 +49,8 @@ export interface CreateAppOptions {
   mediaQueue?: MediaQueueDispatcher;
   attributionStore?: AttributionCacheStore;
   redirectRateThresholdPerMin?: number;
+  lifecycleQueues?: LifecycleQueueDispatcher;
+  postProviders?: ProviderRegistry;
 }
 
 /** Configures the Express application with security, CORS, structured logging, and routes. */
@@ -45,7 +60,9 @@ export function createApp({
   r2Service,
   mediaQueue,
   attributionStore,
-  redirectRateThresholdPerMin
+  redirectRateThresholdPerMin,
+  lifecycleQueues,
+  postProviders
 }: CreateAppOptions): Express {
   const app = express();
   const httpLogger = createLogger(env.NODE_ENV);
@@ -53,6 +70,8 @@ export function createApp({
   const resolvedMediaQueue = mediaQueue ?? createBullMediaQueue(env.REDIS_URL);
   const resolvedAttributionStore =
     attributionStore ?? createRedisAttributionStore(getRedis);
+  const resolvedLifecycleQueues =
+    lifecycleQueues ?? createBullLifecycleQueues(env.REDIS_URL);
 
   app.disable("x-powered-by");
 
@@ -86,6 +105,7 @@ export function createApp({
   app.use(express.json({ limit: "1mb" }));
 
   app.use(createHealthRouter(healthDeps));
+  app.use(createPublicDemoPostRouter(env));
   app.use("/api/v1/auth", createAuthRouter(env));
   app.use("/api/v1/invites", createInviteRouter(env));
   app.use("/api/v1/orgs/:orgId/wallet", createOrgWalletRouter(env));
@@ -93,9 +113,20 @@ export function createApp({
   app.use("/api/v1/orgs", createOrgRouter(env));
   app.use("/api/v1/campaigns", createCampaignsRouter(env));
   app.use("/api/v1/marketplace", createMarketplaceRouter(env));
-  app.use("/api/v1/invoices", createInvoiceRouter(env));
+  app.use("/api/v1/invoices", createInvoiceRouter(env, resolvedR2));
+  app.use("/api/v1/creator/payouts", createCreatorPayoutsRouter(env));
   app.use("/api/v1", createDraftRouter({ env, r2: resolvedR2, mediaQueue: resolvedMediaQueue }));
   app.use("/api/v1", createTrackingLinkRouter({ env, store: resolvedAttributionStore }));
+  app.use(
+    "/api/v1",
+    createVerificationRouter({
+      env,
+      lifecycleQueues: resolvedLifecycleQueues,
+      providers: postProviders,
+      r2: resolvedR2,
+      attributionStore: resolvedAttributionStore
+    })
+  );
   app.use("/api/v1", createCollaborationRouter(env));
 
   app.use(notFoundHandler);

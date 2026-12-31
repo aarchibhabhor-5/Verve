@@ -8,11 +8,13 @@ export * from "./WalletTransaction.model";
 export * from "./ClickEvent.model";
 export * from "./Notification.model";
 export * from "./ConversionEvent.model";
+export * from "./DemoPost.model";
 
 import { CampaignModel } from "./Campaign.model";
 import { ClickEventModel } from "./ClickEvent.model";
 import { CollaborationModel } from "./Collaboration.model";
 import { ConversionEventModel } from "./ConversionEvent.model";
+import { DemoPostModel } from "./DemoPost.model";
 import { InviteModel } from "./Invite.model";
 import { InvoiceModel } from "./Invoice.model";
 import { NotificationModel } from "./Notification.model";
@@ -30,7 +32,8 @@ const ALL_MODELS = [
   WalletTransactionModel,
   ClickEventModel,
   NotificationModel,
-  ConversionEventModel
+  ConversionEventModel,
+  DemoPostModel
 ] as const;
 
 /** Synchronizes all Mongoose collection indexes (useful for tests & startup migrations). */
