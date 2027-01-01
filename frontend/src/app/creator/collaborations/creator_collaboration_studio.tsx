@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
+import StyledSelect from "@/components/ui/StyledSelect";
 import {
   apiGet,
   apiPost,
@@ -550,18 +551,19 @@ export default function CreatorCollaborationStudioPage() {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px]">
-          <select
-            aria-label="Select active collaboration"
+          <StyledSelect
+            ariaLabel="Select active collaboration"
+            variant="clay"
+            align="right"
             value={deal.collabId}
-            onChange={(e) => router.push(`/creator/collaborations/${e.target.value}`)}
-            className="clay-input px-3.5 py-1.5 text-[#1C1715] font-bold"
-          >
-            {allDeals.map((d) => (
-              <option key={d.collabId} value={d.collabId}>
-                {d.brandName} · {d.campaignTitle}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => router.push(`/creator/collaborations/${val}`)}
+            className="min-w-[230px]"
+            buttonClassName="py-1.5"
+            options={allDeals.map((d) => ({
+              value: d.collabId,
+              label: `${d.brandName} · ${d.campaignTitle}`
+            }))}
+          />
           <span className="px-3.5 py-1 rounded-full clay-btn-mint font-bold">
             {formatINR(deal.basePayoutPaise + deal.earnedBonusPaise)} Escrow
           </span>

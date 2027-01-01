@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import StyledSelect from "@/components/ui/StyledSelect";
 import {
   AlertCircle,
   ArrowRight,
@@ -274,18 +275,20 @@ export default function CreatorLoginForm() {
               >
                 Primary Niche
               </label>
-              <select
+              <StyledSelect
                 id="creator-signup-niche"
+                ariaLabel="Primary niche"
+                variant="clay"
                 value={primaryNiche}
-                onChange={(e) => setPrimaryNiche(e.target.value)}
-                className="clay-input w-full px-3 py-2.5 font-jetbrains text-xs font-bold text-[#1C1715]"
-              >
-                <option>Skincare</option>
-                <option>Lifestyle</option>
-                <option>Fitness</option>
-                <option>Streetwear</option>
-                <option>Tech</option>
-              </select>
+                onChange={setPrimaryNiche}
+                options={[
+                  { value: "Skincare", label: "Skincare" },
+                  { value: "Lifestyle", label: "Lifestyle" },
+                  { value: "Fitness", label: "Fitness" },
+                  { value: "Streetwear", label: "Streetwear" },
+                  { value: "Tech", label: "Tech" }
+                ]}
+              />
             </div>
           </div>
 

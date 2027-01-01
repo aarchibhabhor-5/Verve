@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
+import StyledSelect from "@/components/ui/StyledSelect";
 import { apiGet } from "@/lib/apiClient";
 import { resolveCategoryCoverImage } from "@/lib/brandMockData";
 import {
@@ -185,28 +186,33 @@ export default function CreatorMarketplacePage() {
 
           <div className="flex flex-wrap items-center gap-2 font-jetbrains text-[11px] shrink-0">
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#766E6A]" />
-            <select
-              aria-label="Filter by compensation type"
+            <StyledSelect
+              ariaLabel="Filter by compensation type"
+              variant="clay"
               value={compFilter}
-              onChange={(e) => setCompFilter(e.target.value as CompFilter)}
-              className="clay-input px-3.5 py-2.5 text-[#1C1715] font-bold"
-            >
-              <option value="ALL">Payout: All Types</option>
-              <option value="FIXED">Fixed Fee Only</option>
-              <option value="AFFILIATE_CPC">Fixed + Click Bonus</option>
-              <option value="BARTER_CASH">Hamper + Cash</option>
-            </select>
+              onChange={(val) => setCompFilter(val as CompFilter)}
+              className="min-w-[185px]"
+              options={[
+                { value: "ALL", label: "Payout: All Types" },
+                { value: "FIXED", label: "Fixed Fee Only" },
+                { value: "AFFILIATE_CPC", label: "Fixed + Click Bonus" },
+                { value: "BARTER_CASH", label: "Hamper + Cash" }
+              ]}
+            />
 
-            <select
-              aria-label="Filter by deadline"
+            <StyledSelect
+              ariaLabel="Filter by deadline"
+              variant="clay"
+              align="right"
               value={deadlineFilter}
-              onChange={(e) => setDeadlineFilter(e.target.value as DeadlineFilter)}
-              className="clay-input px-3.5 py-2.5 text-[#1C1715] font-bold"
-            >
-              <option value="ALL">Deadline: Any</option>
-              <option value="URGENT_5D">Urgent (≤ 5 days)</option>
-              <option value="THIS_WEEK">Within 7 days</option>
-            </select>
+              onChange={(val) => setDeadlineFilter(val as DeadlineFilter)}
+              className="min-w-[175px]"
+              options={[
+                { value: "ALL", label: "Deadline: Any" },
+                { value: "URGENT_5D", label: "Urgent (≤ 5 days)" },
+                { value: "THIS_WEEK", label: "Within 7 days" }
+              ]}
+            />
           </div>
         </div>
 

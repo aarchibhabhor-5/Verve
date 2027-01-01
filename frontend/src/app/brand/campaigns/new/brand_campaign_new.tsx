@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import StyledSelect from "@/components/ui/StyledSelect";
 import { apiGet, apiPatch, apiPost, ApiError, uploadPresignedFile } from "@/lib/apiClient";
 import {
   CAMPAIGN_CATEGORY_IMAGES,
@@ -745,20 +746,23 @@ function CampaignBuilderForm() {
             <div className="space-y-2.5">
               {deliverables.map((deliv, idx) => (
                 <div key={idx} className="flex items-center gap-3">
-                  <select
+                  <StyledSelect
+                    ariaLabel="Deliverable format"
+                    variant="retro"
+                    className="flex-1"
                     value={deliv.type}
-                    onChange={(e) => {
+                    onChange={(val) => {
                       const next = [...deliverables];
-                      next[idx] = { ...next[idx], type: e.target.value as DeliverableType };
+                      next[idx] = { ...next[idx], type: val as DeliverableType };
                       setDeliverables(next);
                     }}
-                    className="flex-1 px-3 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs font-bold text-[#1C1715]"
-                  >
-                    <option value="SHORT">YouTube Short</option>
-                    <option value="REEL">Instagram Reel</option>
-                    <option value="STORY">Story Frame</option>
-                    <option value="POST">Static / Carousel Post</option>
-                  </select>
+                    options={[
+                      { value: "SHORT", label: "YouTube Short" },
+                      { value: "REEL", label: "Instagram Reel" },
+                      { value: "STORY", label: "Story Frame" },
+                      { value: "POST", label: "Static / Carousel Post" }
+                    ]}
+                  />
                   <input
                     type="number"
                     min={1}

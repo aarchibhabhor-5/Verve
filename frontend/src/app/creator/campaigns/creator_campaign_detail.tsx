@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
+import StyledSelect from "@/components/ui/StyledSelect";
 import { apiGet, apiPost, ApiError } from "@/lib/apiClient";
 import { resolveCategoryCoverImage } from "@/lib/brandMockData";
 import {
@@ -565,24 +566,24 @@ export default function CreatorCampaignDetailPage() {
                 >
                   Primary Channel &amp; Handle
                 </label>
-                <select
+                <StyledSelect
                   id="spec-platform"
+                  ariaLabel="Primary channel and handle"
+                  variant="clay"
                   value={selectedPlatform}
-                  onChange={(e) => setSelectedPlatform(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
-                >
-                  {INITIAL_CREATOR_PROFILE.handles.map((h) => {
-                    const label = `${h.platform} (${h.handle} · ${h.followers})`;
-                    return (
-                      <option key={h.platform} value={label}>
-                        {label}
-                      </option>
-                    );
-                  })}
-                  <option value="Cross-Post (YouTube + Instagram)">
-                    Cross-Post (YouTube + Instagram)
-                  </option>
-                </select>
+                  onChange={setSelectedPlatform}
+                  buttonClassName="font-sans"
+                  options={[
+                    ...INITIAL_CREATOR_PROFILE.handles.map((h) => {
+                      const label = `${h.platform} (${h.handle} · ${h.followers})`;
+                      return { value: label, label };
+                    }),
+                    {
+                      value: "Cross-Post (YouTube + Instagram)",
+                      label: "Cross-Post (YouTube + Instagram)"
+                    }
+                  ]}
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -592,18 +593,18 @@ export default function CreatorCampaignDetailPage() {
                 >
                   Proposed Content Angle
                 </label>
-                <select
+                <StyledSelect
                   id="spec-format"
+                  ariaLabel="Proposed content angle"
+                  variant="clay"
                   value={contentFormat}
-                  onChange={(e) => setContentFormat(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
-                >
-                  {CONTENT_FORMATS.map((fmt) => (
-                    <option key={fmt} value={fmt}>
-                      {fmt}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setContentFormat}
+                  buttonClassName="font-sans"
+                  options={CONTENT_FORMATS.map((fmt) => ({
+                    value: fmt,
+                    label: fmt
+                  }))}
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -613,20 +614,21 @@ export default function CreatorCampaignDetailPage() {
                 >
                   Draft v1 Turnaround (Max {campaign.draftTurnaroundDays}d)
                 </label>
-                <select
+                <StyledSelect
                   id="spec-turnaround"
+                  ariaLabel="Draft V1 turnaround"
+                  variant="clay"
+                  align="right"
                   value={deliveryDays}
-                  onChange={(e) => setDeliveryDays(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-jetbrains font-bold text-[#1C1715]"
-                >
-                  {Array.from({ length: campaign.draftTurnaroundDays }, (_, i) => i + 1).map(
-                    (d) => (
-                      <option key={d} value={String(d)}>
-                        {d} {d === 1 ? "Day" : "Days"} from acceptance
-                      </option>
-                    )
-                  )}
-                </select>
+                  onChange={setDeliveryDays}
+                  options={Array.from(
+                    { length: campaign.draftTurnaroundDays },
+                    (_, i) => i + 1
+                  ).map((d) => ({
+                    value: String(d),
+                    label: `${d} ${d === 1 ? "Day" : "Days"} from acceptance`
+                  }))}
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -636,18 +638,18 @@ export default function CreatorCampaignDetailPage() {
                 >
                   Estimated Publish Window
                 </label>
-                <select
+                <StyledSelect
                   id="spec-publish"
+                  ariaLabel="Estimated publish window"
+                  variant="clay"
                   value={publishWindow}
-                  onChange={(e) => setPublishWindow(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
-                >
-                  {PUBLISH_WINDOWS.map((win) => (
-                    <option key={win} value={win}>
-                      {win}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setPublishWindow}
+                  buttonClassName="font-sans"
+                  options={PUBLISH_WINDOWS.map((win) => ({
+                    value: win,
+                    label: win
+                  }))}
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -657,18 +659,18 @@ export default function CreatorCampaignDetailPage() {
                 >
                   Featured Sample Clip
                 </label>
-                <select
+                <StyledSelect
                   id="spec-portfolio"
+                  ariaLabel="Featured sample clip"
+                  variant="clay"
                   value={portfolioRef}
-                  onChange={(e) => setPortfolioRef(e.target.value)}
-                  className="clay-input w-full px-3.5 py-2.5 text-xs font-sans font-bold text-[#1C1715]"
-                >
-                  {INITIAL_CREATOR_PROFILE.portfolio.map((clip) => (
-                    <option key={clip.id} value={clip.title}>
-                      {clip.title} ({clip.views})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setPortfolioRef}
+                  buttonClassName="font-sans"
+                  options={INITIAL_CREATOR_PROFILE.portfolio.map((clip) => ({
+                    value: clip.title,
+                    label: `${clip.title} (${clip.views})`
+                  }))}
+                />
               </div>
 
               <div className="space-y-1.5">

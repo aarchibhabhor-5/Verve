@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import StyledSelect from "@/components/ui/StyledSelect";
 import { apiGet, apiPost, ApiError } from "@/lib/apiClient";
 import {
   INITIAL_CAMPAIGNS,
@@ -618,40 +619,50 @@ export default function CampaignDetailCommandCenter({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <select
+              <StyledSelect
+                ariaLabel="Filter by follower tier"
+                variant="retro"
+                className="min-w-[155px]"
                 value={tierFilter}
-                onChange={(e) => setTierFilter(e.target.value as "ALL" | "NANO" | "MICRO" | "MID")}
-                className="px-3 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-bold"
-              >
-                <option value="ALL">All Tiers</option>
-                <option value="NANO">NANO (&lt;10k)</option>
-                <option value="MICRO">MICRO (10k–50k)</option>
-                <option value="MID">MID (50k–100k)</option>
-              </select>
+                onChange={(val) => setTierFilter(val as "ALL" | "NANO" | "MICRO" | "MID")}
+                options={[
+                  { value: "ALL", label: "All Tiers" },
+                  { value: "NANO", label: "NANO (<10k)" },
+                  { value: "MICRO", label: "MICRO (10k–50k)" },
+                  { value: "MID", label: "MID (50k–100k)" }
+                ]}
+              />
 
-              <select
+              <StyledSelect
+                ariaLabel="Filter by application status"
+                variant="retro"
+                className="min-w-[140px]"
                 value={statusFilter}
-                onChange={(e) =>
-                  setStatusFilter(e.target.value as "ALL" | "APPLIED" | "ACCEPTED" | "REJECTED")
+                onChange={(val) =>
+                  setStatusFilter(val as "ALL" | "APPLIED" | "ACCEPTED" | "REJECTED")
                 }
-                className="px-3 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-bold"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="APPLIED">APPLIED</option>
-                <option value="ACCEPTED">ACCEPTED</option>
-                <option value="REJECTED">REJECTED</option>
-              </select>
+                options={[
+                  { value: "ALL", label: "All Statuses" },
+                  { value: "APPLIED", label: "APPLIED" },
+                  { value: "ACCEPTED", label: "ACCEPTED" },
+                  { value: "REJECTED", label: "REJECTED" }
+                ]}
+              />
 
-              <select
-                value={minReliability}
-                onChange={(e) => setMinReliability(Number(e.target.value))}
-                className="px-3 py-2 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-bold"
-              >
-                <option value={0}>Any Reliability</option>
-                <option value={80}>Reliability ≥ 80</option>
-                <option value={90}>Reliability ≥ 90</option>
-                <option value={95}>Reliability ≥ 95</option>
-              </select>
+              <StyledSelect
+                ariaLabel="Filter by minimum reliability score"
+                variant="retro"
+                align="right"
+                className="min-w-[165px]"
+                value={String(minReliability)}
+                onChange={(val) => setMinReliability(Number(val))}
+                options={[
+                  { value: "0", label: "Any Reliability" },
+                  { value: "80", label: "Reliability ≥ 80" },
+                  { value: "90", label: "Reliability ≥ 90" },
+                  { value: "95", label: "Reliability ≥ 95" }
+                ]}
+              />
             </div>
           </div>
 

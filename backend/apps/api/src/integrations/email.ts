@@ -41,7 +41,7 @@ export async function sendTransactionalEmail(
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        from: "Verve Protocol <notifications@verve.in>",
+        from: env.RESEND_FROM_EMAIL,
         to: [input.to],
         subject: input.subject,
         html: input.html,

@@ -44,6 +44,10 @@ const EnvSchema = z.object({
 
   YOUTUBE_API_KEY: z.string().default(""),
   RESEND_API_KEY: z.string().default(""),
+  RESEND_FROM_EMAIL: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() || "Verve Protocol <onboarding@resend.dev>"),
   ENABLE_INSTAGRAM: booleanFromEnv(false),
 
   VERIFY_INTERVAL_MS: z.coerce.number().int().min(1000).default(86_400_000),

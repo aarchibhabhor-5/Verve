@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import CreatorSectionHeading from "@/components/Creator/CreatorSectionHeading";
+import StyledSelect from "@/components/ui/StyledSelect";
 import { apiGet, apiPost, apiPut, ApiError, uploadPresignedFile } from "@/lib/apiClient";
 import { INITIAL_CREATOR_PROFILE, CreatorProfileData } from "@/lib/creatorMockData";
 
@@ -533,15 +534,17 @@ export default function CreatorProfilePage() {
               placeholder="Add new featured reel/short title..."
               className="clay-input flex-1 px-4 py-2.5 text-xs font-sans text-[#1C1715]"
             />
-            <select
-              aria-label="Portfolio clip platform"
+            <StyledSelect
+              ariaLabel="Portfolio clip platform"
+              variant="clay"
               value={newClipPlatform}
-              onChange={(e) => setNewClipPlatform(e.target.value as "YOUTUBE" | "INSTAGRAM")}
-              className="clay-input px-3.5 py-2.5 text-xs font-jetbrains font-bold text-[#1C1715]"
-            >
-              <option value="YOUTUBE">YOUTUBE</option>
-              <option value="INSTAGRAM">INSTAGRAM</option>
-            </select>
+              onChange={(val) => setNewClipPlatform(val as "YOUTUBE" | "INSTAGRAM")}
+              className="min-w-[140px]"
+              options={[
+                { value: "YOUTUBE", label: "YOUTUBE" },
+                { value: "INSTAGRAM", label: "INSTAGRAM" }
+              ]}
+            />
             <label className="cursor-pointer clay-btn clay-btn-white px-3.5 py-2.5 text-xs font-jetbrains font-bold text-[#1C1715] flex items-center">
               <span>{clipFile ? clipFile.name.slice(0, 14) : "Attach MP4"}</span>
               <input

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import StyledSelect from "@/components/ui/StyledSelect";
 import {
   apiDelete,
   apiGet,
@@ -272,23 +273,26 @@ export default function BrandTeamSettingsPage() {
           </div>
 
           <form onSubmit={handleInvite} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <input
                 type="email"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="teammate@skincareco.in"
-                className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715]"
+                className="sm:col-span-7 px-3.5 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] text-xs font-mono text-[#1C1715]"
               />
-              <select
+              <StyledSelect
+                ariaLabel="Invite member role"
+                variant="retro"
+                className="sm:col-span-5"
                 value={inviteRole}
-                onChange={(e) => setInviteRole(e.target.value as OrgRole)}
-                className="px-3 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs font-bold text-[#1C1715]"
-              >
-                <option value="CAMPAIGN_MANAGER">CAMPAIGN_MANAGER</option>
-                <option value="FINANCE_REVIEWER">FINANCE_REVIEWER</option>
-                <option value="OWNER">OWNER</option>
-              </select>
+                onChange={(val) => setInviteRole(val as OrgRole)}
+                options={[
+                  { value: "CAMPAIGN_MANAGER", label: "CAMPAIGN_MANAGER" },
+                  { value: "FINANCE_REVIEWER", label: "FINANCE_REVIEWER" },
+                  { value: "OWNER", label: "OWNER" }
+                ]}
+              />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -351,15 +355,20 @@ export default function BrandTeamSettingsPage() {
               </div>
 
               <div className="flex items-center gap-2.5">
-                <select
+                <StyledSelect
+                  ariaLabel={`Change role for ${member.email}`}
+                  variant="retro"
+                  align="right"
+                  className="min-w-[195px]"
+                  buttonClassName="py-1.5"
                   value={member.role}
-                  onChange={(e) => handleRoleChange(member, e.target.value as OrgRole)}
-                  className="px-3 py-1.5 rounded-lg border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs font-bold text-[#1C1715]"
-                >
-                  <option value="OWNER">OWNER</option>
-                  <option value="CAMPAIGN_MANAGER">CAMPAIGN_MANAGER</option>
-                  <option value="FINANCE_REVIEWER">FINANCE_REVIEWER</option>
-                </select>
+                  onChange={(val) => handleRoleChange(member, val as OrgRole)}
+                  options={[
+                    { value: "OWNER", label: "OWNER" },
+                    { value: "CAMPAIGN_MANAGER", label: "CAMPAIGN_MANAGER" },
+                    { value: "FINANCE_REVIEWER", label: "FINANCE_REVIEWER" }
+                  ]}
+                />
 
                 <button
                   onClick={() => handleRemove(member)}

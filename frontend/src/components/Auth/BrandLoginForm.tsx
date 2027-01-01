@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import StyledSelect from "@/components/ui/StyledSelect";
 import {
   AlertCircle,
   ArrowRight,
@@ -314,17 +315,19 @@ export default function BrandLoginForm() {
               >
                 Primary D2C Category
               </label>
-              <select
+              <StyledSelect
                 id="brand-signup-category"
+                ariaLabel="Primary D2C Category"
+                variant="retro"
                 value={orgCategory}
-                onChange={(e) => setOrgCategory(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border-2 border-[#1C1715] bg-[#FAF6EE] font-mono text-xs font-bold text-[#1C1715] focus:outline-none focus:border-[#5E1015]"
-              >
-                <option>Skincare &amp; Beauty</option>
-                <option>Streetwear &amp; Apparel</option>
-                <option>Food, Beverage &amp; Nutrition</option>
-                <option>Consumer Tech &amp; Audio</option>
-              </select>
+                onChange={setOrgCategory}
+                options={[
+                  { value: "Skincare & Beauty", label: "Skincare & Beauty" },
+                  { value: "Streetwear & Apparel", label: "Streetwear & Apparel" },
+                  { value: "Food, Beverage & Nutrition", label: "Food, Beverage & Nutrition" },
+                  { value: "Consumer Tech & Audio", label: "Consumer Tech & Audio" }
+                ]}
+              />
             </div>
           </div>
 
